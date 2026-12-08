@@ -8,8 +8,10 @@
 ![Playwright Optional](https://img.shields.io/badge/Visual%20QA-Playwright%20(Optional)-2EAD33?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
 
-**외부 npm 의존성 없이 Node.js v20+ 순수 ESM**으로 동작하는 단방향 슬라이드 제작·프리뷰 스튜디오 및 오프라인 단일 HTML(`dist/deck.html`) 컴파일러입니다.  
-소스 코드 편집은 CLI/AI 에이전트가 담당하고, 브라우저는 **실시간 1920×1080 프리뷰 · 외부 팔레트/파생 테마 변환 · 165종 호버 애니메이션 수정 지시 조합 · 인터랙션 도구 1클릭 생성 · HTML 전용 지속 모션 · 원클릭 단일 HTML 빌드**만 담당해 런타임 상태가 원본 HTML을 오염시키지 않습니다.
+**기존 PowerPoint의 한계를 뛰어넘는 AI 특화 인터랙티브 HTML 발표자료 제작 스튜디오**입니다.  
+움직이는 SVG 경로·실시간 차트·클릭형 위젯 등 정적인 PPT에서는 불가능했던 연출을 AI 에이전트와 함께 만들고, 복잡한 설치 없이 **단일 오프라인 HTML 파일(`dist/deck.html`)** 하나로 어디서든 바로 발표할 수 있습니다.
+
+> 브라우저에서는 **실시간 1920×1080 미리보기 · 테마 색 변환 · 165종 애니메이션/표현 카드 지시 복사 · 인터랙션 도구 1클릭 생성**을 직관적으로 고르고, 실제 슬라이드 코드 편집은 AI 에이전트가 안전하게 처리합니다. *(외부 npm 의존성 0개 · Node.js v20+만으로 즉시 실행)*
 
 ---
 
