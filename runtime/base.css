@@ -729,17 +729,26 @@ svg tspan {
 }
 
 /* Step Visibility & Focus */
-#stage section [data-s]:not(.in) {
+#stage section [data-s]:not(.in),
+.deck-grid-thumb section [data-s]:not(.in),
+.ds-rail-thumb-box section [data-s]:not(.in),
+#deck-next-preview section [data-s]:not(.in) {
   opacity: 0;
   pointer-events: none;
 }
 
-#stage section .dim {
+#stage section .dim,
+.deck-grid-thumb section .dim,
+.ds-rail-thumb-box section .dim,
+#deck-next-preview section .dim {
   opacity: 0.45;
   transition: opacity 0.3s ease;
 }
 
-#stage section .only:not(.hi) {
+#stage section .only:not(.hi),
+.deck-grid-thumb section .only:not(.hi),
+.ds-rail-thumb-box section .only:not(.hi),
+#deck-next-preview section .only:not(.hi) {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -817,6 +826,13 @@ html.still .flow-dash-rev {
   font-size: 12px;
   font-family: var(--mono);
   letter-spacing: 0.03em;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+#deck-hud-counter:hover {
+  border: 1px solid #38BDF8;
+  color: #FFFFFF;
 }
 
 html.still #deck-hud {
@@ -924,12 +940,13 @@ html.still #deck-hud {
 #deck-grid {
   position: fixed;
   inset: 0;
-  z-index: 9300;
-  background: rgba(8, 13, 24, 0.94);
+  z-index: 9960;
+  background: rgba(8, 13, 24, 0.99);
+  backdrop-filter: blur(8px);
   color: #F8FAFC;
   display: flex;
   flex-direction: column;
-  padding: 28px 36px;
+  padding: 24px 36px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -946,18 +963,42 @@ html.still #deck-hud {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  gap: 16px;
+  margin-bottom: 18px;
   font-size: 16px;
   font-weight: 700;
+  color: #38BDF8;
+}
+
+.deck-grid-head-r {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#deck-grid-close {
+  background: #1E293B;
+  color: #F8FAFC;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#deck-grid-close:hover {
+  border-color: #38BDF8;
   color: #38BDF8;
 }
 
 #deck-grid-items {
   flex: 1;
   overflow: auto;
+  padding: 6px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
   align-content: start;
 }
 
@@ -982,8 +1023,8 @@ html.still #deck-hud {
 
 .deck-grid-thumb {
   position: relative;
-  width: 320px;
-  height: 180px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 6px;
   background: var(--canvas);
@@ -1004,6 +1045,7 @@ html.still #deck-hud {
   background: var(--canvas);
   color: var(--ink);
   font-family: var(--font);
+  transition: none !important;
 }
 
 .deck-grid-label {

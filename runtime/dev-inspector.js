@@ -164,6 +164,9 @@
   }
 
   addMoreItem('ds-more-comments', '코멘트 목록 (Shift+C)', function () { toggleCommentsPanel(); });
+  addMoreItem('ds-more-grid', '슬라이드 그리드 (G)', function () {
+    if (window.Deck && window.Deck.toggleGrid) window.Deck.toggleGrid(true);
+  });
   addMoreItem('ds-more-presenter', '발표자 창 (P)', function () {
     if (window.Deck && window.Deck.openPresenter) window.Deck.openPresenter();
   });
@@ -210,7 +213,10 @@
     'display:flex;align-items:center;justify-content:space-between;font-size:12px;';
   railHead.innerHTML =
     '<span style="color:#94A3B8;font-weight:700;">슬라이드</span>' +
-    '<span id="ds-rail-counter" style="background:#1E293B;color:#38BDF8;border:1px solid #334155;border-radius:999px;padding:1px 9px;font-family:ui-monospace,Consolas,monospace;font-weight:700;">1 / 1</span>';
+    '<div style="display:flex;align-items:center;gap:6px;">' +
+    '  <span id="ds-rail-counter" style="background:#1E293B;color:#38BDF8;border:1px solid #334155;border-radius:999px;padding:1px 9px;font-family:ui-monospace,Consolas,monospace;font-weight:700;">1 / 1</span>' +
+    '  <button type="button" id="ds-btn-grid" title="전체 슬라이드 그리드 보기 (G)" style="background:#1E293B;color:#E2E8F0;border:1px solid #334155;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;cursor:pointer;">전체</button>' +
+    '</div>';
 
   var railList = document.createElement('div');
   railList.id = 'ds-rail-list';
@@ -234,6 +240,13 @@
   slideRail.appendChild(railFoot);
   rootUi.appendChild(slideRail);
   var railCounterEl = document.getElementById('ds-rail-counter');
+  var btnGridEl = document.getElementById('ds-btn-grid');
+  if (btnGridEl) {
+    btnGridEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (window.Deck && window.Deck.toggleGrid) window.Deck.toggleGrid(true);
+    });
+  }
 
   var btnAddSlide = document.getElementById('ds-btn-add-slide');
   var addSlideForm = document.getElementById('ds-add-slide-form');
@@ -1502,6 +1515,9 @@
       }
 
       if (e.key === 'Escape') {
+        if (window.Deck && window.Deck.state && window.Deck.state().gridOpen) {
+          return;
+        }
         if (window.DeckPromptStudio && window.DeckPromptStudio.isOpen && window.DeckPromptStudio.isOpen()) {
           window.DeckPromptStudio.close();
           return;

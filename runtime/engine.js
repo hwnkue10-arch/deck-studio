@@ -63,10 +63,14 @@
   var hud = document.createElement('div');
   hud.id = 'deck-hud';
   hud.setAttribute('data-deck-ui', '1');
-  hud.innerHTML = '<div id="deck-hud-bar"></div><div id="deck-hud-counter"></div>';
+  hud.innerHTML = '<div id="deck-hud-bar"></div><div id="deck-hud-counter" title="전체 슬라이드 그리드 열기 (G)"></div>';
   document.body.appendChild(hud);
   var hudBar = document.getElementById('deck-hud-bar');
   var hudCounter = document.getElementById('deck-hud-counter');
+  hudCounter.addEventListener('click', function (e) {
+    e.stopPropagation();
+    toggleGrid();
+  });
 
   var blackout = document.createElement('div');
   blackout.id = 'deck-black';
@@ -84,11 +88,20 @@
   gridPanel.id = 'deck-grid';
   gridPanel.setAttribute('data-deck-ui', '1');
   gridPanel.innerHTML =
-    '<div id="deck-grid-head"><span>슬라이드 점프 그리드 (G / Esc 닫기)</span><span id="deck-grid-count"></span></div>' +
+    '<div id="deck-grid-head"><span>슬라이드 전체 보기 (G / Esc 닫기)</span><div class="deck-grid-head-r"><span id="deck-grid-count"></span><button type="button" id="deck-grid-close">✕ 닫기</button></div></div>' +
     '<div id="deck-grid-items"></div>';
   document.body.appendChild(gridPanel);
   var gridItems = document.getElementById('deck-grid-items');
   var gridCount = document.getElementById('deck-grid-count');
+  document.getElementById('deck-grid-close').addEventListener('click', function (e) {
+    e.stopPropagation();
+    toggleGrid(false);
+  });
+  gridPanel.addEventListener('click', function (e) {
+    if (e.target === gridPanel || e.target === gridItems) {
+      toggleGrid(false);
+    }
+  });
 
   // Presenter UI
   var presEls = null;
@@ -919,6 +932,18 @@
     blackout.classList.toggle('open', state.blackOpen);
   }
 
+  function fitGridThumbs() {
+    if (!gridBuilt) return;
+    var thumbs = gridItems.querySelectorAll('.deck-grid-thumb');
+    for (var i = 0; i < thumbs.length; i++) {
+      var tb = thumbs[i];
+      var sec = tb.querySelector(':scope > section');
+      if (!sec) continue;
+      var w = tb.clientWidth || 320;
+      sec.style.transform = 'scale(' + (w / 1920).toFixed(6) + ')';
+    }
+  }
+
   function buildGrid() {
     if (gridBuilt) return;
     gridBuilt = true;
@@ -957,6 +982,7 @@
     if (state.gridOpen) {
       buildGrid();
       updateHudAndNotes();
+      requestAnimationFrame(fitGridThumbs);
     }
     gridPanel.classList.toggle('open', state.gridOpen);
   }
@@ -1256,7 +1282,10 @@
     else next();
   });
 
-  window.addEventListener('resize', fit);
+  window.addEventListener('resize', function () {
+    fit();
+    if (state.gridOpen) fitGridThumbs();
+  });
   window.addEventListener('hashchange', function () {
     var target = parseHashTarget(window.location.hash);
     if (target) {

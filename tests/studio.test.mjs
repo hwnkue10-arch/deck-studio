@@ -105,6 +105,8 @@ test('Studio Hub creates deck with 열기.bat, starts pooled dev server, and shu
     assert.ok(deckHtml.includes('.hero-wedge'));
     assert.ok(deckHtml.includes('data-interactive'));
     assert.ok(deckHtml.includes('ds-rail-counter'));
+    assert.ok(deckHtml.includes('ds-btn-grid'));
+    assert.ok(deckHtml.includes('deck-grid-close'));
     assert.ok(deckHtml.includes(hubBase));
     assert.ok(deckHtml.indexOf('window.__DECK_STUDIO__') < deckHtml.indexOf('deck-studio-bar'));
     assert.ok(deckHtml.includes('--surface: #19273D;'));
