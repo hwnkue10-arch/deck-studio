@@ -1,0 +1,171 @@
+<!-- LAYOUT: 좌측 콤보 차트 SVG + 우측 비교 표 | 인라인 SVG vs 플러그인 선택 기준 -->
+<style>
+  .viz-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 36px;
+  }
+  .chart-panel {
+    background: #0B1222;
+    border: 1px solid #1E3A5F;
+    border-radius: 14px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #F8FAFC;
+  }
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chart-head h2 {
+    margin: 0;
+    font-size: 28px;
+    color: #F8FAFC;
+  }
+  .chart-tag {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    color: #38BDF8;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .table-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .table-panel h2 {
+    margin: 0;
+    font-size: 28px;
+    color: var(--ink);
+  }
+  .viz-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 21px;
+  }
+  .viz-table th {
+    text-align: left;
+    padding: 14px 16px;
+    background: var(--canvas);
+    color: var(--ink);
+    border-bottom: 2px solid var(--line);
+    font-size: 20px;
+  }
+  .viz-table td {
+    padding: 16px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .viz-table td strong {
+    color: var(--ink);
+  }
+  .callout-note {
+    background: rgba(29, 79, 191, 0.08);
+    border-left: 5px solid var(--accent);
+    padding: 18px 22px;
+    border-radius: 0 10px 10px 0;
+    font-size: 21px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+</style>
+
+<section data-steps="1">
+  <h1 slot="title">데이터는 <em>선명한 SVG 차트</em>로, 동적 인터랙션은 <em>플러그인</em>으로 확장합니다</h1>
+  <p slot="source">Chart.js · D3 계열 32종 차트 지시 지원 · 인라인 SVG(빌드 무손실) 및 runtime/plugins/ 훅</p>
+
+  <div class="safe viz-grid">
+    <div class="chart-panel fu" data-s="0">
+      <div class="chart-head">
+        <h2>예시 · 인라인 SVG 콤보 차트</h2>
+        <span class="chart-tag">106종 세부 도감 지원</span>
+      </div>
+
+      <svg style="width: 100%; height: 500px" viewBox="0 0 820 460">
+        <!-- Grid lines -->
+        <line x1="70" y1="380" x2="770" y2="380" stroke="#334155" stroke-width="2" />
+        <line x1="70" y1="280" x2="770" y2="280" stroke="#1E293B" stroke-width="1.5" />
+        <line x1="70" y1="180" x2="770" y2="180" stroke="#1E293B" stroke-width="1.5" />
+        <line x1="70" y1="80" x2="770" y2="80" stroke="#1E293B" stroke-width="1.5" />
+
+        <!-- Bars -->
+        <rect x="120" y="250" width="84" height="130" rx="8" fill="#1E3A5F" />
+        <rect x="290" y="200" width="84" height="180" rx="8" fill="#1E40AF" />
+        <rect x="460" y="140" width="84" height="240" rx="8" fill="#1D4FBF" />
+        <rect x="630" y="96" width="84" height="284" rx="8" fill="#38BDF8" />
+
+        <!-- Labels -->
+        <text x="162" y="420" text-anchor="middle" fill="#94A3B8" font-size="22">Q1</text>
+        <text x="332" y="420" text-anchor="middle" fill="#94A3B8" font-size="22">Q2</text>
+        <text x="502" y="420" text-anchor="middle" fill="#94A3B8" font-size="22">Q3</text>
+        <text x="672" y="420" text-anchor="middle" fill="#F8FAFC" font-size="22" font-weight="700">Q4</text>
+
+        <text x="162" y="236" text-anchor="middle" fill="#CBD5E1" font-size="20">38%</text>
+        <text x="332" y="186" text-anchor="middle" fill="#CBD5E1" font-size="20">54%</text>
+        <text x="502" y="126" text-anchor="middle" fill="#CBD5E1" font-size="20">72%</text>
+        <text x="672" y="82" text-anchor="middle" fill="#38BDF8" font-size="22" font-weight="700">89%</text>
+
+        <!-- Trend line drawn on Step 1 -->
+        <path id="viz-combo-line" class="dr" data-s="1" pathLength="1" d="M162 290 L332 220 L502 156 L672 90" stroke="#FACC15" stroke-width="5" fill="none" stroke-linecap="round" />
+        <circle class="after-dr" data-after-dr="viz-combo-line" data-s="1" cx="672" cy="90" r="9" fill="#FACC15" />
+      </svg>
+
+      <div style="font-size:19px;color:#94A3B8">외부 차트 라이브러리 없이도 단일 HTML 번들에서 선명하게 출력·인쇄됩니다.</div>
+    </div>
+
+    <div class="table-panel fu" data-s="0">
+      <div>
+        <h2>어떤 시각화 방식을 선택할까요?</h2>
+        <table class="viz-table" style="margin-top:18px">
+          <thead>
+            <tr>
+              <th>방식</th>
+              <th>적합한 상황</th>
+              <th>특징</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>인라인 SVG 차트</strong></td>
+              <td>대부분의 발표 막대·라인·레이더·생키·도식</td>
+              <td>오프라인·PDF 인쇄 100% 보장, 초경량</td>
+            </tr>
+            <tr>
+              <td><strong>runtime/plugins/</strong></td>
+              <td>Chart.js 동적 툴팁, 탭 전환, 실시간 슬라이더</td>
+              <td>mount(sectionEl)/unmount()로 누수 없이 격리</td>
+            </tr>
+            <tr>
+              <td><strong>맞춤형 데이터 차트</strong></td>
+              <td>데이터에 맞는 그래프를 AI에게 맡길 때</td>
+              <td>스튜디오 '빠른 의도'에서 1클릭 지시</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout-note fu" data-s="1">
+        <strong>팁 · 스튜디오 활용법:</strong> 수정 지시 스튜디오에서 <strong>[맞춤형 데이터 차트 추가]</strong>를 고르거나, 세부 도감의 <strong>Chart.js·고급데이터</strong>에서 콤보·폴라·히트맵·산점도 등을 직접 골라 조합해 보세요.
+      </div>
+    </div>
+  </div>
+</section>
+
+<template class="slide-note">
+말할 것
+deck-studio는 슬라이드 HTML 내부에 인라인 스크립트를 금지하는 대신, 정밀한 인라인 SVG 시각화나 필요 시 runtime/plugins/ 훅을 통해 동적 차트·슬라이더까지 안전하게 붙일 수 있게 설계되어 있습니다.
+
+질문 대비
+SVG 내부의 text 요소는 runtime/base.css가 --font 변수로 잠가 주므로 임의 font-family 속성을 넣지 않아도 한글이 깔끔하게 렌더링됩니다.
+</template>

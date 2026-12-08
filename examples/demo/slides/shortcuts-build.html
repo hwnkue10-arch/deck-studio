@@ -1,0 +1,201 @@
+<!-- LAYOUT: 좌측 발표/편집 단축키 표 + 우측 오프라인 빌드 파이프라인 체크리스트 -->
+<style>
+  .build-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 36px;
+  }
+  .key-panel,
+  .pipe-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .key-panel h2,
+  .pipe-panel h2 {
+    margin: 0;
+    font-size: 28px;
+    color: var(--ink);
+  }
+  .key-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 20px;
+  }
+  .key-table th {
+    text-align: left;
+    padding: 12px 14px;
+    background: var(--canvas);
+    color: var(--ink);
+    border-bottom: 2px solid var(--line);
+  }
+  .key-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .kbd {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #0F172A;
+    color: #F8FAFC;
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .pipe-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .pipe-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 18px 20px;
+    border-radius: 10px;
+    background: var(--canvas);
+    border: 1px solid var(--line);
+  }
+  .pipe-no {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .pipe-item h3 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    color: var(--ink);
+  }
+  .pipe-item p {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .dedup-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-radius: 10px;
+    background: #0F172A;
+    color: #E2E8F0;
+    font-size: 19px;
+  }
+  .dedup-foot img {
+    height: 32px;
+    width: auto;
+    background: #FFFFFF;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+</style>
+
+<section data-steps="1">
+  <h1 slot="title">발표는 <em>단축키와 별도 발표자 창</em>으로, 공유는 <em>HTML 저장</em> 한 번으로 끝냅니다</h1>
+  <p slot="source">발표자 창(P) BroadcastChannel 동기화 · HTML 저장 시 Base64 에셋 중복 제거 번들링</p>
+
+  <div class="safe build-grid">
+    <div class="key-panel fu" data-s="0">
+      <div>
+        <h2>발표 &amp; 스튜디오 필수 단축키</h2>
+        <table class="key-table" style="margin-top:16px">
+          <thead>
+            <tr>
+              <th>단축키</th>
+              <th>동작</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="kbd">→</span> <span class="kbd">Space</span> / <span class="kbd">←</span></td>
+              <td>다음 / 이전 스텝 및 슬라이드 이동</td>
+            </tr>
+            <tr>
+              <td><span class="kbd">N</span> / <span class="kbd">P</span></td>
+              <td>발표자 노트 패널 토글 / 별도 발표자 창 열기</td>
+            </tr>
+            <tr>
+              <td><span class="kbd">G</span> / <span class="kbd">B</span> / <span class="kbd">F</span></td>
+              <td>전체 썸네일 점프 그리드 / 암전 / 전체화면</td>
+            </tr>
+            <tr>
+              <td><span class="kbd">Alt+Click</span> / <span class="kbd">C</span></td>
+              <td>요소 좌표 복사 / 핀 코멘트 등록 모드</td>
+            </tr>
+            <tr>
+              <td><span class="kbd">O</span> / <span class="kbd">K</span></td>
+              <td>오버플로 경계 표시 / SVG 경로 피커</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="font-size:19px;color:var(--muted)">상단 <strong>발표</strong> 버튼을 누르면 편집 도구를 모두 숨긴 순수 발표 화면으로 전환됩니다.</div>
+    </div>
+
+    <div class="pipe-panel fu" data-s="1">
+      <div>
+        <h2>'HTML 저장' 클릭 시 일어나는 4단계</h2>
+        <div class="pipe-steps" style="margin-top:16px">
+          <div class="pipe-item">
+            <span class="pipe-no">1</span>
+            <div>
+              <h3>정적 린트 통과 확인</h3>
+              <p>에셋 누락, ID 충돌, 스텝 문법 오류 0건을 검증합니다.</p>
+            </div>
+          </div>
+          <div class="pipe-item">
+            <span class="pipe-no">2</span>
+            <div>
+              <h3>개발 도구 코드 완전 제거</h3>
+              <p>인스펙터·수정 스튜디오·SSE 스크립트를 모두 떼어냅니다.</p>
+            </div>
+          </div>
+          <div class="pipe-item">
+            <span class="pipe-no">3</span>
+            <div>
+              <h3>에셋 중복 제거 Base64 인라인</h3>
+              <p>여러 장에서 참조된 이미지·폰트도 1회만 수록합니다.</p>
+            </div>
+          </div>
+          <div class="pipe-item">
+            <span class="pipe-no">4</span>
+            <div>
+              <h3>오프라인 dist/deck.html 다운로드</h3>
+              <p>인터넷이 없는 발표장에서도 단일 HTML 파일로 완벽히 열립니다.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dedup-foot">
+        <span>동일 로고(logo.svg) 2회 참조 → 빌드 시 1회만 수록</span>
+        <img src="assets/images/logo.svg" alt="deck-studio Logo" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<template class="slide-note">
+말할 것
+발표 당일에는 P 키를 눌러 타이머와 발표 대본, 다음 슬라이드 미리보기가 나오는 발표자 창을 띄울 수 있습니다.
+상단 'HTML 저장'이나 CLI의 npm run build를 실행하면 개발용 툴바와 스튜디오 코드가 깨끗하게 빠진 단일 HTML 파일이 만들어집니다.
+
+질문 대비
+표지(1장)와 이 장(7장)에서 logo.svg를 두 번 사용했지만, 빌드 시 #deck-assets 맵을 통해 중복 없이 1회만 Base64로 인라인됩니다.
+</template>

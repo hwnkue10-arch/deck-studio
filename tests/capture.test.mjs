@@ -81,7 +81,7 @@ test('captureDeck creates step PNGs, audit.json, enforces offline route blocking
 
   try {
     const res1 = await captureDeck(tmpDeck, {
-      slide: 'arch',
+      slide: 'workflow',
       allSteps: true,
       offline: true,
       playwrightModule: mockPlaywright,
@@ -91,13 +91,13 @@ test('captureDeck creates step PNGs, audit.json, enforces offline route blocking
     assert.equal(res1.results.length, 1);
     assert.deepEqual(res1.results[0].steps, [0, 1, 2]);
     assert.equal(visitedUrls.length, 3);
-    assert.ok(visitedUrls[0].includes('?still&step=0#arch'));
-    assert.ok(visitedUrls[2].includes('?still&step=2#arch'));
+    assert.ok(visitedUrls[0].includes('?still&step=0#workflow'));
+    assert.ok(visitedUrls[2].includes('?still&step=2#workflow'));
 
     for (const k of [0, 1, 2]) {
-      assert.ok(fs.existsSync(path.join(tmpDeck, '.deck-cache', 'captures', `arch-step${k}.png`)));
+      assert.ok(fs.existsSync(path.join(tmpDeck, '.deck-cache', 'captures', `workflow-step${k}.png`)));
     }
-    const auditPath = path.join(tmpDeck, '.deck-cache', 'captures', 'arch-audit.json');
+    const auditPath = path.join(tmpDeck, '.deck-cache', 'captures', 'workflow-audit.json');
     assert.ok(fs.existsSync(auditPath));
 
     // Verify offline route handler blocks external hosts and permits localhost
@@ -123,7 +123,7 @@ test('captureDeck creates step PNGs, audit.json, enforces offline route blocking
     // Verify DOM issue detection increments totalIssues
     injectOverflow = true;
     const res2 = await captureDeck(tmpDeck, {
-      slide: 'arch',
+      slide: 'workflow',
       allSteps: false,
       playwrightModule: mockPlaywright,
     });

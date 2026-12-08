@@ -76,6 +76,8 @@ test('Studio Hub creates deck with 열기.bat, starts pooled dev server, and shu
     assert.ok(deckHtml.includes('combo-bar-line'));
     assert.ok(deckHtml.includes('swot-grid'));
     assert.ok(deckHtml.includes('swimlane-flow'));
+    assert.ok(deckHtml.includes('deck-full-draft'));
+    assert.ok(deckHtml.includes('ds-ps-preview-toggle'));
     assert.ok(deckHtml.includes(hubBase));
     assert.ok(deckHtml.indexOf('window.__DECK_STUDIO__') < deckHtml.indexOf('deck-studio-bar'));
     assert.ok(deckHtml.includes('--surface: #19273D;'));
@@ -179,6 +181,48 @@ test('Dev Studio APIs support slide creation, reorder, validate, build, and down
     assert.equal(resReorder.status, 200);
     const deckAfter = JSON.parse(stripBom(fs.readFileSync(path.join(dir, 'deck.json'), 'utf8')));
     assert.deepEqual(deckAfter.slides.map((s) => s.id), ['slide-1', 'cover']);
+
+    // Duplicate slide
+    const resDup = await fetch(`${base}/__api/slides/duplicate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'slide-1' }),
+    });
+    assert.equal(resDup.status, 201);
+    const duped = await resDup.json();
+    assert.equal(duped.no, 2);
+    assert.ok(fs.existsSync(path.join(dir, duped.file)));
+
+    // Delete duplicated slide
+    const resDelSlide = await fetch(`${base}/__api/slides/delete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: duped.id }),
+    });
+    assert.equal(resDelSlide.status, 200);
+    assert.equal(fs.existsSync(path.join(dir, duped.file)), false);
+
+    // Delete down to 1 slide, then verify deleting the last remaining slide returns 400
+    const resDelSecond = await fetch(`${base}/__api/slides/delete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'slide-1' }),
+    });
+    assert.equal(resDelSecond.status, 200);
+    const resDelLast = await fetch(`${base}/__api/slides/delete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'cover' }),
+    });
+    assert.equal(resDelLast.status, 400);
+
+    // Restore a second slide before build assertion
+    const resAddAgain = await fetch(`${base}/__api/slides`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: '복구 슬라이드', chapter: '결과', layout: 'standard' }),
+    });
+    assert.equal(resAddAgain.status, 201);
 
     // Validate
     const resVal = await fetch(`${base}/__api/validate`, { method: 'POST' });

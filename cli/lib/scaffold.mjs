@@ -124,7 +124,7 @@ function buildStandardSlideTemplate(titleText) {
   return `<!-- LAYOUT: 1단 기본 레이아웃 | 상단 제목 + 본문 안전 영역(.safe) -->
 <style>
   .panel {
-    background: #FFFFFF;
+    background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 36px;
@@ -160,8 +160,8 @@ function buildBleedSlideTemplate(titleText, chapterText) {
   .bleed-box {
     width: 100%;
     height: 100%;
-    background: #0B1222;
-    color: #F8FAFC;
+    background: var(--header-bg);
+    color: var(--header-ink);
     padding: 96px;
     display: flex;
     flex-direction: column;
@@ -169,7 +169,7 @@ function buildBleedSlideTemplate(titleText, chapterText) {
   }
   .bleed-kicker {
     font-size: 24px;
-    color: #38BDF8;
+    color: var(--accent-2);
     font-weight: 700;
     margin-bottom: 16px;
   }
@@ -283,6 +283,77 @@ export function reorderSlides(root, orderIds) {
   deck.slides = nextSlides;
   fs.writeFileSync(deckJsonPath, JSON.stringify(deck, null, 2) + '\n', 'utf8');
   return deck.slides;
+}
+
+/**
+ * Duplicate an existing slide in `root` and insert it right after `sourceId`.
+ */
+export function duplicateSlide(root, sourceId) {
+  const deckJsonPath = path.join(root, 'deck.json');
+  if (!fs.existsSync(deckJsonPath)) {
+    throw new Error(`deck.json을 찾을 수 없습니다: ${deckJsonPath}`);
+  }
+  const deck = readJson(deckJsonPath);
+  if (!Array.isArray(deck.slides)) {
+    throw new Error('deck.json의 slides가 배열이 아닙니다.');
+  }
+  const idx = deck.slides.findIndex((s) => s.id === sourceId);
+  if (idx === -1) {
+    throw new Error(`복제할 슬라이드 ID를 찾을 수 없습니다: ${sourceId}`);
+  }
+  const src = deck.slides[idx];
+  const srcAbs = path.resolve(root, src.file);
+  if (!fs.existsSync(srcAbs)) {
+    throw new Error(`복제할 원본 파일을 찾을 수 없습니다: ${src.file}`);
+  }
+
+  const existingIds = new Set(deck.slides.map((s) => s.id));
+  const newSlug = slugifyTitle(`${sourceId}-copy`, existingIds);
+  const relFile = `slides/${newSlug}.html`;
+  const dstAbs = path.resolve(root, relFile);
+  fs.mkdirSync(path.dirname(dstAbs), { recursive: true });
+  fs.copyFileSync(srcAbs, dstAbs);
+
+  const nextEntry = {
+    id: newSlug,
+    file: relFile,
+    chapter: src.chapter || '',
+    title: `${src.title || src.id} (복사)`,
+  };
+  deck.slides.splice(idx + 1, 0, nextEntry);
+  fs.writeFileSync(deckJsonPath, JSON.stringify(deck, null, 2) + '\n', 'utf8');
+  return { id: newSlug, file: relFile, no: idx + 2 };
+}
+
+/**
+ * Delete a slide entry from `deck.json` and remove its file inside `slides/`.
+ */
+export function deleteSlide(root, targetId) {
+  const deckJsonPath = path.join(root, 'deck.json');
+  if (!fs.existsSync(deckJsonPath)) {
+    throw new Error(`deck.json을 찾을 수 없습니다: ${deckJsonPath}`);
+  }
+  const deck = readJson(deckJsonPath);
+  if (!Array.isArray(deck.slides)) {
+    throw new Error('deck.json의 slides가 배열이 아닙니다.');
+  }
+  if (deck.slides.length <= 1) {
+    throw new Error('최소 1장의 슬라이드는 남아 있어야 합니다.');
+  }
+  const idx = deck.slides.findIndex((s) => s.id === targetId);
+  if (idx === -1) {
+    throw new Error(`삭제할 슬라이드 ID를 찾을 수 없습니다: ${targetId}`);
+  }
+  const removed = deck.slides.splice(idx, 1)[0];
+  fs.writeFileSync(deckJsonPath, JSON.stringify(deck, null, 2) + '\n', 'utf8');
+
+  const stillReferenced = deck.slides.some((s) => s.file === removed.file);
+  const slidesRoot = path.resolve(root, 'slides');
+  const absFile = path.resolve(root, removed.file || '');
+  if (!stillReferenced && absFile.startsWith(slidesRoot + path.sep) && fs.existsSync(absFile)) {
+    fs.rmSync(absFile, { force: true });
+  }
+  return { deletedId: targetId, remaining: deck.slides.length };
 }
 
 function readToolVersion(toolDir) {

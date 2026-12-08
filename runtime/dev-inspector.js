@@ -338,6 +338,66 @@
       moveBox.appendChild(mkMove('↑', -1, idx === 0));
       moveBox.appendChild(mkMove('↓', 1, idx === slides.length - 1));
 
+      var dupBtn = document.createElement('button');
+      dupBtn.type = 'button';
+      dupBtn.textContent = '⧉';
+      dupBtn.title = '슬라이드 복제';
+      dupBtn.style.cssText =
+        'background:rgba(15,23,42,0.88);color:#38BDF8;border:1px solid #475569;' +
+        'border-radius:4px;padding:1px 5px;font-size:11px;cursor:pointer;';
+      dupBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        fetch('/__api/slides/duplicate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: s.id }),
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              showToast(res.data.error || '슬라이드 복제 실패');
+              return;
+            }
+            if (res.data.no) window.location.hash = '#' + res.data.no;
+            window.location.reload();
+          });
+      });
+      moveBox.appendChild(dupBtn);
+
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.textContent = '×';
+      delBtn.title = '슬라이드 삭제';
+      var delDisabled = slides.length <= 1;
+      delBtn.disabled = delDisabled;
+      delBtn.style.cssText =
+        'background:rgba(127,29,29,0.9);color:#FEE2E2;border:1px solid #991B1B;' +
+        'border-radius:4px;padding:1px 6px;font-size:11px;cursor:pointer;opacity:' +
+        (delDisabled ? '0.35' : '1') +
+        ';';
+      delBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (delDisabled) return;
+        if (!window.confirm('"' + (s.title || s.id) + '" 슬라이드를 삭제할까요?')) return;
+        fetch('/__api/slides/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: s.id }),
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              showToast(res.data.error || '슬라이드 삭제 실패');
+              return;
+            }
+            var cur = (window.Deck && window.Deck.state ? window.Deck.state().index : 0) + 1;
+            var rem = res.data.remaining || 1;
+            window.location.hash = '#' + Math.min(cur, rem);
+            window.location.reload();
+          });
+      });
+      moveBox.appendChild(delBtn);
+
       card.addEventListener('mouseenter', function () { moveBox.style.display = 'flex'; });
       card.addEventListener('mouseleave', function () { moveBox.style.display = 'none'; });
       card.addEventListener('click', function () {

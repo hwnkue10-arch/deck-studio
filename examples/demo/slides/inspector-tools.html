@@ -1,0 +1,218 @@
+<!-- LAYOUT: 스포트라이트 / 드릴다운 | 좌: 뷰어 UI 프레임 + 스텝 연동 .spot 강조 이동 / 우: .only 단독 교체 해설 패널 -->
+<style>
+  .spot-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 36px;
+  }
+  .ui-mock {
+    position: relative;
+    background: #0B1222;
+    border: 1px solid #1E3A5F;
+    border-radius: 14px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #F8FAFC;
+    overflow: hidden;
+  }
+  .mock-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #1E293B;
+    font-size: 20px;
+    color: #94A3B8;
+  }
+  .mock-nodes {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .mock-row {
+    height: 120px;
+    background: #132238;
+    border: 2px solid #243B5A;
+    border-radius: 12px;
+    padding: 24px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: border-color 0.3s ease, background 0.3s ease, opacity 0.3s ease;
+  }
+  .mock-row.hi {
+    border-color: #38BDF8;
+    background: #173056;
+  }
+  .mock-row.dim {
+    opacity: 0.45;
+  }
+  .mock-row h3 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    color: #F8FAFC;
+  }
+  .mock-row span {
+    font-size: 19px;
+    color: #CBD5E1;
+  }
+  .mock-key {
+    background: #1D4FBF;
+    color: #FFFFFF;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .spot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 120px;
+    border: 3px solid #38BDF8;
+    border-radius: 14px;
+    box-shadow: 0 0 0 999px rgba(5, 9, 18, 0.36);
+    pointer-events: none;
+    transition: top 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  section[data-step="0"] .spot {
+    top: 0;
+  }
+  section[data-step="1"] .spot {
+    top: 140px;
+  }
+  section[data-step="2"] .spot {
+    top: 280px;
+  }
+  .detail-wrap {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .detail-pane {
+    position: absolute;
+    inset: 0;
+    padding: 38px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    transition: opacity 0.3s ease;
+  }
+  .detail-badge {
+    align-self: flex-start;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(29, 79, 191, 0.12);
+    color: var(--accent);
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .detail-pane h2 {
+    margin: 12px 0;
+    font-size: 36px;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .detail-pane p {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .detail-code {
+    background: #0F172A;
+    color: #E2E8F0;
+    border-radius: 10px;
+    padding: 22px 24px;
+    font-family: var(--mono);
+    font-size: 19px;
+    line-height: 1.55;
+  }
+</style>
+
+<section data-steps="2">
+  <h1 slot="title"><em>Alt+클릭·코멘트·오버플로</em>로 위치와 깨짐을 정확히 짚어 전달합니다</h1>
+  <p slot="source">스포트라이트(.spot) &amp; 단독 전환(.only) 실연 · 우측 설명이 클릭마다 바뀝니다</p>
+
+  <div class="safe spot-grid">
+    <div class="ui-mock fu" data-s="0">
+      <div class="mock-top">
+        <strong>뷰어 정밀 편집 도구 3종</strong>
+        <span>클릭하면 스포트라이트가 이동합니다</span>
+      </div>
+
+      <div class="mock-nodes">
+        <div class="mock-row" data-s="0" data-hi="0" data-dim="1-2">
+          <div>
+            <h3>요소 좌표 · 델타 추출</h3>
+            <span>클릭한 박스의 셀렉터와 x, y, w, h 복사</span>
+          </div>
+          <span class="mock-key">Alt + Click</span>
+        </div>
+
+        <div class="mock-row" data-s="0" data-hi="1" data-dim="0,2">
+          <div>
+            <h3>화면 위 핀 코멘트 등록</h3>
+            <span>수정 요청을 .deck/comments.json에 기록</span>
+          </div>
+          <span class="mock-key">C / 코멘트</span>
+        </div>
+
+        <div class="mock-row" data-s="0" data-hi="2" data-dim="0-1">
+          <div>
+            <h3>실시간 오버플로 경계 감지기</h3>
+            <span>1920×1080 이탈과 텍스트 잘림 빨간 점선 표시</span>
+          </div>
+          <span class="mock-key">O / ⋯ 메뉴</span>
+        </div>
+
+        <div class="spot" data-s="0"></div>
+      </div>
+      <div style="font-size:19px;color:#94A3B8">좌측 썸네일 카드에 마우스를 올리면 복제(⧉)·삭제(×)·순서(↑↓)도 가능합니다.</div>
+    </div>
+
+    <div class="detail-wrap fu" data-s="0">
+      <article class="detail-pane only" data-s="0" data-hi="0" data-print-show="1">
+        <div>
+          <span class="detail-badge">STEP 0 · Alt+Click / Alt+Drag</span>
+          <h2>"이 박스 여기로 옮겨줘"를<br />정확한 좌표 숫자로 복사</h2>
+          <p>Alt를 누른 채 요소를 클릭하면 CSS 셀렉터와 1920×1080 기준 좌표가 복사되며, 수정 스튜디오에도 자동 첨부됩니다. Alt+드래그하면 이동 델타(dx, dy)까지 측정해 줍니다.</p>
+        </div>
+        <div class="detail-code">selector: .wf-card | rect(1920x1080): x=1160, y=200, w=660, h=220<br />dx: +24px, dy: -16px (Esc로 임시 이동 원복)</div>
+      </article>
+
+      <article class="detail-pane only" data-s="0" data-hi="1">
+        <div>
+          <span class="detail-badge">STEP 1 · 핀 코멘트 (단축키 C)</span>
+          <h2>여러 페이지에 포스트잇처럼<br />수정 메모를 남겨 일괄 처리</h2>
+          <p>상단 '코멘트'를 켜고 슬라이드 곳곳에 메모를 남기면 수정 지시 스튜디오가 미해결 코멘트를 자동으로 모아 AI에게 전달하고, 해결 처리까지 연동됩니다.</p>
+        </div>
+        <div class="detail-code">[c_0001] slides/theme-hub.html (step 1) | .b-card<br />요청: 카드 제목 글씨를 조금 더 키우고 수치를 강조해 주세요.</div>
+      </article>
+
+      <article class="detail-pane only" data-s="0" data-hi="2">
+        <div>
+          <span class="detail-badge">STEP 2 · 오버플로 &amp; 정적 린트 (O)</span>
+          <h2>발표 화면 밖으로 삐져나가거나<br />글자가 잘리는 실수 사전 차단</h2>
+          <p>키보드 O 키를 누르면 1920×1080 안전 경계를 넘거나 박스를 뚫고 잘린 요소를 즉시 빨간 점선으로 표시해 줍니다. ⋯ → '문법·에셋 검사'도 바로 실행할 수 있습니다.</p>
+        </div>
+        <div class="detail-code">E01~E13 (빌드 차단 오류) · W01~W15 (품질/가독성 경고)<br />CLI 검증: node cli/deck.mjs validate</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<template class="slide-note">
+말할 것
+이 장표 자체도 스포트라이트(.spot)와 같은 자리 전환(.only) 기능으로 동작합니다.
+실제로 작업하다가 "이 카드 오른쪽으로 살짝 옮겨줘"라고 말로 설명하기 애매할 때 Alt+Click이나 Alt+Drag를 쓰면 정확한 픽셀 좌표를 AI에게 넘길 수 있습니다.
+
+질문 대비
+Alt+Drag로 옮긴 위치는 화면에 임시로만 적용되며, 원본 파일은 바꾸지 않으므로 Esc를 누르면 즉시 원위치됩니다.
+</template>

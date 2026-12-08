@@ -1,6 +1,85 @@
 (function () {
   'use strict';
 
+  var FAV_STORAGE_KEY = 'deck-studio:prompt-favorites';
+
+  var DECK_PLANS = [
+    {
+      id: 'deck-full-draft',
+      category: 'deck',
+      title: '주제 기반 N장 초안 일괄 생성',
+      tag: 'Whole Deck',
+      desc: '목차·표지·본론·마무리 장표와 대본까지 전체 덱(deck.json + slides)을 한 번에 기획·생성',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-draft">' +
+        '  <div class="ps-bx dr1">1</div><div class="ps-bx dr2">2</div><div class="ps-bx dr3">3</div><div class="ps-bx dr4">4</div>' +
+        '</div>',
+      prompt: '아래 주제/목적에 맞춰 전체 프레젠테이션 목차를 먼저 기획하고, deck.json과 slides/*.html(표지·본론 장표들·마무리·발표자 노트 포함)을 한 번에 생성·구성해줘. 연속된 두 장표는 레이아웃이 겹치지 않게 교차 배치해줘.',
+    },
+    {
+      id: 'deck-story-audit',
+      category: 'deck',
+      title: '전체 스토리라인 · 흐름 재구성',
+      tag: 'Whole Deck',
+      desc: '모든 슬라이드의 논리 전개, 중복 장표 통합, 순서 재배치 일괄 점검',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-flow">' +
+        '  <div class="ps-fl s1"></div><div class="ps-fl-a">→</div><div class="ps-fl s2"></div><div class="ps-fl-a">→</div><div class="ps-fl s3"></div>' +
+        '</div>',
+      prompt: '현재 덱의 모든 슬라이드를 읽고 전체 스토리라인을 감사해줘. 논리 비약이나 중복 장표를 통합·분할하고, deck.json의 slides 순서를 청중 설득 흐름에 맞게 재정렬해줘.',
+    },
+    {
+      id: 'deck-tone-unify',
+      category: 'deck',
+      title: '전체 덱 디자인 · 톤 일괄 통일',
+      tag: 'Whole Deck',
+      desc: '모든 장표의 색상 토큰(var(--surface) 등)·폰트 위계·간격을 일관되게 맞춤',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-fourcol">' +
+        '  <div class="ps-bx fc1"></div><div class="ps-bx fc2"></div><div class="ps-bx fc3"></div><div class="ps-bx fc4"></div>' +
+        '</div>',
+      prompt: '전체 slides/*.html이 deck.json의 테마 CSS 변수(--canvas, --surface, --ink, --accent 등)를 일관되게 사용하도록 통일하고, 헤더·여백·폰트 위계를 전체 장표 기준으로 맞춰줘.',
+    },
+    {
+      id: 'deck-compress-all',
+      category: 'deck',
+      title: '전체 슬라이드 텍스트 압축 & 시각화',
+      tag: 'Whole Deck',
+      desc: '글이 빽빽한 모든 장표를 핵심 도식·수치 위주로 다이어트하고 상세는 노트로 이동',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-cut">' +
+        '  <div class="ps-ct-lines"><div></div><div></div><div></div><div></div></div>' +
+        '  <div class="ps-ct-cards"><div class="ps-bx"></div><div class="ps-bx"></div></div>' +
+        '</div>',
+      prompt: '모든 슬라이드를 순회하며 본문 텍스트가 과도한 장표를 찾아 50% 이상 압축하고 도식·차트·KPI 카드로 시각화해줘. 생략된 세부 설명은 각 슬라이드의 <template class="slide-note">로 옮겨줘.',
+    },
+    {
+      id: 'deck-notes-all',
+      category: 'deck',
+      title: '발표 시간 맞춤 전체 대본 · Q&A 작성',
+      tag: 'Whole Deck',
+      desc: 'deck.json 발표 시간(presenter.timerMinutes)에 맞춘 전 장표 구어체 대본 생성',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-notes">' +
+        '  <div class="ps-nt-top"></div><div class="ps-nt-sheet"><div class="ps-ln"></div><div class="ps-ln sm"></div></div>' +
+        '</div>',
+      prompt: 'deck.json의 presenter.timerMinutes 발표 시간에 맞춰 장표 전환이 자연스럽게 이어지는 구어체 "말할 것" 대본과 핵심 "질문 대비" Q&A를 모든 슬라이드의 <template class="slide-note">에 작성해줘.',
+    },
+    {
+      id: 'deck-final-qa',
+      category: 'deck',
+      title: '전체 덱 검사 · 오버플로 · PDF 일괄 마감',
+      tag: 'Whole Deck',
+      desc: 'validate/capture로 모든 장표의 오버플로·대비·인쇄 규칙 일괄 보정',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-check">' +
+        '  <div class="ps-ck-row"><i class="ok">✓</i><span></span></div>' +
+        '  <div class="ps-ck-row"><i class="ok">✓</i><span></span></div>' +
+        '</div>',
+      prompt: '전체 덱에 대해 node cli/deck.mjs validate(및 capture 가능 시 전체 장표 스텝 감사)를 실행해 오류·오버플로·텍스트 잘림·WCAG 대비(4.5:1)·data-print-show 누락을 전수 수정하고 완벽히 마감해줘.',
+    },
+  ];
+
   var INTENT_CATEGORIES = [
     { id: 'all', label: '전체' },
     { id: 'vis', label: '시각화·콘텐츠' },
@@ -1709,14 +1788,36 @@
   ];
 
   var drawerEl = null;
+  var activeScope = 'slide';
   var activeMode = 'intents';
   var activeCategory = 'all';
   var searchQuery = '';
   var selectedIds = [];
+  var favoriteIds = loadFavorites();
+  var previewOpen = false;
   var pickedElementSpec = null;
   var includeComments = true;
   var optsRef = null;
   var stylesInjected = false;
+
+  function loadFavorites() {
+    try {
+      var raw = window.localStorage && window.localStorage.getItem(FAV_STORAGE_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter(function (x) { return typeof x === 'string'; }) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveFavorites() {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(favoriteIds));
+      }
+    } catch (_) {}
+  }
 
   function injectStyles() {
     if (stylesInjected || document.getElementById('ds-prompt-studio-css')) {
@@ -1733,15 +1834,18 @@
       '.ps-head strong{font-size:14px;color:#38BDF8;white-space:nowrap;}',
       '.ps-slide-badge{font-size:11px;color:#CBD5E1;background:#1E293B;border:1px solid #334155;border-radius:999px;padding:2px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px;font-family:ui-monospace,Consolas,monospace;}',
       '.ps-close{background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:4px 9px;font-size:12px;cursor:pointer;}',
-      '.ps-ctx{padding:8px 14px;background:#0B1325;border-bottom:1px solid #1E293B;display:flex;flex-direction:column;gap:5px;font-size:11px;color:#94A3B8;}',
+      '.ps-ctx{padding:8px 14px;background:#0B1325;border-bottom:1px solid #1E293B;display:flex;flex-direction:column;gap:6px;font-size:11px;color:#94A3B8;}',
+      '.ps-scope-bar{display:grid;grid-template-columns:1fr 1fr;gap:5px;}',
+      '.ps-scope-btn{background:#111C33;color:#94A3B8;border:1px solid #24324D;border-radius:7px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;text-align:center;}',
+      '.ps-scope-btn.active{background:#0F2942;color:#38BDF8;border-color:#38BDF8;}',
       '.ps-ctx-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}',
       '.ps-ctx-path{font-family:ui-monospace,Consolas,monospace;color:#CBD5E1;overflow-wrap:anywhere;word-break:normal;}',
       '.ps-ctx-pill{display:inline-flex;align-items:center;gap:5px;background:#172554;border:1px solid #38BDF8;color:#E0F2FE;padding:2px 7px;border-radius:999px;font-size:11px;}',
       '.ps-ctx-pill button{background:none;border:none;color:#93C5FD;cursor:pointer;padding:0;font-size:12px;line-height:1;}',
       '.ps-ctx-chk{display:inline-flex;align-items:center;gap:5px;color:#FDE68A;cursor:pointer;font-size:11px;}',
       '.ps-controls{padding:10px 14px 8px;border-bottom:1px solid #1E293B;display:flex;flex-direction:column;gap:8px;}',
-      '.ps-mode-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#09101E;padding:4px;border-radius:9px;border:1px solid #1E293B;}',
-      '.ps-mode-btn{background:transparent;color:#94A3B8;border:none;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s ease,color .15s ease;}',
+      '.ps-mode-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#09101E;padding:4px;border-radius:9px;border:1px solid #1E293B;}',
+      '.ps-mode-btn{background:transparent;color:#94A3B8;border:none;border-radius:6px;padding:6px 6px;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s ease,color .15s ease;white-space:nowrap;}',
       '.ps-mode-btn.active{background:#1D4FBF;color:#FFFFFF;}',
       '#ds-ps-search{width:100%;background:#1E293B;color:#F8FAFC;border:1px solid #334155;border-radius:8px;padding:7px 10px;font-size:12px;outline:none;}',
       '#ds-ps-search:focus{border-color:#38BDF8;}',
@@ -1750,9 +1854,12 @@
       '.ps-tab.active{background:#1D4FBF;color:#FFFFFF;border-color:#38BDF8;}',
       '.ps-tip{font-size:11px;color:#94A3B8;line-height:1.35;}',
       '#ds-ps-grid{flex:1;overflow-y:auto;padding:10px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;}',
-      '.ps-card{position:relative;background:#111C33;border:1px solid #24324D;border-radius:10px;padding:8px;text-align:left;color:#E2E8F0;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .15s ease,background .15s ease;}',
-      '.ps-card:hover{border-color:#38BDF8;background:#152340;}',
+      '.ps-card{position:relative;background:#111C33;border:1px solid #24324D;border-radius:10px;padding:8px;text-align:left;color:#E2E8F0;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .15s ease,background .15s ease;outline:none;}',
+      '.ps-card:hover,.ps-card:focus-visible{border-color:#38BDF8;background:#152340;}',
       '.ps-card.selected{border-color:#38BDF8;background:#172A4F;box-shadow:0 0 0 1px #38BDF8 inset;}',
+      '.ps-fav{position:absolute;top:11px;left:11px;width:22px;height:22px;border-radius:6px;background:rgba(9,16,30,0.78);border:1px solid rgba(148,163,184,0.28);color:#94A3B8;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:4;padding:0;}',
+      '.ps-fav:hover{color:#FACC15;border-color:#FACC15;}',
+      '.ps-fav.on{color:#FACC15;border-color:rgba(250,204,21,0.55);background:rgba(15,23,42,0.92);}',
       '.ps-chk{position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;background:#0EA5E9;color:#0F172A;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;z-index:3;}',
       '.ps-card.selected .ps-chk{display:flex;}',
       '.ps-thumb{width:100%;height:70px;background:#09101E;border:1px solid #1E293B;border-radius:7px;overflow:hidden;position:relative;}',
@@ -1766,10 +1873,12 @@
       '.ps-sel-pill button{background:none;border:none;color:#BFDBFE;cursor:pointer;padding:0;font-size:12px;line-height:1;}',
       '#ds-ps-custom{width:100%;resize:vertical;min-height:48px;max-height:108px;background:#1E293B;color:#F8FAFC;border:1px solid #334155;border-radius:8px;padding:7px 9px;font-size:12px;font-family:inherit;outline:none;}',
       '#ds-ps-custom:focus{border-color:#38BDF8;}',
-      '.ps-foot-btns{display:flex;gap:8px;}',
-      '#ds-ps-copy{flex:1;background:#1D4FBF;color:#FFFFFF;border:1px solid #2563EB;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;}',
+      '#ds-ps-preview-box{display:none;margin:0;max-height:120px;overflow-y:auto;background:#09101E;border:1px solid #334155;border-radius:8px;padding:8px 10px;font-size:11px;line-height:1.45;color:#CBD5E1;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;}',
+      '.ps-foot-btns{display:flex;gap:6px;}',
+      '#ds-ps-copy{flex:1;background:#1D4FBF;color:#FFFFFF;border:1px solid #2563EB;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer;}',
       '#ds-ps-copy:hover{background:#2563EB;}',
-      '#ds-ps-clear{background:#1E293B;color:#CBD5E1;border:1px solid #334155;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;}',
+      '#ds-ps-preview-toggle,#ds-ps-clear{background:#1E293B;color:#CBD5E1;border:1px solid #334155;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}',
+      '#ds-ps-preview-toggle.active{background:#0F2942;color:#38BDF8;border-color:#38BDF8;}',
 
       /* Shared Mini Thumbnail Primitives */
       '.ps-scn{width:100%;height:100%;position:relative;padding:8px;display:flex;align-items:center;justify-content:center;gap:5px;}',
@@ -2390,6 +2499,11 @@
       '.ps-nm-r{display:flex;gap:4px;align-items:center;}.ps-nm-r i{font-style:normal;color:#F8FAFC;}.ps-nm-r span{color:#38BDF8;font-size:9px;background:#0F2942;padding:1px 4px;border-radius:3px;}',
       '.ps-card:hover .ps-nm-r,.ps-card.selected .ps-nm-r{animation:dsPsPulseBar 1s ease infinite alternate;}',
 
+      '.ps-anim-draft{gap:4px;}',
+      '.ps-anim-draft .ps-bx{width:22px;height:32px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#38BDF8;}',
+      '.ps-card:hover .ps-anim-draft .ps-bx,.ps-card.selected .ps-anim-draft .ps-bx{animation:dsPsFadeUp 1.5s ease infinite;border-color:#38BDF8;}',
+      '.ps-card:hover .ps-anim-draft .dr2{animation-delay:.18s}.ps-card:hover .ps-anim-draft .dr3{animation-delay:.36s}.ps-card:hover .ps-anim-draft .dr4{animation-delay:.54s}',
+
       /* Keyframes */
       '@keyframes dsPsPop{from{transform:scale(0.96)}to{transform:scale(1.05)}}',
       '@keyframes dsPsLift{from{transform:translateY(3px);opacity:.75}to{transform:translateY(-2px);opacity:1}}',
@@ -2421,14 +2535,23 @@
   }
 
   function getCurrentDataset() {
-    return activeMode === 'intents'
-      ? { categories: INTENT_CATEGORIES, items: INTENTS }
-      : { categories: CATALOG_CATEGORIES, items: CATALOG };
+    if (activeMode === 'favorites') {
+      var allItems = DECK_PLANS.concat(INTENTS, CATALOG);
+      var favItems = allItems.filter(function (it) {
+        return favoriteIds.indexOf(it.id) !== -1;
+      });
+      return { categories: [{ id: 'all', label: '전체' }], items: favItems };
+    }
+    if (activeMode === 'intents') {
+      var items = activeScope === 'deck' ? DECK_PLANS.concat(INTENTS) : INTENTS;
+      return { categories: INTENT_CATEGORIES, items: items };
+    }
+    return { categories: CATALOG_CATEGORIES, items: CATALOG };
   }
 
   function matchesQuery(item, q, catLabelMap) {
     if (!q) return true;
-    var catLbl = catLabelMap[item.category] || '';
+    var catLbl = catLabelMap[item.category] || (item.category === 'deck' ? '전체 덱 구성' : '');
     return (
       item.title.toLowerCase().indexOf(q) !== -1 ||
       item.desc.toLowerCase().indexOf(q) !== -1 ||
@@ -2448,6 +2571,9 @@
   }
 
   function findItemById(id) {
+    for (var d = 0; d < DECK_PLANS.length; d++) {
+      if (DECK_PLANS[d].id === id) return DECK_PLANS[d];
+    }
     for (var i = 0; i < INTENTS.length; i++) {
       if (INTENTS[i].id === id) return INTENTS[i];
     }
@@ -2474,16 +2600,26 @@
     INTENT_CATEGORIES.forEach(function (c) { intentCats[c.id] = c.label.toLowerCase(); });
     var catalogCats = {};
     CATALOG_CATEGORIES.forEach(function (c) { catalogCats[c.id] = c.label.toLowerCase(); });
+    var allCats = Object.assign({}, intentCats, catalogCats);
 
+    var favItems = DECK_PLANS.concat(INTENTS, CATALOG).filter(function (item) {
+      return favoriteIds.indexOf(item.id) !== -1;
+    });
+    var favCount = q
+      ? favItems.filter(function (item) { return matchesQuery(item, q, allCats); }).length
+      : favItems.length;
+
+    var intentPool = activeScope === 'deck' ? DECK_PLANS.concat(INTENTS) : INTENTS;
     var intentCount = q
-      ? INTENTS.filter(function (item) { return matchesQuery(item, q, intentCats); }).length
-      : INTENTS.length;
+      ? intentPool.filter(function (item) { return matchesQuery(item, q, intentCats); }).length
+      : intentPool.length;
     var catalogCount = q
       ? CATALOG.filter(function (item) { return matchesQuery(item, q, catalogCats); }).length
       : CATALOG.length;
 
     modesEl.innerHTML = '';
     [
+      { id: 'favorites', label: '★ 즐겨찾기 (' + favCount + ')' },
       { id: 'intents', label: '빠른 의도 (' + intentCount + ')' },
       { id: 'catalog', label: '세부 도감 (' + catalogCount + ')' },
     ].forEach(function (m) {
@@ -2509,6 +2645,11 @@
     var tabsEl = drawerEl.querySelector('#ds-ps-tabs');
     tabsEl.innerHTML = '';
     var ds = getCurrentDataset();
+    if (activeMode === 'favorites') {
+      tabsEl.style.display = 'none';
+      return;
+    }
+    tabsEl.style.display = 'flex';
     ds.categories.forEach(function (cat) {
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -2522,6 +2663,29 @@
       });
       tabsEl.appendChild(btn);
     });
+  }
+
+  function updatePreview() {
+    if (!drawerEl) return;
+    var box = drawerEl.querySelector('#ds-ps-preview-box');
+    var btn = drawerEl.querySelector('#ds-ps-preview-toggle');
+    if (btn) btn.className = previewOpen ? 'active' : '';
+    if (!box) return;
+    if (!previewOpen) {
+      box.style.display = 'none';
+      return;
+    }
+    box.style.display = 'block';
+    box.textContent = buildPromptText().text;
+  }
+
+  function toggleCardSelection(id) {
+    var idx = selectedIds.indexOf(id);
+    if (idx === -1) selectedIds.push(id);
+    else selectedIds.splice(idx, 1);
+    renderGrid();
+    renderSelectedPills();
+    updatePreview();
   }
 
   function renderGrid() {
@@ -2539,19 +2703,25 @@
 
     if (filtered.length === 0) {
       var empty = document.createElement('div');
-      empty.style.cssText = 'grid-column:span 2;text-align:center;padding:24px 12px;color:#94A3B8;font-size:12px;';
-      empty.textContent = '검색 결과가 없습니다. 아래 입력칸에 원하는 표현을 직접 자유롭게 적어 지시할 수 있습니다.';
+      empty.style.cssText = 'grid-column:span 2;text-align:center;padding:24px 12px;color:#94A3B8;font-size:12px;line-height:1.5;';
+      empty.textContent =
+        activeMode === 'favorites' && favoriteIds.length === 0
+          ? '자주 쓰는 카드 왼쪽 상단의 ☆를 눌러 즐겨찾기에 모아 두세요.'
+          : '검색 결과가 없습니다. 아래 입력칸에 원하는 표현을 직접 자유롭게 적어 지시할 수 있습니다.';
       gridEl.appendChild(empty);
       return;
     }
 
     filtered.forEach(function (item) {
-      var card = document.createElement('button');
-      card.type = 'button';
+      var card = document.createElement('div');
+      card.setAttribute('role', 'button');
+      card.tabIndex = 0;
       var isSel = selectedIds.indexOf(item.id) !== -1;
+      var isFav = favoriteIds.indexOf(item.id) !== -1;
       card.className = 'ps-card' + (isSel ? ' selected' : '');
       card.dataset.id = item.id;
       card.innerHTML =
+        '<button type="button" class="ps-fav' + (isFav ? ' on' : '') + '" title="즐겨찾기">' + (isFav ? '★' : '☆') + '</button>' +
         '<span class="ps-chk">✓</span>' +
         '<div class="ps-thumb">' +
         item.thumbHtml +
@@ -2564,12 +2734,23 @@
       card.querySelector('.ps-title').textContent = item.title;
       card.querySelector('.ps-tag').textContent = item.tag;
       card.querySelector('.ps-desc').textContent = item.desc;
-      card.addEventListener('click', function () {
-        var idx = selectedIds.indexOf(item.id);
-        if (idx === -1) selectedIds.push(item.id);
-        else selectedIds.splice(idx, 1);
+      card.querySelector('.ps-fav').addEventListener('click', function (e) {
+        e.stopPropagation();
+        var fIdx = favoriteIds.indexOf(item.id);
+        if (fIdx === -1) favoriteIds.push(item.id);
+        else favoriteIds.splice(fIdx, 1);
+        saveFavorites();
+        renderModes();
         renderGrid();
-        renderSelectedPills();
+      });
+      card.addEventListener('click', function () {
+        toggleCardSelection(item.id);
+      });
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleCardSelection(item.id);
+        }
       });
       gridEl.appendChild(card);
     });
@@ -2595,6 +2776,7 @@
         if (idx !== -1) selectedIds.splice(idx, 1);
         renderGrid();
         renderSelectedPills();
+        updatePreview();
       });
       pill.appendChild(lbl);
       pill.appendChild(rm);
@@ -2607,10 +2789,35 @@
     var info = optsRef.getActiveSlideInfo ? optsRef.getActiveSlideInfo() : {};
     var slideNo = info.no || 1;
     var slideFile = info.file || 'slides/';
-    drawerEl.querySelector('#ds-ps-slide-badge').textContent = '#' + slideNo + ' · ' + slideFile;
+    drawerEl.querySelector('#ds-ps-slide-badge').textContent =
+      activeScope === 'deck' ? '전체 덱 구성' : '#' + slideNo + ' · ' + slideFile;
 
     var ctxEl = drawerEl.querySelector('#ds-ps-context');
     ctxEl.innerHTML = '';
+
+    var scopeBar = document.createElement('div');
+    scopeBar.id = 'ds-ps-scope';
+    scopeBar.className = 'ps-scope-bar';
+    [
+      { id: 'slide', label: '현재 페이지' },
+      { id: 'deck', label: '전체 덱 구성' },
+    ].forEach(function (sc) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ps-scope-btn' + (activeScope === sc.id ? ' active' : '');
+      btn.dataset.scope = sc.id;
+      btn.textContent = sc.label;
+      btn.addEventListener('click', function () {
+        if (activeScope === sc.id) return;
+        activeScope = sc.id;
+        syncContext();
+        renderModes();
+        renderTabs();
+        renderGrid();
+      });
+      scopeBar.appendChild(btn);
+    });
+    ctxEl.appendChild(scopeBar);
 
     var rootRow = document.createElement('div');
     rootRow.className = 'ps-ctx-row';
@@ -2619,17 +2826,20 @@
     var rootVal = document.createElement('span');
     rootVal.className = 'ps-ctx-path';
     var rootPath = optsRef.studioCtx && optsRef.studioCtx.root ? optsRef.studioCtx.root + ' · ' : '';
-    rootVal.textContent = rootPath + slideFile + ' (#' + slideNo + ' · step ' + (info.step || 0) + ')';
+    rootVal.textContent =
+      activeScope === 'deck'
+        ? rootPath + '전체 덱 (deck.json + slides/*.html)'
+        : rootPath + slideFile + ' (#' + slideNo + ' · step ' + (info.step || 0) + ')';
     rootRow.appendChild(rootLbl);
     rootRow.appendChild(rootVal);
     ctxEl.appendChild(rootRow);
 
     var openComments = optsRef.getOpenComments ? optsRef.getOpenComments() : [];
-    if (pickedElementSpec || openComments.length > 0) {
+    if ((activeScope === 'slide' && pickedElementSpec) || openComments.length > 0) {
       var extraRow = document.createElement('div');
       extraRow.className = 'ps-ctx-row';
 
-      if (pickedElementSpec) {
+      if (activeScope === 'slide' && pickedElementSpec) {
         var elPill = document.createElement('span');
         elPill.className = 'ps-ctx-pill';
         var elTxt = document.createElement('span');
@@ -2655,6 +2865,7 @@
         chk.checked = includeComments;
         chk.addEventListener('change', function () {
           includeComments = chk.checked;
+          updatePreview();
         });
         var chkTxt = document.createElement('span');
         chkTxt.textContent = '미해결 코멘트 ' + openComments.length + '건 포함';
@@ -2665,6 +2876,8 @@
 
       ctxEl.appendChild(extraRow);
     }
+
+    updatePreview();
   }
 
   function buildPromptText() {
@@ -2678,17 +2891,28 @@
     var hasSelected = selectedIds.length > 0;
     var hasCustom = Boolean(customText);
     var hasComments = includeComments && openComments.length > 0;
+    var hasPicked = activeScope === 'slide' && Boolean(pickedElementSpec);
 
-    if (!hasSelected && !hasCustom && !pickedElementSpec && !hasComments) {
+    if (!hasSelected && !hasCustom && !hasPicked && !hasComments) {
+      if (activeScope === 'deck') {
+        var deckBase =
+          (rootDir ? '발표자료 폴더: ' + rootDir + '\n' : '') +
+          '대상 범위: 전체 덱 (deck.json + slides/*.html 전체 구성/수정)\n이 발표자료의 전체 구성을 기획·수정해줘: ';
+        return { text: deckBase, count: 0 };
+      }
       var base = (rootDir ? '발표자료 폴더: ' + rootDir + '\n' : '') + slideFile + ' (#' + slideNo + ') 이 페이지를 수정해줘: ';
       return { text: base, count: 0 };
     }
 
     var lines = [];
     if (rootDir) lines.push('발표자료 폴더: ' + rootDir);
-    lines.push('대상 슬라이드: #' + slideNo + ' (' + slideFile + ', step ' + (info.step || 0) + ')');
+    if (activeScope === 'deck') {
+      lines.push('대상 범위: 전체 덱 (deck.json + slides/*.html 전체 구성/수정)');
+    } else {
+      lines.push('대상 슬라이드: #' + slideNo + ' (' + slideFile + ', step ' + (info.step || 0) + ')');
+    }
 
-    if (pickedElementSpec) {
+    if (hasPicked) {
       var r = pickedElementSpec.rect || { x: 0, y: 0, w: 0, h: 0 };
       lines.push(
         '선택 요소: ' +
@@ -2772,15 +2996,17 @@
       '  <div id="ds-ps-modes" class="ps-mode-bar"></div>' +
       '  <input id="ds-ps-search" type="search" placeholder="표현 검색 (예: Chart.js, 폴라, 생키, SWOT, 스윔레인, 수식...)" />' +
       '  <div id="ds-ps-tabs" class="ps-tabs"></div>' +
-      '  <div class="ps-tip">빠른 의도(24)는 AI에게 최적 설계를 맡기고, 세부 도감(106)에서 Chart.js·도식·프레임워크 패턴을 골라 조합할 수 있습니다.</div>' +
+      '  <div class="ps-tip">☆로 자주 쓰는 카드를 즐겨찾기하고, 전체 덱 구성 또는 현재 페이지 수정 지시를 조합할 수 있습니다.</div>' +
       '</div>' +
       '<div id="ds-ps-grid"></div>' +
       '<div class="ps-foot">' +
       '  <div id="ds-ps-selected"></div>' +
-      '  <textarea id="ds-ps-custom" rows="2" placeholder="여기에 없는 표현·내용 변경·레이아웃 요청을 자유롭게 적으세요..."></textarea>' +
+      '  <textarea id="ds-ps-custom" rows="2" placeholder="여기에 없는 표현·내용 변경·주제/초안 요청을 자유롭게 적으세요..."></textarea>' +
+      '  <pre id="ds-ps-preview-box"></pre>' +
       '  <div class="ps-foot-btns">' +
       '    <button type="button" id="ds-ps-copy">지시문 복사</button>' +
-      '    <button type="button" id="ds-ps-clear">선택 초기화</button>' +
+      '    <button type="button" id="ds-ps-preview-toggle">미리보기</button>' +
+      '    <button type="button" id="ds-ps-clear">초기화</button>' +
       '  </div>' +
       '</div>';
 
@@ -2796,12 +3022,23 @@
       renderGrid();
     });
 
+    drawerEl.querySelector('#ds-ps-custom').addEventListener('input', updatePreview);
+
+    drawerEl.querySelector('#ds-ps-preview-toggle').addEventListener('click', function () {
+      previewOpen = !previewOpen;
+      updatePreview();
+    });
+
     drawerEl.querySelector('#ds-ps-copy').addEventListener('click', function () {
       var built = buildPromptText();
       if (optsRef && optsRef.copyText) optsRef.copyText(built.text);
       if (optsRef && optsRef.showToast) {
         optsRef.showToast(
-          built.count > 0 ? '지시문 복사됨 (' + built.count + '개 표현 조합)' : '현재 슬라이드 수정 지시문 복사됨'
+          built.count > 0
+            ? '지시문 복사됨 (' + built.count + '개 표현 조합)'
+            : activeScope === 'deck'
+            ? '전체 덱 구성 지시문 복사됨'
+            : '현재 슬라이드 수정 지시문 복사됨'
         );
       }
     });
@@ -2860,6 +3097,9 @@
     isOpen: isOpen,
     syncContext: syncContext,
     setPickedElement: setPickedElement,
+    getDeckPlans: function () {
+      return DECK_PLANS.slice();
+    },
     getIntents: function () {
       return INTENTS.slice();
     },

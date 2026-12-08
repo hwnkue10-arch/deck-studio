@@ -1,32 +1,41 @@
 {
-  "title": "deck-studio 데모",
+  "title": "deck-studio 사용 설명서 & 데모",
   "lang": "ko",
   "viewport": { "width": 1920, "height": 1080 },
   "theme": {
     "visualLanguage": "executive-cool-corporate",
     "stageBg": "#0B1222",
     "canvasBg": "#EDF1F6",
+    "surface": "#FFFFFF",
     "ink": "#0F1B33",
+    "muted": "#4B5B76",
+    "line": "#C3CEDC",
     "accent": "#1D4FBF",
-    "accentBright": "#38BDF8"
+    "accentBright": "#38BDF8",
+    "headerBg": "#0B1D4A",
+    "headerInk": "#F8FAFC"
   },
   "fonts": [],
   "chrome": {
     "header": true,
     "footer": true,
-    "footerLeft": "deck-studio Phase 1 Demo",
+    "footerLeft": "deck-studio 인터랙티브 가이드",
     "logo": null,
     "pageNumber": "{no} / {total}"
   },
   "presenter": {
-    "timerMinutes": 20
+    "timerMinutes": 10
   },
   "plugins": [],
   "slides": [
-    { "id": "cover", "file": "slides/cover.html", "chapter": "도입", "title": "표지" },
-    { "id": "arch", "file": "slides/arch.html", "chapter": "아키텍처", "title": "실시간 제어 경로" },
-    { "id": "compare", "file": "slides/compare.html", "chapter": "검증", "title": "에셋·전환 비교" },
-    { "id": "end", "file": "slides/end.html", "chapter": "마무리", "title": "요약" }
+    { "id": "cover", "file": "slides/cover.html", "chapter": "도입", "title": "사용 설명서 표지" },
+    { "id": "workflow", "file": "slides/workflow.html", "chapter": "핵심 원리", "title": "단방향 작업 흐름" },
+    { "id": "theme-hub", "file": "slides/theme-hub.html", "chapter": "1단계 · 홈", "title": "외부 팔레트·테마 어댑터" },
+    { "id": "prompt-studio", "file": "slides/prompt-studio.html", "chapter": "2단계 · AI 지시", "title": "전체 덱 & 130종 수정 스튜디오" },
+    { "id": "inspector-tools", "file": "slides/inspector-tools.html", "chapter": "3단계 · 정밀 편집", "title": "스포트라이트 · Alt+클릭 · 코멘트" },
+    { "id": "visual-power", "file": "slides/visual-power.html", "chapter": "4단계 · 시각화", "title": "차트 & 플러그인 활용" },
+    { "id": "shortcuts-build", "file": "slides/shortcuts-build.html", "chapter": "5단계 · 발표/빌드", "title": "단축키 & 단일 HTML 저장" },
+    { "id": "end", "file": "slides/end.html", "chapter": "마무리", "title": "지금 시작하기" }
   ],
   "build": {
     "inlineAssets": true,

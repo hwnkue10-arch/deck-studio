@@ -1,0 +1,157 @@
+<!-- LAYOUT: 2x2 벤토 그리드 | 홈 화면 외부 팔레트·이미지 어댑터 4대 기능 소개 -->
+<style>
+  .bento-theme {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 28px;
+  }
+  .b-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 32px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .b-card.accent {
+    background: #0F172A;
+    color: #F8FAFC;
+    border-color: #1E3A5F;
+  }
+  .b-kicker {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .b-card.accent .b-kicker {
+    color: #38BDF8;
+  }
+  .b-card h2 {
+    margin: 8px 0 10px;
+    font-size: 30px;
+    line-height: 1.25;
+  }
+  .b-card p {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .b-card.accent p {
+    color: #CBD5E1;
+  }
+  .swatch-bar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .sw-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    font-family: var(--mono);
+    font-size: 18px;
+    color: #F8FAFC;
+  }
+  .sw-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+  }
+  .code-pill {
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-family: var(--mono);
+    font-size: 19px;
+    color: var(--ink);
+  }
+  .mode-pills {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .m-pill {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 20px;
+    font-weight: 700;
+    border: 1px solid var(--line);
+    background: var(--canvas);
+    color: var(--ink);
+  }
+  .m-pill.dark {
+    background: #0F172A;
+    color: #F8FAFC;
+    border-color: #334155;
+  }
+</style>
+
+<section data-steps="2">
+  <h1 slot="title">고정 프리셋 대신 <em>외부 URL·스크린샷</em>을 1초 만에 슬라이드 테마로 변환합니다</h1>
+  <p slot="source">Studio Hub (http://127.0.0.1:3000/) · cli/lib/palette.mjs 로컬 색상 매핑 엔진</p>
+
+  <div class="safe bento-theme">
+    <article class="b-card accent fu" data-s="0">
+      <div>
+        <span class="b-kicker">01 · URL · HEX · CSS 그대로 붙여넣기</span>
+        <h2>Color Hunt / Coolors 링크 지원</h2>
+        <p>인기 팔레트 사이트 주소나 HEX·CSS 변수 덩어리를 홈 입력창에 붙여 넣으면 즉시 슬라이드 토큰으로 분해합니다.</p>
+      </div>
+      <div class="swatch-bar">
+        <span class="sw-chip"><i class="sw-dot" style="background:#264653"></i>#264653</span>
+        <span class="sw-chip"><i class="sw-dot" style="background:#2A9D8F"></i>#2A9D8F</span>
+        <span class="sw-chip"><i class="sw-dot" style="background:#E9C46A"></i>#E9C46A</span>
+        <span class="sw-chip"><i class="sw-dot" style="background:#E76F51"></i>#E76F51</span>
+      </div>
+    </article>
+
+    <article class="b-card fu" data-s="0">
+      <div>
+        <span class="b-kicker">02 · 이미지 드래그 &amp; 드롭</span>
+        <h2>레퍼런스 스크린샷 로컬 추출</h2>
+        <p>마음에 드는 웹사이트·포스터 캡처를 드롭하면 서버 전송 없이 브라우저 캔버스에서 대표 5색을 추출합니다.</p>
+      </div>
+      <div class="code-pill">배경 + 강조 + 보조 색감 96×96 로컬 분석</div>
+    </article>
+
+    <article class="b-card fu" data-s="1">
+      <div>
+        <span class="b-kicker">03 · 무한 변주 컨트롤</span>
+        <h2>무한 뽑기 · 라이트/다크 · 역할 섞기</h2>
+        <p>하나의 팔레트도 라이트·다크 반전과 헤더/강조색 역할 순환으로 다양한 16:9 분위기를 바로 비교합니다.</p>
+      </div>
+      <div class="mode-pills">
+        <span class="m-pill">무한 새 팔레트 뽑기</span>
+        <span class="m-pill dark">라이트 / 다크 반전</span>
+        <span class="m-pill">역할 섞기</span>
+      </div>
+    </article>
+
+    <article class="b-card fu" data-s="2">
+      <div>
+        <span class="b-kicker">04 · 가독성 안전장치 &amp; 즉시 적용</span>
+        <h2>WCAG 4.5:1 대비 보정 + 기존 덱 덮어쓰기</h2>
+        <p>파스텔이나 어두운 색을 넣어도 본문·헤더 글씨가 깨지지 않게 자동 보정되며, 기존 덱에도 즉시 적용됩니다.</p>
+      </div>
+      <div class="code-pill">--canvas · --surface · --header-bg · --accent</div>
+    </article>
+  </div>
+</section>
+
+<template class="slide-note">
+말할 것
+고정 프리셋 몇 개만 두면 금방 질리기 때문에, deck-studio 홈 화면은 외부 팔레트를 1초 만에 슬라이드용 토큰으로 번역하는 어댑터로 설계했습니다.
+좌측 상단의 ← 홈 버튼을 누르면 언제든 홈으로 나가 새 덱을 만들거나 기존 덱의 색상을 바꿀 수 있습니다.
+
+질문 대비
+추출된 색상은 deck.json의 theme 필드에 저장되므로, AI가 슬라이드를 짤 때 var(--surface)나 var(--accent)만 참조하면 전체 톤이 일관되게 유지됩니다.
+</template>

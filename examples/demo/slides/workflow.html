@@ -1,0 +1,142 @@
+<!-- LAYOUT: 60:40 비대칭 | 좌: SVG 3레이어 경로(.dr/.cm/.arr/.after-dr) 워크플로 / 우: 3단계 카드(Dim & Hold) -->
+<style>
+  .wf-grid {
+    display: grid;
+    grid-template-columns: 1040px 1fr;
+    gap: 36px;
+  }
+  .wf-stage {
+    background: #0B1222;
+    border: 1px solid #1E3A5F;
+    border-radius: 12px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #F8FAFC;
+  }
+  .wf-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 22px;
+    color: #94A3B8;
+  }
+  .wf-caption strong {
+    color: #38BDF8;
+    font-size: 24px;
+  }
+  .wf-cards {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .wf-card {
+    flex: 1;
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+  .wf-card.hi {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(29, 79, 191, 0.16);
+  }
+  .wf-step-tag {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .wf-card h2 {
+    margin: 0;
+    font-size: 28px;
+    color: var(--ink);
+  }
+  .wf-card p {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+</style>
+
+<section data-steps="2">
+  <h1 slot="title">역할을 나눈 <em>단방향 파이프라인</em>으로 소스 오염 없이 제작합니다</h1>
+  <p slot="source">deck-studio 아키텍처 · 브라우저(프리뷰·지시)와 AI 에이전트(파일 편집) 분리 원칙</p>
+
+  <div class="safe wf-grid">
+    <div class="wf-stage fu" data-s="0">
+      <div class="wf-caption">
+        <strong>실시간 단방향 순환 구조</strong>
+        <span>클릭 시 Step 1 → Step 2 경로가 그려집니다</span>
+      </div>
+
+      <svg style="width: 100%; height: 610px" viewBox="0 0 980 560">
+        <rect x="40" y="70" width="260" height="120" rx="14" fill="#17253D" stroke="#38BDF8" stroke-width="2.5" />
+        <text x="170" y="122" text-anchor="middle" fill="#38BDF8" font-size="22" font-weight="700">1. 홈 &amp; 뷰어</text>
+        <text x="170" y="156" text-anchor="middle" fill="#E2E8F0" font-size="20">테마 조합 · 수정 지시 복사</text>
+
+        <rect x="680" y="70" width="260" height="120" rx="14" fill="#17253D" stroke="#60A5FA" stroke-width="2.5" />
+        <text x="810" y="122" text-anchor="middle" fill="#93C5FD" font-size="22" font-weight="700">2. AI 에이전트</text>
+        <text x="810" y="156" text-anchor="middle" fill="#E2E8F0" font-size="20">slides/*.html 수정 + 검증</text>
+
+        <rect x="360" y="370" width="280" height="130" rx="14" fill="#1E293B" stroke="#FACC15" stroke-width="2.5" />
+        <text x="500" y="424" text-anchor="middle" fill="#FDE047" font-size="22" font-weight="700">3. 실시간 반영 &amp; 빌드</text>
+        <text x="500" y="460" text-anchor="middle" fill="#F8FAFC" font-size="20">SSE 리로드 → dist/deck.html</text>
+
+        <!-- Step 1 route -->
+        <path class="fi" data-s="1" d="M300 130 H656" stroke="#FFFFFF" stroke-width="14" fill="none" />
+        <path id="wf-route-1" class="dr" data-s="1" pathLength="1" d="M300 130 H656" stroke="#1D4FBF" stroke-width="8" fill="none" />
+        <path class="cm" data-for-dr="wf-route-1" data-s="1" pathLength="1" d="M300 130 H656" stroke="#38BDF8" stroke-width="8" fill="none" />
+        <polygon class="arr" data-for-dr="wf-route-1" data-s="1" points="656,116 680,130 656,144" fill="#38BDF8" />
+        <g class="after-dr" data-after-dr="wf-route-1" data-s="1">
+          <rect x="380" y="54" width="220" height="44" rx="8" fill="#1D4FBF" />
+          <text x="490" y="83" text-anchor="middle" fill="#FFFFFF" font-size="19" font-weight="700">지시문 복사 · 붙여넣기</text>
+        </g>
+
+        <!-- Step 2 route -->
+        <path class="fi" data-s="2" d="M810 190 V435 H664" stroke="#FFFFFF" stroke-width="13" fill="none" />
+        <path id="wf-route-2" class="dr" data-s="2" pathLength="1" d="M810 190 V435 H664" stroke="#E8590C" stroke-width="7" fill="none" />
+        <path class="cm" data-for-dr="wf-route-2" data-s="2" pathLength="1" d="M810 190 V435 H664" stroke="#FDBA74" stroke-width="7" fill="none" />
+        <polygon class="arr" data-for-dr="wf-route-2" data-s="2" points="664,421 640,435 664,449" fill="#FDBA74" />
+        <g class="after-dr" data-after-dr="wf-route-2" data-s="2">
+          <rect x="706" y="292" width="208" height="44" rx="8" fill="#B45309" />
+          <text x="810" y="321" text-anchor="middle" fill="#FFFFFF" font-size="19" font-weight="700">현재 슬라이드 보존 리로드</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="wf-cards">
+      <article class="wf-card fu" data-s="0" data-hi="0" data-dim="1-2">
+        <span class="wf-step-tag">STEP 0 · 출발점</span>
+        <h2>홈에서 테마 잡고 뷰어 열기</h2>
+        <p>deck-studio.bat 실행 후 Color Hunt·Coolors·이미지로 팔레트를 맞추고 새 덱을 생성합니다.</p>
+      </article>
+      <article class="wf-card fu" data-s="0" data-hi="1" data-dim="0,2">
+        <span class="wf-step-tag">STEP 1 · AI 지시</span>
+        <h2>원하는 표현 조합해 지시문 복사</h2>
+        <p>상단 '수정 지시 복사'로 전체 덱 기획이나 현재 페이지 수정 프롬프트를 1초 만에 복사합니다.</p>
+      </article>
+      <article class="wf-card fu" data-s="0" data-hi="2" data-dim="0-1">
+        <span class="wf-step-tag">STEP 2 · 자동 반영 &amp; 빌드</span>
+        <h2>수정 즉시 리로드, 끝엔 HTML 저장</h2>
+        <p>AI가 슬라이드를 고치면 현재 페이지·스텝 그대로 화면이 갱신되고, 완료 후 단일 HTML로 저장합니다.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<template class="slide-note">
+말할 것
+deck-studio는 브라우저에서 DOM을 억지로 뜯어고쳐 저장하지 않습니다.
+대신 왼쪽 그림처럼 사람은 방향과 표현을 고르고, AI가 깔끔한 HTML 조각을 수정하면 즉시 프리뷰가 따라오는 구조입니다.
+지금 보고 계신 것처럼 이전 카드를 흐리게 처리하는 Dim &amp; Hold와 SVG 경로 드로잉이 기본 엔진으로 내장되어 있습니다.
+
+질문 대비
+수동으로 slides/*.html을 직접 열어서 수정해도 SSE 감시기가 파일 저장을 감지해 즉시 새로고침해 줍니다.
+</template>
