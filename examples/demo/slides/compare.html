@@ -1,0 +1,94 @@
+<!-- LAYOUT: 상단 비교 패널(.only 스왑) + 하단 에셋 중복 제거 확인 스트립 -->
+<style>
+  .compare-wrap {
+    display: grid;
+    grid-template-rows: 1fr 160px;
+    gap: 28px;
+  }
+  .swap-stage {
+    position: relative;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background-color: #0F172A;
+    background-image: url(assets/images/grid.svg);
+    background-size: 48px 48px;
+    overflow: hidden;
+  }
+  .swap-pane {
+    position: absolute;
+    inset: 0;
+    padding: 48px;
+    color: #F8FAFC;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+  }
+  .swap-pane h2 {
+    margin: 0;
+    font-size: 42px;
+  }
+  .swap-pane p {
+    margin: 0;
+    font-size: 26px;
+    color: #CBD5E1;
+    line-height: 1.5;
+  }
+  .strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .asset-card {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .asset-card img {
+    height: 48px;
+    width: auto;
+  }
+  .asset-card span {
+    font-size: 22px;
+    font-weight: 600;
+  }
+</style>
+
+<section data-steps="1">
+  <h1 slot="title">동일 좌표 <em>단독 전환(.only)</em>과 에셋 중복 제거 인라인</h1>
+  <p slot="source">Phase 1 데모 · 동일 SVG 2회 참조 및 CSS 배경 패턴 공유</p>
+
+  <div class="safe compare-wrap">
+    <div class="swap-stage">
+      <div class="swap-pane only" data-s="0" data-hi="0" data-print-show="1">
+        <h2>Step 0 · 개발 서버 모드 (deck dev)</h2>
+        <p>디스크 에셋을 /assets/images/* 경로로 직접 스트리밍하며, 파일 저장 시 SSE로 현재 장표와 스텝을 유지한 채 리로드합니다.</p>
+      </div>
+      <div class="swap-pane only" data-s="0" data-hi="1">
+        <h2>Step 1 · 단일 파일 번들 (deck build)</h2>
+        <p>반복 참조된 이미지를 #deck-assets 맵과 CSS 변수(--aK)로 1회만 수록해 오프라인 단일 HTML 용량을 최소화합니다.</p>
+      </div>
+    </div>
+
+    <div class="strip">
+      <div class="asset-card">
+        <img src="assets/images/logo.svg" alt="Deck Logo A" />
+        <span>카드 A · 동일 로고 참조 #1</span>
+      </div>
+      <div class="asset-card">
+        <img src="assets/images/logo.svg" alt="Deck Logo B" />
+        <span>카드 B · 동일 로고 참조 #2</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<template class="slide-note">
+말할 것
+동일한 영역 안에서 Step 0과 Step 1의 설명이 .only 규칙으로 깔끔하게 교체됩니다.
+하단의 두 로고와 배경 그리드 SVG는 빌드 시 중복 없이 한 번만 번들에 포함됩니다.
+</template>

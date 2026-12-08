@@ -1,0 +1,228 @@
+# `SLIDE_DESIGN_GUIDE.md` — 로컬 HTML 슬라이드 제작 및 에이전트 작업 규약
+
+이 문서는 `deck-studio` 프로젝트에서 개별 슬라이드 조각(`slides/*.html`)을 제작·수정할 때 CLI 에이전트와 작업자가 반드시 지켜야 하는 **시각 디자인·레이아웃·모션·검증 규약**입니다.  
+빌드 도구(`cli/`, `runtime/`) 자체의 구현 명세는 [DESIGN_SPEC.md](DESIGN_SPEC.md)를 따르며, 이 문서의 규칙을 위해 런타임 코어나 타 슬라이드 파일을 임의로 변경하지 않습니다.
+
+---
+
+## 1. 에이전트 필수 작업 계약 (Workspace Rules)
+
+1. **수정 반경 격리:** 사용자가 지정한 슬라이드 파일(`slides/<slug>.html`)만 읽고 수정합니다. 요청 없이 `runtime/`, `cli/`, `dist/`, 다른 슬라이드 파일을 건드리지 않습니다. (플러그인 `runtime/plugins/` 또한 사용자의 명시적 요청 없이는 생성·수정하지 않습니다.)
+2. **에셋 단일 경로 규칙:** 이미지·폰트·영상은 `assets/images/`, `assets/fonts/`에 두고 HTML/CSS에서 `assets/images/파일명`(또는 `/assets/images/파일명`) 경로로만 참조합니다(`E10_BAD_ASSET_PATH`). 개발 소스(`slides/*.html`) 안에 `data:image/` 또는 `data:font/` Base64 문자열을 직접 삽입하지 않습니다(`W02_BASE64_IN_SRC`).
+3. **스크립트 금지 & 노트 규격:**
+   - 슬라이드 조각 안에 `<script>` 태그나 `on*=` 인라인 이벤트 핸들러를 넣지 않습니다(`E02_FORBIDDEN_TAG`). 모든 스텝 전환·강조·카운트업은 런타임의 선언형 속성(`data-s`, `data-dim`, `data-hi`, `data-go`, `.only`, `data-count`)으로 구현합니다.
+   - 발표자 노트는 `<template class="slide-note">` 블록 안에 일반 텍스트(`말할 것` / `질문 대비`)로 작성합니다.
+4. **수정 직후 검증 루프:**
+   - 1단계: `node cli/deck.mjs validate`를 실행해 에러 `0`건을 확인합니다.
+   - 2단계: Playwright가 설치된 환경에서는 `node cli/deck.mjs capture --slide <id> --all-steps`를 실행해 `.deck-cache/captures/`의 PNG와 `<id>-audit.json`(`overflowElements`, `clippedTextElements`, `brokenImages`, `missingFonts`, `consoleErrors`)을 확인하고, 1건이라도 발견되면 보정 후 재검증합니다.
+5. **사실·출처 분리 원칙:** 실측값, 시뮬레이션 값, 가정값(설계 기준)을 섞어 쓰지 않습니다. 모든 `standard` 장표의 `<p slot="source">`에 수치의 근거와 조건을 1줄로 명시합니다(`W05_MISSING_SOURCE`).
+
+---
+
+## 2. 비주얼 아트 디렉션
+
+### 2.1 비주얼 언어 및 커스텀 팔레트 원칙
+`deck.json`의 `theme`에 정의된 **CSS 토큰(`--canvas`, `--surface`, `--ink`, `--muted`, `--line`, `--accent`, `--accent-2`, `--header-bg`, `--header-ink`)이 최우선 기준**입니다. 사용자가 외부 팔레트(Color Hunt·Coolors·HEX), 레퍼런스 이미지, 분위기 키워드를 제시하면 그 무드와 토큰을 그대로 반영해 제작하며, 카드·패널 배경에는 `#FFFFFF` 고정값 대신 `var(--surface)`를 사용합니다.
+
+아래 7종은 `theme.visualLanguage`에서 바로 시작할 수 있는 **참고용 출발점 예시**이며, 이 목록에 얽매이지 않고 커스텀 테마(`custom`)와 조합해 자유롭게 변주합니다.
+
+| 비주얼 언어 *(참고용 출발점)* | 적합한 발표 | 기본 팔레트 방향 |
+| :--- | :--- | :--- |
+| **`executive-cool-corporate`** *(기본)* | 기술·엔지니어링·프로젝트 결과 보고 | 딥 네이비 헤더(`#0B1D4A`), 쿨 그레이 캔버스(`#EDF1F6`), 로열 블루 액센트(`#1D4FBF`), 시안 하이라이트(`#38BDF8`) |
+| **`swiss-editorial`** | 전략·아키텍처·논리 구조 중심 | 화이트/오프화이트 캔버스, 엄격한 헤어라인 그리드, 단일 원색 포인트 |
+| **`technical-blueprint`** | 시스템 내부 구조·통신·하드웨어 제어 | 다크 슬레이트 캔버스, 모노스페이스 주소/수치, 시안·앰버 상태 색 |
+| **`warm-consulting`** | 기획안·의사결정·비즈니스 제안 | 아이보리/웜그레이 배경, 차콜 잉크, 딥 버건디 또는 포레스트 액센트 |
+| **`product-keynote`** | 제품 시연·비전·임팩트 중심 | 다크 풀블리드 배경, 대형 디스플레이 타이포, 시각 미디어 극대화 |
+| **`data-first-minimal`** | 실험 결과·성능 벤치마크·통계 보고 | 중립 무채색 배경, 비교 대상 데이터 시리즈에만 의미 색상 배정 |
+| **`industrial-hmi`** | 공정 관제·PLC/HMI·안전 시스템 | 다크 베젤 프레임, 상태 4색 고정(정상 녹색 `#15803D`, 주의 황색 `#D99A06`, 발열/경고 주황 `#E8590C`, 불량/위험 적색 `#D62828`) |
+
+### 2.2 대비 및 타이포그래피
+- **명도 대비:** 본문 텍스트와 UI 라벨은 WCAG AA **`4.5:1` 이상**, 대형 헤드라인(`36px+` 굵은 글씨)은 **`3:1` 이상**을 유지합니다. 밝은 노랑(`#F5B800`) 위에는 흰색 대신 짙은 네이비/다크 잉크(`#0B1D4A`, `#1B1400`)를 사용합니다.
+- **한국어 조판:** `word-break: keep-all`, `font-synthesis: none`을 유지합니다.
+- **수치 정렬:** KPI 숫자·표·타이머·계측값에는 `.num` 클래스(`font-variant-numeric: tabular-nums lining-nums`)와 모노스페이스(`var(--mono)`) 또는 디스플레이 폰트(`var(--disp)`)를 적용해 자릿수가 흔들리지 않게 합니다.
+- **SVG 한글 폰트 잠금:** `runtime/base.css`가 `svg, svg text, svg tspan { font-family: var(--font); }`로 기본 잠금을 제공합니다. SVG 내부 `<text>`, `<tspan>`에 임의의 시스템 폰트를 덮어쓰지 않도록 주의합니다(`W01_SVG_FONT`).
+
+### 2.3 안티-슬롭(Anti-Slop) 금지 목록
+- **유니코드 이모지 금지:** 본문·배지·제목에 유니코드 이모지를 쓰지 않습니다(`W07_EMOJI_IN_SLIDE`). 아이콘이 필요하면 단색 인라인 SVG(`fill="none"`, `stroke="currentColor"`, `stroke-width="1.7~2.3"`)만 사용합니다.
+- **장식 과잉 금지:** 의미 없는 네온 블러(`box-shadow` 과다 발광), 무지개 그라데이션, 모든 카드에 동일한 둥근 아이콘 배지를 기계적으로 복제하는 구성을 피합니다.
+- **단조 설계도 박스 금지:** 텍스트만 채운 균등 3열·4열 사각 카드를 반복해 장표를 채우지 않습니다. 공정·결과·구조 장표는 실제 캡처 위 SVG 오버레이, 게이지/바 차트, 타임라인, 스포트라이트 확대 등 **시각적 증거**를 중심에 둡니다.
+
+---
+
+## 3. 1920×1080 레이아웃 규약
+
+### 3.1 사전 1줄 배치 게이트 (작성 전 필수)
+슬라이드 HTML 코드를 작성하기 전에 파일 최상단에 **1줄 레이아웃 주석**으로 구조와 스텝을 먼저 고정합니다(`W04_MISSING_LAYOUT_COMMENT`).
+
+```html
+<!-- LAYOUT: 60:40 비대칭 | 좌: Factory I/O 메인 검사 캡처 + 3-마커 SVG 경로 / 우: 3단계 카드(data-hi 0..2) | 하단: 출처 슬롯 -->
+```
+
+### 3.2 안전선과 풀블리드(`bleed`) 분리
+- **표준 안전 영역 (`standard` 레이아웃, `1920×1080` 논리 픽셀 기준):**
+  - 좌우 여백: `96px` (콘텐츠 폭 `1728px`)
+  - 상단 헤더 밴드: `top: 0 ~ 168px` (구분선 `4px` 포함 `172px`) — 컴파일러가 `<h1 slot="title">`로부터 자동 조립
+  - 본문 작업 영역: `top: 196px ~ 990px` (실사용 높이 `794px`, `.safe` 유틸리티 클래스 제공)
+  - 하단 푸터 밴드: 구분선 `top: 1010px`, 출처/페이지 번호 `top: 1024px` — 컴파일러가 `<p slot="source">`와 `deck.json`으로부터 자동 조립
+- **풀블리드 예외 (`data-layout="bleed"`):** 표지, 챕터 구분 장표, 최종 정리 장표, 전면 배경 이미지만 `0..1920 × 0..1080` 전체 영역을 사용할 수 있습니다. 이 경우에도 텍스트 블록은 안전선(`96px` 여백) 안쪽에 배치합니다.
+- **오버플로 차단:** CSS Grid/Flex 레이아웃을 쓰는 컨테이너의 자식은 항상 `min-width: 0; min-height: 0;`을 적용해 긴 문자열이나 코드 블록이 박스를 뚫고 나가지 않게 합니다. 의도적으로 1920×1080 경계를 넘는 장식 요소에는 `data-allow-overflow`를 지정합니다.
+
+### 3.3 3대 적응형 셸 & 연속 중복 금지
+**연속된 두 장표에 동일한 셸·동일한 열 분할을 반복하지 않습니다.** 정보 성격에 따라 아래 3대 셸과 변형을 교차 배치합니다.
+
+1. **비대칭 증거 + 해석 셸 (`60:40` 또는 `65:35`)**
+   - 한쪽에 실제 화면 캡처·3D 라인 도면·터미널 출력·계기판 SVG를 크게 배치하고, 반대쪽에 번호가 매겨진 단계 카드나 원인→해결 대응 목록을 둡니다.
+2. **상단 구조/흐름 + 하단 정량 스트립 셸**
+   - 상단에 공정 화살표·시스템 아키텍처·전체 지도 SVG를 배치하고, 하단에 3~5개 핵심 KPI 또는 요약 결론 배너를 배치합니다.
+3. **스포트라이트 / 드릴다운 셸**
+   - 좌측에 고정 화면(HMI 베젤, 대시보드 내비게이션 탭)을 두고, 스텝(`data-hi` + `.only`)을 넘길 때마다 관심 영역 하이라이트(`.spot`)와 우측 확대 크롭·답변 패널이 연동 전환되게 구성합니다.
+
+### 3.4 Copy Budget (텍스트 밀도 상한)
+- **헤드라인 (`<h1 slot="title">`):** 1줄(`24~34자` 이내)로 결론을 직접 서술하고, 가장 중요한 구절 **1곳만** `<em>`으로 강조합니다.
+- **최소 폰트 크기:**
+  - 본문·카드 설명·표 셀: **`20px` 이상** (`22~26px` 권장)
+  - 출처·푸터·보조 배지: **`18~20px` 하한** (`18px` 미만 선언 시 `W12_SMALL_FONT_SIZE`)
+  - 핵심 수치·헤드라인: `48~80px`로 명확한 시각 위계 확보
+- **카드 밀도:** 카드 1개당 제목 1줄 + 본문 2~3줄 이내로 제한합니다. 세부 설명·예외 조건·질문 대비 수치는 슬라이드 본문이 아니라 `<template class="slide-note">`로 내립니다.
+
+---
+
+## 4. 모션, 클릭-빌드 및 시각 포커스 규약
+
+### 4.1 클릭-빌드 스텝 예산 및 상태 모델
+- 장표당 `data-steps`는 **`0`~`3` 범위**를 권장합니다(`4` 초과 시 `W15_TOO_MANY_STEPS`).
+- 클릭 1회당 청중이 따라가야 할 **논리적 변화 1가지**(예: 정상 경로 → 발열 격리 분기 → 재검사 분기)만 일으킵니다. 불릿 1줄마다 클릭을 강제하는 과도한 분절을 피합니다.
+- 스텝 `0` 상태에서도 슬라이드의 기본 골격과 핵심 제목·배경 미디어는 바로 보여야 합니다(빈 화면에서 클릭해야 내용이 뜨는 구조 금지).
+- **엔진 상태 평가 규칙 (요약):**
+  - `data-s="k"`: `step >= k`일 때 `.in` 부여 (모션 클래스 요소에서 생략 시 `k = 0`).
+  - `data-hi="0"`, `data-hi="1-2,4"`: 해당 스텝 범위에서 `.hi` 부여.
+  - `data-dim="0-1"`, `data-dim="0,2"`: 해당 스텝 범위에서 `.dim`(`opacity: 0.45`) 부여.
+  - **결합 우선순위:** `보임 = (data-s 충족) AND (NOT .only OR .hi)`. 요소가 보일 때만 `.dim`이 적용되며, 같은 스텝에 `data-hi`와 `data-dim`이 겹치면 `.hi`가 이깁니다(`W06_HI_DIM_OVERLAP` 경고이므로 겹치지 않게 작성하세요).
+
+### 4.2 선택형 모션 도구: 경로 드로잉 (`.dr` / `.cm` / `.arr` / `.after-dr`)
+아래 클래스는 **모든 장표의 필수 스타일이 아니며, 공정 동선·신호 흐름도·지도 경로처럼 선이 그려지는 연출이 꼭 필요한 장표에서만 선택 사용**합니다. 색상·선 개수·레이아웃은 특정 2색이나 2겹 선을 고정하지 않고 주제와 비주얼 언어에 맞게 자유롭게 설계합니다.
+
+- **`.dr` (경로 그리기):** `<path class="dr" pathLength="1" ...>` 형태로 지정(`E12_MISSING_PATH_LENGTH`)하면 `initRoutes()`가 실제 경로 길이에 맞춰 그리기 시간(`--draw-ms`, `420~900ms`)을 자동 계산합니다.
+- **`.cm` (선택적 흐름 펄스):** 필요할 때만 `pathLength="1"`과 `data-for-dr="<본선 id>"`를 지정해 1회 통과 펄스를 추가합니다(`E12_MISSING_PATH_LENGTH`, `E13_DANGLING_REF`). `prefers-reduced-motion`과 `@media print`에서는 자동 숨김 처리됩니다.
+- **배경 분리 밑선(선택):** 복잡한 사진·도면 위에 선이 묻힐 때만 굵은 밑선(`.fi`, `stroke-width = 본선 + 6px`)을 깔아 가독성을 확보합니다.
+- **후속 요소 — `.arr` 및 `.after-dr`:**
+  - `.arr`: 본선 끝에 붙는 화살촉 등에 사용하며, `data-for-dr="<본선 id>"`를 지정하면 본선 그리기가 끝난 직후(`--arr-ms = drawMs`) 페이드인합니다.
+  - `.after-dr`: 특정 경로가 완전히 그려진 뒤 등장해야 하는 라벨·콜아웃에 `data-after-dr="<본선 id>"`를 지정합니다(`E13_DANGLING_REF`). 뒤로가기 시에는 지연 없이 즉시 복귀합니다.
+
+### 4.3 눈이 편한 포커스 4종
+강조를 위해 빠른 깜빡임(`blink`)이나 과도한 블러를 쓰지 않고 아래 4가지 패턴 중 하나를 선택합니다.
+
+| 패턴 | 런타임 속성 / 클래스 | 사용 상황 |
+| :--- | :--- | :--- |
+| **Dim & Hold** | `data-dim="1-2"` | 이전/비활성 단계 경로·블록을 `opacity: 0.45`로 낮춰 현재 단계만 또렷하게 유지 |
+| **Border & Ring** | `data-hi="1"` + `.hi` | 현재 설명 중인 단계 카드·마커에 액센트 테두리와 얕은 외곽 링 적용 |
+| **Spotlight Frame** | `.spot` + `section[data-step="K"]` | HMI·대시보드 화면 내 특정 영역만 밝히고 나머지를 암막 처리하며 우측 확대 영역과 연결 |
+| **Exclusive Swap** | `.only` + `data-hi="K"` | 동일 좌표에서 스텝별 캡처·답변 교체 (**인쇄용 대표 1개에 `data-print-show="1"` 필수**, `W13_PRINT_SHOW_COUNT`) |
+
+### 4.4 SMIL 및 카운터 규칙
+- SVG `<animate>` / `<animateMotion>`에 `data-go="K"`를 붙일 때는 페이지 로드 시 자동 재생되지 않도록 반드시 **`begin="indefinite"`**를 함께 적습니다(`E05_SMIL_AUTOPLAY`).
+- 숫자 카운트업(`data-count="43.8" data-dec="1"`) 요소는 초기 HTML 텍스트에도 최종값(`43.8`)을 그대로 적어 `?still` 캡처·인쇄·스크린 리더에서 빈 값이 보이지 않게 합니다(`W11_COUNT_MISMATCH`).
+
+---
+
+## 5. 표준 슬라이드 조각 템플릿
+
+새 슬라이드(`slides/<slug>.html`)를 작성할 때 아래 두 템플릿을 기본 골격으로 사용합니다.  
+`standard` 레이아웃에서는 `<header>`와 `<footer>`를 직접 작성하지 않고 **`<h1 slot="title">`**과 **`<p slot="source">`**만 선언하면 컴파일러가 자동 조립합니다.
+
+### 5.1 `standard` 레이아웃 템플릿 (중립 기본 골격)
+```html
+<!-- LAYOUT: 2단 중립 골격 | 주제에 맞게 비율·배치·색상을 자유롭게 재구성 -->
+<style>
+  /* 컴파일러가 section[data-slide-id="<id>"]로 자동 스코프 격리함 */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 36px;
+  }
+  .panel {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+  }
+  .panel h2 { font-size: 28px; margin: 0; }
+  .panel p { font-size: 22px; margin: 0; line-height: 1.55; color: var(--muted); }
+</style>
+
+<section data-steps="1">
+  <h1 slot="title">한 줄 결론을 쓰고 <em>핵심어 한 곳만</em> 강조합니다</h1>
+  <p slot="source">측정 일자 · 운전 조건 · 기준 명시</p>
+
+  <!-- 본문 안전 영역 (.safe: left 96px, top 196px, 1728x794px) -->
+  <div class="safe two-col">
+    <div class="panel fu" data-s="0">
+      <h2>핵심 시각 자료 영역</h2>
+      <p>주제에 맞는 차트, 이미지, 표, 타임라인 등을 배치합니다.</p>
+    </div>
+
+    <div class="panel fu" data-s="1">
+      <h2>핵심 인사이트 요약</h2>
+      <p>수치는 <span class="num">24.5%</span>처럼 단위와 조건을 명확히 표기합니다.</p>
+    </div>
+  </div>
+</section>
+
+<template class="slide-note">
+말할 것
+이 장표에서 청중에게 전달할 3~4문장의 구어체 발표 대본을 적습니다.
+
+질문 대비
+본문에 생략한 상세 수치, 예외 조건, 측정 범위, 한계점을 적습니다.
+</template>
+```
+
+### 5.2 `bleed` 레이아웃 예시 (표지 / 챕터 구분)
+```html
+<!-- LAYOUT: 풀블리드 표지 | 전면 다크 배경 + 좌측 안전선(96px) 타이포 블록 -->
+<style>
+  .cover {
+    position: relative; width: 100%; height: 100%;
+    background: #0B1222; color: #F8FAFC;
+    padding: 168px 96px 120px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .cover h1 { font-size: 76px; line-height: 1.15; margin: 0 0 24px; }
+  .cover p { font-size: 28px; color: #94A3B8; margin: 0; }
+</style>
+
+<section data-layout="bleed" data-footer="off" data-steps="0">
+  <div class="cover">
+    <h1 class="fu" data-s="0">배터리 팩 후공정 디지털 트윈</h1>
+    <p class="fu" data-s="0" style="--d:120ms">실시간 제어 연동 및 열화상 격리 아키텍처</p>
+  </div>
+</section>
+```
+
+---
+
+## 6. 브라우저 코멘트 처리 워크플로
+
+사용자가 프리뷰 화면(`deck dev`)에서 `C` 키로 요소별 코멘트를 남기면 `.deck/comments.json`에 기록됩니다. 에이전트는 아래 순서로 처리합니다.
+
+1. `node cli/deck.mjs comments`를 실행해 `open` 상태 코멘트 목록(`file`, `step`, `selector`, `rect`, `note`)을 확인합니다.
+2. 각 코멘트의 `file`에 명시된 슬라이드 파일만 수정합니다.
+3. `node cli/deck.mjs validate` (및 가능 시 `capture`)로 오류 `0`건을 확인합니다.
+4. 수정이 반영된 항목만 `node cli/deck.mjs comments resolve <id...>`로 해결 처리합니다.
+
+---
+
+## 7. 완료 전 자가 점검 체크리스트
+
+`deck validate`와 `deck capture`가 통과한 뒤에도 아래 항목을 최종 점검합니다.
+
+- [ ] **레이아웃 다양성:** 직전 슬라이드와 동일한 셸·열 분할을 그대로 복제하지 않았는가?
+- [ ] **시각 증거 우선:** 텍스트 박스 나열 대신 도면·캡처·차트·계기판·타임라인 중 하나가 중심에 있는가?
+- [ ] **가독성 및 여백:** `1920×1080` 캡처 PNG를 축소해 봤을 때 본문(`20px+`)이 뭉개지거나 경계(`96px` 좌우, `1010px` 하단)에 닿지 않는가? (`W12_SMALL_FONT_SIZE`, `capture` 감사 확인)
+- [ ] **인쇄 대표 상태:** `.only` 전환을 쓴 장표에 `data-print-show="1"`이 정확히 1개 지정되어 있는가? (`W13_PRINT_SHOW_COUNT`)
+- [ ] **출처·사실 구분:** 실측값·시뮬레이션 값·기준값이 혼동 없이 `<p slot="source">`와 `<template class="slide-note">`에 구분되어 있는가? (`W05_MISSING_SOURCE`)
+- [ ] **안티-슬롭 및 규약 준수:** 유니코드 이모지(`W07_EMOJI_IN_SLIDE`), 임의 `<script>`(`E02_FORBIDDEN_TAG`), 개발 소스 내 Base64 삽입(`W02_BASE64_IN_SRC`)이 0건인가?

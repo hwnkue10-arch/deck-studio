@@ -1,0 +1,210 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { startStudio } from '../cli/studio.mjs';
+import { startServer } from '../cli/server.mjs';
+import { stripBom } from '../cli/lib/util.mjs';
+
+test('Studio Hub creates deck with 열기.bat, starts pooled dev server, and shuts down cleanly', async () => {
+  const tmpTool = fs.mkdtempSync(path.join(os.tmpdir(), 'deck-hub-'));
+  fs.mkdirSync(path.join(tmpTool, 'decks'), { recursive: true });
+
+  const hub = await startStudio({ toolRoot: tmpTool, port: 0 });
+  const hubBase = `http://127.0.0.1:${hub.port}`;
+
+  try {
+    const resHome = await fetch(`${hubBase}/`);
+    assert.equal(resHome.status, 200);
+    const homeHtml = await resHome.text();
+    assert.ok(homeHtml.includes('새 발표자료 만들기'));
+    assert.ok(homeHtml.includes('/__hub/palette.mjs'));
+    assert.equal(homeHtml.includes('expression-menu'), false);
+
+    const resPalette = await fetch(`${hubBase}/__hub/palette.mjs`);
+    assert.equal(resPalette.status, 200);
+    assert.ok((resPalette.headers.get('content-type') || '').includes('javascript'));
+
+    const customTheme = {
+      visualLanguage: 'custom',
+      mode: 'dark',
+      stageBg: '#060911',
+      canvasBg: '#0E1726',
+      surface: '#19273D',
+      ink: '#F8FAFC',
+      muted: '#94A3B8',
+      line: '#2A3B55',
+      accent: '#FF6B4A',
+      accentBright: '#FFD166',
+      headerBg: '#121E33',
+      headerInk: '#F8FAFC',
+    };
+
+    const resCreate = await fetch(`${hubBase}/__hub/create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: '배터리 공정 보고',
+        slug: '',
+        visualLanguage: 'custom',
+        theme: customTheme,
+      }),
+    });
+    assert.equal(resCreate.status, 201);
+    const created = await resCreate.json();
+    assert.ok(created.url.startsWith('http://127.0.0.1:'));
+    assert.ok(fs.existsSync(path.join(tmpTool, 'decks', 'slide-1', '열기.bat')));
+    assert.ok(fs.existsSync(path.join(tmpTool, 'decks', 'slide-1', 'deck.json')));
+
+    const savedDeck = JSON.parse(
+      stripBom(fs.readFileSync(path.join(tmpTool, 'decks', 'slide-1', 'deck.json'), 'utf8'))
+    );
+    assert.equal(savedDeck.theme.surface, '#19273D');
+    assert.equal(savedDeck.theme.headerBg, '#121E33');
+    assert.equal(savedDeck.theme.accent, '#FF6B4A');
+
+    const resDeck = await fetch(created.url);
+    assert.equal(resDeck.status, 200);
+    const deckHtml = await resDeck.text();
+    assert.ok(deckHtml.includes('deck-studio-bar'));
+    assert.ok(deckHtml.includes('DeckPromptStudio'));
+    assert.ok(deckHtml.includes('ds-prompt-drawer'));
+    assert.ok(deckHtml.includes('intent-smart-chart'));
+    assert.ok(deckHtml.includes('radar-chart'));
+    assert.ok(deckHtml.includes('polar-area'));
+    assert.ok(deckHtml.includes('combo-bar-line'));
+    assert.ok(deckHtml.includes('swot-grid'));
+    assert.ok(deckHtml.includes('swimlane-flow'));
+    assert.ok(deckHtml.includes(hubBase));
+    assert.ok(deckHtml.indexOf('window.__DECK_STUDIO__') < deckHtml.indexOf('deck-studio-bar'));
+    assert.ok(deckHtml.includes('--surface: #19273D;'));
+    assert.ok(deckHtml.includes('--header-bg: #121E33;'));
+
+    const resThemeDenied = await fetch(`${hubBase}/__hub/theme`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dir: tmpTool, theme: customTheme }),
+    });
+    assert.equal(resThemeDenied.status, 403);
+
+    const createdDir = path.join(tmpTool, 'decks', 'slide-1');
+    const updatedTheme = {
+      ...customTheme,
+      canvasBg: '#FAF8F5',
+      surface: '#FFFFFF',
+      ink: '#1F1D1B',
+      headerBg: '#2B2520',
+      accent: '#7C1D2E',
+    };
+    const resThemeUpdate = await fetch(`${hubBase}/__hub/theme`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dir: createdDir, theme: updatedTheme }),
+    });
+    assert.equal(resThemeUpdate.status, 200);
+    const resDeckAfterTheme = await fetch(created.url);
+    const deckHtmlAfterTheme = await resDeckAfterTheme.text();
+    assert.ok(deckHtmlAfterTheme.includes('--surface: #FFFFFF;'));
+    assert.ok(deckHtmlAfterTheme.includes('--header-bg: #2B2520;'));
+
+    const resDenied = await fetch(`${hubBase}/__hub/open`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dir: tmpTool }),
+    });
+    assert.equal(resDenied.status, 403);
+
+    const resDelDenied = await fetch(`${hubBase}/__hub/delete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dir: tmpTool }),
+    });
+    assert.equal(resDelDenied.status, 403);
+
+    const resDel = await fetch(`${hubBase}/__hub/delete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dir: createdDir }),
+    });
+    assert.equal(resDel.status, 200);
+    assert.equal(fs.existsSync(createdDir), false);
+  } finally {
+    await hub.close();
+    fs.rmSync(tmpTool, { recursive: true, force: true });
+  }
+});
+
+test('Dev Studio APIs support slide creation, reorder, validate, build, and download without leaking dev scripts', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'deck-api-'));
+  fs.mkdirSync(path.join(dir, 'slides'), { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, 'deck.json'),
+    JSON.stringify({
+      title: 'Studio API Test',
+      slides: [
+        { id: 'cover', file: 'slides/cover.html', chapter: 'Intro', title: '표지' },
+      ],
+    }, null, 2),
+    'utf8'
+  );
+  fs.writeFileSync(
+    path.join(dir, 'slides', 'cover.html'),
+    '<!-- LAYOUT: bleed cover -->\n<section data-layout="bleed"><h1 class="fu" data-s="0">Cover</h1></section>\n',
+    'utf8'
+  );
+
+  const srv = await startServer({ root: dir, port: 0, hubUrl: 'http://127.0.0.1:3999/' });
+  const base = `http://127.0.0.1:${srv.port}`;
+
+  try {
+    // Add Korean-only titled slide (auto slug)
+    const resAdd = await fetch(`${base}/__api/slides`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: '성능 비교', chapter: '결과', layout: 'standard' }),
+    });
+    assert.equal(resAdd.status, 201);
+    const added = await resAdd.json();
+    assert.equal(added.id, 'slide-1');
+    assert.equal(added.no, 2);
+    assert.ok(fs.existsSync(path.join(dir, 'slides', 'slide-1.html')));
+
+    // Reorder slides
+    const resReorder = await fetch(`${base}/__api/slides/reorder`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ order: ['slide-1', 'cover'] }),
+    });
+    assert.equal(resReorder.status, 200);
+    const deckAfter = JSON.parse(stripBom(fs.readFileSync(path.join(dir, 'deck.json'), 'utf8')));
+    assert.deepEqual(deckAfter.slides.map((s) => s.id), ['slide-1', 'cover']);
+
+    // Validate
+    const resVal = await fetch(`${base}/__api/validate`, { method: 'POST' });
+    assert.equal(resVal.status, 200);
+    const valJson = await resVal.json();
+    assert.equal(valJson.errors.length, 0);
+
+    // Build
+    const resBuild = await fetch(`${base}/__api/build`, { method: 'POST' });
+    assert.equal(resBuild.status, 200);
+    const buildJson = await resBuild.json();
+    assert.equal(buildJson.ok, true);
+    assert.equal(buildJson.slidesCount, 2);
+
+    const builtHtml = fs.readFileSync(path.join(dir, 'dist', 'deck.html'), 'utf8');
+    assert.equal(builtHtml.includes('dev-inspector'), false);
+    assert.equal(builtHtml.includes('deck-studio-bar'), false);
+    assert.equal(builtHtml.includes('EventSource'), false);
+    assert.equal(builtHtml.includes('__DECK_STUDIO__'), false);
+
+    // Download build
+    const resDl = await fetch(`${base}/__api/download-build`);
+    assert.equal(resDl.status, 200);
+    assert.ok((resDl.headers.get('content-disposition') || '').includes('attachment'));
+  } finally {
+    await srv.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -1,0 +1,9 @@
+{
+  "title": "Broken Fixture",
+  "slides": [
+    { "id": "missing-asset", "file": "slides/missing-asset.html", "chapter": "Err", "title": "Missing Asset" },
+    { "id": "bad-path", "file": "slides/bad-path.html", "chapter": "Err", "title": "Bad Path" },
+    { "id": "no-title", "file": "slides/no-title.html", "chapter": "Err", "title": "No Title" },
+    { "id": "bad-shape", "file": "slides/bad-shape.html", "chapter": "Err", "title": "Bad Shape" }
+  ]
+}

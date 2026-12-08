@@ -1,0 +1,591 @@
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { compileDeck } from './compiler.mjs';
+import { validateDeck } from './validator.mjs';
+import { formatDiag } from './lib/diagnostics.mjs';
+import { getMime } from './lib/assets.mjs';
+import { addComment, loadComments, updateCommentStatus } from './lib/comments.mjs';
+import { loadManifest } from './lib/manifest.mjs';
+import { newSlide, reorderSlides, slugifyTitle } from './lib/scaffold.mjs';
+import { openFolder } from './lib/open-browser.mjs';
+import { escapeHtml, stripBom, toPosix } from './lib/util.mjs';
+import { VERSION } from './version.mjs';
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let raw = '';
+    req.setEncoding('utf8');
+    req.on('data', (chunk) => {
+      raw += chunk;
+      if (raw.length > 1048576) {
+        reject(new Error('요청 본문이 너무 큽니다.'));
+      }
+    });
+    req.on('end', () => {
+      try {
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch (err) {
+        reject(new Error(`잘못된 JSON 본문: ${err.message}`));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+function readDevClient(root) {
+  const localPath = path.join(root, 'runtime', 'dev-client.js');
+  if (fs.existsSync(localPath)) {
+    return stripBom(fs.readFileSync(localPath, 'utf8'));
+  }
+  const builtinUrl = new URL('../runtime/dev-client.js', import.meta.url);
+  return stripBom(fs.readFileSync(builtinUrl, 'utf8'));
+}
+
+function makeMinimalErrorPage(root, errors) {
+  const devClient = readDevClient(root).replace(/<\/script/gi, '<\\/script');
+  const diagJson = JSON.stringify({ errors, warnings: [] }).replace(/<\/script/gi, '<\\/script');
+  const list = errors.map((e) => escapeHtml(formatDiag(e))).join('\n');
+  return (
+    `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>deck-studio 오류</title>` +
+    `<style>body{margin:0;background:#0b1222;color:#f8fafc;font-family:sans-serif;padding:40px}pre{background:#1e293b;padding:20px;border-radius:8px;white-space:pre-wrap}</style>` +
+    `</head><body><h1>컴파일 오류</h1><pre>${list}</pre>` +
+    `<script>window.__DECK_FATAL__=${diagJson};</script>` +
+    `<script>${devClient}</script></body></html>`
+  );
+}
+
+function collectPollSnapshot(root) {
+  const snap = new Map();
+  const deckJson = path.join(root, 'deck.json');
+  try {
+    const st = fs.statSync(deckJson);
+    snap.set('deck.json', `${st.mtimeMs}:${st.size}`);
+  } catch {
+    snap.set('deck.json', 'missing');
+  }
+
+  for (const dirName of ['slides', 'runtime', 'assets']) {
+    const dir = path.join(root, dirName);
+    if (!fs.existsSync(dir)) continue;
+    const stack = [dir];
+    while (stack.length > 0) {
+      const cur = stack.pop();
+      let entries;
+      try {
+        entries = fs.readdirSync(cur, { withFileTypes: true });
+      } catch {
+        continue;
+      }
+      for (const ent of entries) {
+        const full = path.join(cur, ent.name);
+        if (ent.isDirectory()) {
+          stack.push(full);
+        } else if (ent.isFile()) {
+          try {
+            const st = fs.statSync(full);
+            snap.set(toPosix(path.relative(root, full)), `${st.mtimeMs}:${st.size}`);
+          } catch {
+            // ignore transient file
+          }
+        }
+      }
+    }
+  }
+  return snap;
+}
+
+/**
+ * Start the local dev server with SSE live-reload and error isolation.
+ */
+export async function startServer({ root, port = 3000, poll = null, hubUrl = null } = {}) {
+  const absRoot = path.resolve(root);
+  const assetsDir = path.resolve(absRoot, 'assets');
+
+  function injectStudioContext(html) {
+    const payload = JSON.stringify({ hubUrl: hubUrl || null, root: toPosix(absRoot) }).replace(
+      /<\/script/gi,
+      '<\\/script'
+    );
+    const tag = `<script>window.__DECK_STUDIO__=${payload};</script>`;
+    if (html.includes('</head>')) {
+      return html.replace('</head>', `${tag}\n</head>`);
+    }
+    return html.replace('</body>', `${tag}\n</body>`);
+  }
+
+  let dirty = true;
+  let lastResult = null;
+  let lastGoodHtml = null;
+  let lastBuiltAt = null;
+  const sseClients = new Set();
+
+  async function ensureCompiled() {
+    if (!dirty && lastResult) return lastResult;
+    const res = await compileDeck(absRoot, { mode: 'dev' });
+    dirty = false;
+    lastResult = res;
+    lastBuiltAt = new Date().toISOString();
+    if (!res.fatal && res.html) {
+      lastGoodHtml = res.html;
+    }
+    return res;
+  }
+
+  function broadcastEvent(eventName, data) {
+    const payload = `event: ${eventName}\ndata: ${JSON.stringify(data)}\n\n`;
+    for (const res of sseClients) {
+      try {
+        res.write(payload);
+      } catch {
+        sseClients.delete(res);
+      }
+    }
+  }
+
+  function broadcastReload(files) {
+    broadcastEvent('reload', { files });
+  }
+
+  // Watchers
+  const watchers = [];
+  let pollInterval = null;
+  let debounceTimer = null;
+  const changedFiles = new Set();
+
+  function triggerChange(relFile) {
+    if (relFile) changedFiles.add(toPosix(relFile));
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      dirty = true;
+      const list = Array.from(changedFiles);
+      changedFiles.clear();
+      broadcastReload(list);
+    }, 120);
+  }
+
+  const isWslMount = /^\/mnt\/[a-z]\//i.test(absRoot);
+  const usePoll = poll !== null && poll !== false ? Number(poll) || 300 : isWslMount ? 300 : 0;
+
+  if (usePoll > 0) {
+    let prevSnap = collectPollSnapshot(absRoot);
+    pollInterval = setInterval(() => {
+      const nextSnap = collectPollSnapshot(absRoot);
+      const diffs = [];
+      for (const [k, v] of nextSnap) {
+        if (prevSnap.get(k) !== v) diffs.push(k);
+      }
+      for (const k of prevSnap.keys()) {
+        if (!nextSnap.has(k)) diffs.push(k);
+      }
+      if (diffs.length > 0) {
+        prevSnap = nextSnap;
+        for (const d of diffs) changedFiles.add(d);
+        dirty = true;
+        const list = Array.from(changedFiles);
+        changedFiles.clear();
+        broadcastReload(list);
+      }
+    }, usePoll);
+  } else {
+    for (const dirName of ['slides', 'runtime', 'assets']) {
+      const dir = path.join(absRoot, dirName);
+      if (!fs.existsSync(dir)) continue;
+      try {
+        const w = fs.watch(dir, { recursive: true }, (_event, filename) => {
+          triggerChange(filename ? path.join(dirName, filename) : dirName);
+        });
+        watchers.push(w);
+      } catch {
+        // Fallback if recursive watch not supported
+      }
+    }
+    try {
+      const rw = fs.watch(absRoot, { recursive: false }, (_event, filename) => {
+        if (filename && path.basename(filename) === 'deck.json') {
+          triggerChange('deck.json');
+        }
+      });
+      watchers.push(rw);
+    } catch {
+      // ignore
+    }
+  }
+
+  const keepaliveInterval = setInterval(() => {
+    for (const res of sseClients) {
+      try {
+        res.write(': keepalive\n\n');
+      } catch {
+        sseClients.delete(res);
+      }
+    }
+  }, 25000);
+
+  const server = http.createServer(async (req, res) => {
+    try {
+      const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
+      const pathname = reqUrl.pathname;
+
+      if (pathname === '/' || pathname === '/index.html') {
+        const compiled = await ensureCompiled();
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+        if (!compiled.fatal && compiled.html) {
+          res.end(injectStudioContext(compiled.html));
+          return;
+        }
+        if (lastGoodHtml) {
+          const fatalJson = JSON.stringify({ errors: compiled.errors, warnings: compiled.warnings }).replace(
+            /<\/script/gi,
+            '<\\/script'
+          );
+          const injected = injectStudioContext(lastGoodHtml).replace(
+            '</body>',
+            `<script>window.__DECK_FATAL__=${fatalJson};</script></body>`
+          );
+          res.end(injected);
+          return;
+        }
+        res.end(makeMinimalErrorPage(absRoot, compiled.errors));
+        return;
+      }
+
+      if (pathname === '/__events') {
+        res.writeHead(200, {
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-store',
+          Connection: 'keep-alive',
+        });
+        res.write(': connected\n\n');
+        sseClients.add(res);
+        req.on('close', () => {
+          sseClients.delete(res);
+        });
+        return;
+      }
+
+      if (pathname === '/__api/status') {
+        const compiled = await ensureCompiled();
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+        res.end(
+          JSON.stringify({
+            version: VERSION,
+            root: toPosix(absRoot),
+            slides: compiled.slides,
+            errors: compiled.errors,
+            warnings: compiled.warnings,
+            lastBuiltAt,
+          })
+        );
+        return;
+      }
+
+      if (pathname === '/__api/comments') {
+        if (req.method === 'GET') {
+          const data = loadComments(absRoot);
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify(data));
+          return;
+        }
+        if (req.method === 'POST') {
+          let body;
+          try {
+            body = await readJsonBody(req);
+          } catch (err) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: err.message }));
+            return;
+          }
+          if (!body || typeof body.slideId !== 'string' || !body.slideId.trim() || typeof body.note !== 'string' || !body.note.trim()) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: 'slideId와 note는 필수입니다.' }));
+            return;
+          }
+          const created = addComment(absRoot, body);
+          const all = loadComments(absRoot);
+          broadcastEvent('comments', { count: all.comments.length });
+          res.writeHead(201, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify(created));
+          return;
+        }
+        if (req.method === 'PATCH') {
+          let body;
+          try {
+            body = await readJsonBody(req);
+          } catch (err) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: err.message }));
+            return;
+          }
+          if (!body || typeof body.id !== 'string' || (body.status !== 'open' && body.status !== 'resolved')) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: 'id와 status("open"|"resolved")가 필요합니다.' }));
+            return;
+          }
+          const updated = updateCommentStatus(absRoot, body.id, body.status);
+          if (!updated) {
+            res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: `코멘트를 찾을 수 없습니다: ${body.id}` }));
+            return;
+          }
+          const all = loadComments(absRoot);
+          broadcastEvent('comments', { count: all.comments.length });
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify(updated));
+          return;
+        }
+        res.writeHead(405);
+        res.end('Method Not Allowed');
+        return;
+      }
+
+      if (pathname === '/__api/slides') {
+        if (req.method === 'GET') {
+          const deckJsonPath = path.join(absRoot, 'deck.json');
+          const deck = JSON.parse(stripBom(fs.readFileSync(deckJsonPath, 'utf8')));
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify({ slides: Array.isArray(deck.slides) ? deck.slides : [] }));
+          return;
+        }
+        if (req.method === 'POST') {
+          const body = await readJsonBody(req);
+          const title = String(body.title || '').trim() || '새 슬라이드';
+          const chapter = String(body.chapter || '').trim() || '새 챕터';
+          const layout = body.layout === 'bleed' ? 'bleed' : 'standard';
+          const after = typeof body.after === 'string' && body.after.trim() ? body.after.trim() : null;
+          const deck = JSON.parse(stripBom(fs.readFileSync(path.join(absRoot, 'deck.json'), 'utf8')));
+          const existingIds = new Set((deck.slides || []).map((s) => s.id));
+          let slug = String(body.slug || '').trim();
+          if (!slug) {
+            slug = slugifyTitle(title, existingIds);
+          }
+          const created = newSlide(absRoot, slug, { after, layout, chapter, title });
+          const updatedDeck = JSON.parse(stripBom(fs.readFileSync(path.join(absRoot, 'deck.json'), 'utf8')));
+          const no = (updatedDeck.slides || []).findIndex((s) => s.id === created.id) + 1;
+          dirty = true;
+          broadcastReload(['deck.json', created.file]);
+          res.writeHead(201, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify({ id: created.id, file: created.file, no }));
+          return;
+        }
+      }
+
+      if (pathname === '/__api/slides/reorder' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const slides = reorderSlides(absRoot, body.order);
+        dirty = true;
+        broadcastReload(['deck.json']);
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+        res.end(JSON.stringify({ ok: true, slides }));
+        return;
+      }
+
+      if (pathname === '/__api/validate' && req.method === 'POST') {
+        const val = await validateDeck(absRoot);
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+        res.end(JSON.stringify({ errors: val.errors, warnings: val.warnings }));
+        return;
+      }
+
+      if (pathname === '/__api/build' && req.method === 'POST') {
+        const val = await validateDeck(absRoot);
+        if (val.errors.length > 0) {
+          res.writeHead(400, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify({ ok: false, errors: val.errors, warnings: val.warnings }));
+          return;
+        }
+        const manifest = loadManifest(absRoot);
+        const compiled = await compileDeck(absRoot, { mode: 'build' });
+        if (compiled.errors.length > 0 || compiled.fatal || !compiled.html) {
+          res.writeHead(400, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify({ ok: false, errors: compiled.errors, warnings: compiled.warnings }));
+          return;
+        }
+        const outRel = manifest.config.build.output || 'dist/deck.html';
+        const outAbs = path.resolve(absRoot, outRel);
+        fs.mkdirSync(path.dirname(outAbs), { recursive: true });
+        fs.writeFileSync(outAbs, compiled.html, 'utf8');
+        for (const cp of compiled.copies) {
+          const dest = path.resolve(path.dirname(outAbs), cp.toRel);
+          fs.mkdirSync(path.dirname(dest), { recursive: true });
+          fs.copyFileSync(cp.from, dest);
+        }
+        const bytes = Buffer.byteLength(compiled.html, 'utf8');
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+        res.end(
+          JSON.stringify({
+            ok: true,
+            output: toPosix(path.relative(absRoot, outAbs)),
+            bytes,
+            slidesCount: compiled.slides.length,
+            assets: compiled.assets,
+            warnings: val.warnings,
+          })
+        );
+        return;
+      }
+
+      if (pathname === '/__api/download-build' && req.method === 'GET') {
+        const manifest = loadManifest(absRoot);
+        const outRel = manifest.config?.build?.output || 'dist/deck.html';
+        const outAbs = path.resolve(absRoot, outRel);
+        if (!fs.existsSync(outAbs)) {
+          res.writeHead(404);
+          res.end('Not Found');
+          return;
+        }
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Disposition': `attachment; filename="${path.basename(outAbs)}"`,
+          'Cache-Control': 'no-store',
+        });
+        fs.createReadStream(outAbs).pipe(res);
+        return;
+      }
+
+      if (pathname === '/__api/open-folder' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const target = body.target || 'root';
+        let targetDir;
+        if (target === 'root') targetDir = absRoot;
+        else if (target === 'assets') targetDir = path.join(absRoot, 'assets', 'images');
+        else if (target === 'dist') targetDir = path.join(absRoot, 'dist');
+        else {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: '허용되지 않은 대상 폴더입니다.' }));
+          return;
+        }
+        fs.mkdirSync(targetDir, { recursive: true });
+        openFolder(targetDir);
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+        res.end(JSON.stringify({ ok: true, path: toPosix(targetDir) }));
+        return;
+      }
+
+      if (pathname.startsWith('/assets/')) {
+        let decoded;
+        try {
+          decoded = decodeURIComponent(pathname.slice('/assets/'.length));
+        } catch {
+          res.writeHead(400);
+          res.end('Bad Request');
+          return;
+        }
+        const resolved = path.resolve(assetsDir, decoded);
+        if (!resolved.startsWith(assetsDir + path.sep)) {
+          res.writeHead(403);
+          res.end('Forbidden');
+          return;
+        }
+        let stat = null;
+        try {
+          stat = fs.statSync(resolved);
+        } catch {
+          stat = null;
+        }
+        if (!stat || !stat.isFile()) {
+          res.writeHead(404);
+          res.end('Not Found');
+          return;
+        }
+        const ext = path.extname(resolved).toLowerCase();
+        res.writeHead(200, {
+          'Content-Type': getMime(ext),
+          'Cache-Control': 'no-store',
+        });
+        fs.createReadStream(resolved).pipe(res);
+        return;
+      }
+
+      res.writeHead(404);
+      res.end('Not Found');
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end(`Internal Server Error: ${err.message}`);
+    }
+  });
+
+  const maxAttempts = port === 0 ? 1 : 20;
+  let boundPort = null;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const tryPort = port === 0 ? 0 : port + attempt;
+    try {
+      await new Promise((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(tryPort, '127.0.0.1', () => {
+          server.removeListener('error', reject);
+          resolve();
+        });
+      });
+      boundPort = server.address().port;
+      break;
+    } catch (err) {
+      if (err.code === 'EADDRINUSE' && attempt < maxAttempts - 1) continue;
+      throw err;
+    }
+  }
+
+  return {
+    port: boundPort,
+    async close() {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      if (pollInterval) clearInterval(pollInterval);
+      clearInterval(keepaliveInterval);
+      for (const w of watchers) {
+        try {
+          w.close();
+        } catch {
+          // ignore
+        }
+      }
+      for (const client of sseClients) {
+        try {
+          client.end();
+        } catch {
+          // ignore
+        }
+      }
+      sseClients.clear();
+      await new Promise((resolve) => server.close(() => resolve()));
+    },
+  };
+}

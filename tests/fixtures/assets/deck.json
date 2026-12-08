@@ -1,0 +1,6 @@
+{
+  "title": "Assets Fixture",
+  "slides": [
+    { "id": "one", "file": "slides/one.html", "chapter": "Assets", "title": "Shared SVG" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Plugin Fixture",
+  "plugins": ["counter-widget"],
+  "slides": [
+    { "id": "plugin-slide", "file": "slides/plugin-slide.html", "chapter": "Plugin", "title": "Plugin Slide" },
+    { "id": "plain-slide", "file": "slides/plain-slide.html", "chapter": "Plain", "title": "Plain Slide" }
+  ]
+}

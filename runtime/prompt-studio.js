@@ -1,0 +1,2870 @@
+(function () {
+  'use strict';
+
+  var INTENT_CATEGORIES = [
+    { id: 'all', label: '전체' },
+    { id: 'vis', label: '시각화·콘텐츠' },
+    { id: 'lay', label: '레이아웃·연출' },
+    { id: 'edit', label: '다듬기·편집' },
+    { id: 'story', label: '스토리·근거' },
+  ];
+
+  var INTENTS = [
+    // vis (6)
+    {
+      id: 'intent-smart-chart',
+      category: 'vis',
+      title: '맞춤형 데이터 차트 추가',
+      tag: 'Auto Chart',
+      desc: '데이터 성격에 가장 알맞은 차트(막대·선·레이더·히트맵·Chart.js 등)를 자율 설계',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-smartchart">' +
+        '  <div class="ps-sc-bar"><i class="a"></i><i class="b"></i><i class="c"></i></div>' +
+        '  <svg class="ps-sc-line" viewBox="0 0 40 28"><path d="M4 22 L15 12 L26 16 L36 6"/></svg>' +
+        '  <div class="ps-sc-ring"></div>' +
+        '</div>',
+      prompt: '이 페이지의 데이터와 비교 목적에 가장 적합한 차트(막대·라인·도넛·레이더·산점도·히트맵·생키·워터폴·콤보 등, 필요 시 runtime/plugins/ Chart.js 연동 포함)를 직접 선정해 SVG/차트로 시각화하고 수치 라벨(.num)을 명확히 표시해줘.',
+    },
+    {
+      id: 'intent-smart-diagram',
+      category: 'vis',
+      title: '구조 · 흐름 도식화',
+      tag: 'Auto Diagram',
+      desc: '아키텍처·순서도·시퀀스·타임라인·의사결정 트리 중 최적 도식 적용',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-smartdiag" viewBox="0 0 120 64">' +
+        '  <rect class="ps-sd-n" x="10" y="22" width="24" height="20" rx="4"/>' +
+        '  <rect class="ps-sd-n hi" x="48" y="10" width="24" height="18" rx="4"/>' +
+        '  <rect class="ps-sd-n" x="48" y="36" width="24" height="18" rx="4"/>' +
+        '  <rect class="ps-sd-n" x="86" y="22" width="24" height="20" rx="4"/>' +
+        '  <path class="ps-sd-p" pathLength="1" d="M34 32 L48 19 M34 32 L48 45 M72 19 L86 32"/>' +
+        '</svg>',
+      prompt: '이 페이지의 개념/시스템/프로세스를 글 대신 가장 이해하기 쉬운 도식(아키텍처·플로우차트·시퀀스·타임라인·의사결정 트리·피라미드·벤다이어그램 등)으로 직접 구조화해줘.',
+    },
+    {
+      id: 'intent-smart-compare',
+      category: 'vis',
+      title: '비교 · 대조 구성',
+      tag: 'Compare',
+      desc: 'Before/After, 대안 비교표, 장단점 대조 등 차이점 부각',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-ba">' +
+        '  <div class="ps-bx ps-ba-l"><span>A</span></div>' +
+        '  <div class="ps-ba-arr">⇄</div>' +
+        '  <div class="ps-bx ps-ba-r"><span>B</span></div>' +
+        '</div>',
+      prompt: '비교 대상 간의 차이·우위·트레이드오프가 한눈에 드러나도록 Before/After, 비교 매트릭스 표, 또는 장단점 대조 구조 중 가장 알맞은 형태로 재구성해줘.',
+    },
+    {
+      id: 'intent-smart-kpi',
+      category: 'vis',
+      title: '핵심 수치(KPI) · 카운트업',
+      tag: 'KPI',
+      desc: '큰 .num 지표 숫자 + 증감 배지 + 진입 카운트업 강조',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-count">' +
+        '  <div class="ps-cnt-bar"><div class="ps-cnt-fill"></div></div>' +
+        '  <div class="ps-cnt-val">+42.8%</div>' +
+        '</div>',
+      prompt: '가장 중요한 정량 수치를 대형 KPI 숫자(.num, 필요 시 data-count 카운트업)와 기준 대비 증감 배지로 큼직하게 부각하고, 산출 조건을 하단 출처에 명시해줘.',
+    },
+    {
+      id: 'intent-smart-media',
+      category: 'vis',
+      title: '이미지 · 캡처 주석 / 목업',
+      tag: 'Media',
+      desc: '스크린샷·도면 위 번호 핀, 콜아웃, 단말/HMI 베젤 연출',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-callout">' +
+        '  <div class="ps-bx ps-co-img"></div>' +
+        '  <div class="ps-co-pin p1">1</div><div class="ps-co-pin p2">2</div>' +
+        '</div>',
+      prompt: '관련 화면 캡처·사진·도면을 중심에 배치하고, 번호 핀 주석이나 깔끔한 디바이스/HMI 베젤 프레임, 또는 스포트라이트 확대 해석으로 시각적 증거를 살려줘.',
+    },
+    {
+      id: 'intent-interactive-widget',
+      category: 'vis',
+      title: '인터랙티브 위젯 / 플러그인',
+      tag: 'Plugin',
+      desc: '탭 전환·슬라이더·동적 차트(Chart.js 등) 상호작용 추가',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-widget">' +
+        '  <div class="ps-wg-tabs"><i class="on"></i><i></i><i></i></div>' +
+        '  <div class="ps-bx ps-wg-body"><div class="ps-wg-knb"></div></div>' +
+        '</div>',
+      prompt: '정적 HTML만으로 부족할 경우 runtime/plugins/에 mount(sectionEl)/unmount() 플러그인을 등록해 클릭 탭 전환, 파라미터 슬라이더, Chart.js 기반 동적 차트 등 인터랙티브 위젯을 구현해줘(슬라이드 <script> 금지 규칙 준수).',
+    },
+
+    // lay (6)
+    {
+      id: 'intent-redesign-layout',
+      category: 'lay',
+      title: '레이아웃 전면 재설계',
+      tag: 'Layout',
+      desc: '단조로운 균등 카드 탈피 → 비대칭·벤토·에디토리얼 등 최적화',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-bento">' +
+        '  <div class="ps-bx b1"></div><div class="ps-bx b2"></div>' +
+        '  <div class="ps-bx b3"></div><div class="ps-bx b4"></div>' +
+        '</div>',
+      prompt: '기계적인 균등 3열·4열 박스 나열을 피하고, 이 장표 내용에 가장 어울리는 적응형 셸(60:40 비대칭, 벤토 그리드, 상단 구조+하단 KPI, 에디토리얼, 풀블리드 등)로 레이아웃을 전면 재설계해줘.',
+    },
+    {
+      id: 'intent-step-motion',
+      category: 'lay',
+      title: '클릭 단계 연출 추가',
+      tag: 'Steps',
+      desc: '발표 클릭(2~3스텝)에 맞춰 순차 등장·흐리게·강조 이동 구성',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-reveal">' +
+        '  <div class="ps-bx rv1"></div><div class="ps-bx rv2"></div><div class="ps-bx rv3"></div>' +
+        '</div>',
+      prompt: '발표 호흡에 맞춰 data-steps="2~3" 범위로 논리적 클릭 스텝을 설계하고, data-s 순차 등장 · data-dim 이전 흐리게 · data-hi 강조 이동을 적절히 조합해줘.',
+    },
+    {
+      id: 'intent-swap-view',
+      category: 'lay',
+      title: '같은 자리 화면 / 내용 교체',
+      tag: '.only',
+      desc: '동일 위치에서 클릭마다 상세 설명·캡처가 바뀌는 드릴다운',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-swap">' +
+        '  <div class="ps-bx sw sw1">VIEW A</div><div class="ps-bx sw sw2">VIEW B</div>' +
+        '</div>',
+      prompt: '화면이 복잡해지지 않도록 같은 위치에서 클릭 스텝마다 내용/뷰가 전환되는 .only + data-hi 교체를 적용하고, PDF 인쇄용 대표 1개에 data-print-show="1"을 지정해줘.',
+    },
+    {
+      id: 'intent-focus-guide',
+      category: 'lay',
+      title: '시선 집중 (스포트라이트/경로)',
+      tag: 'Focus',
+      desc: '주변 암막(.spot) 또는 동선 경로 드로잉(.dr)으로 시선 유도',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-spotmask">' +
+        '  <div class="ps-sm-dark"></div><div class="ps-sm-hole"></div>' +
+        '</div>',
+      prompt: '청중 시선이 핵심 지점에 바로 꽂히도록 .spot 암막 스포트라이트 또는 선택적 SVG 경로 드로잉(.dr, pathLength="1") 연출을 자연스럽게 적용해줘.',
+    },
+    {
+      id: 'intent-accent-block',
+      category: 'lay',
+      title: '강조 장치 (인용구·배너·코드)',
+      tag: 'Accent',
+      desc: '핵심 선언문, 결론 콜아웃 배너, 하이라이트된 코드/로그 박스',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-banner">' +
+        '  <div class="ps-bn-box"><div class="ps-bn-bar"></div><div class="ps-bn-txt"></div></div>' +
+        '</div>',
+      prompt: '장표의 기억 포인트를 만들기 위해 핵심 결론 콜아웃 배너, 대형 인용구, 또는 핵심 줄만 강조된 코드/터미널 블록 중 어울리는 강조 장치를 넣어줘.',
+    },
+    {
+      id: 'intent-tone-shift',
+      category: 'lay',
+      title: '이 장표 톤 · 강조색 변주',
+      tag: 'Tone',
+      desc: '현재 덱 팔레트 안에서 다크 전환·배경 대비·포인트 비중 조절',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-invert">' +
+        '  <div class="ps-iv-l"></div><div class="ps-iv-r"></div>' +
+        '</div>',
+      prompt: '현재 덱의 CSS 테마 변수(--canvas, --surface, --header-bg, --accent 등)를 유지한 채, 이 장표만 다크 강조 섹션 또는 고대비 포인트 중심으로 분위기 리듬을 변주해줘(색상 대비 WCAG 4.5:1 이상 준수).',
+    },
+
+    // edit (6)
+    {
+      id: 'intent-less-text',
+      category: 'edit',
+      title: '글 줄이고 시각화',
+      tag: 'Cut Copy',
+      desc: '긴 설명을 50% 이상 압축하고 핵심은 도형·수치로, 상세는 노트로',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-cut">' +
+        '  <div class="ps-ct-lines"><div></div><div></div><div></div><div></div></div>' +
+        '  <div class="ps-ct-cards"><div class="ps-bx"></div><div class="ps-bx"></div></div>' +
+        '</div>',
+      prompt: '슬라이드 본문 텍스트를 절반 이하로 줄이고 키워드·수치·도식 중심으로 압축해줘. 생략된 부연 설명과 예외 조건은 <template class="slide-note">로 옮겨줘.',
+    },
+    {
+      id: 'intent-fix-layout',
+      category: 'edit',
+      title: '여백 · 오버플로 정리',
+      tag: 'Safe Area',
+      desc: '1920×1080 안전선(96px) 교정 및 텍스트 잘림·박스 겹침 해소',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-safe">' +
+        '  <div class="ps-sf-frame"></div><div class="ps-sf-box"></div>' +
+        '</div>',
+      prompt: '1920×1080 스테이지 안전 영역(.safe, 좌우 96px 여백)을 벗어나는 요소, 텍스트 잘림(clipped), 불균형한 여백을 모두 정비하고 validate/capture 기준으로 오버플로 0건을 맞춰줘.',
+    },
+    {
+      id: 'intent-headline',
+      category: 'edit',
+      title: '헤드라인 1줄 결론화',
+      tag: 'Headline',
+      desc: '제목만 읽어도 핵심 메시지가 잡히게 다듬고 <em> 1곳 강조',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-head">' +
+        '  <div class="ps-hd-txt"></div><div class="ps-hd-em"></div>' +
+        '</div>',
+      prompt: '<h1 slot="title">을 단순 명사형 제목에서 "그래서 결론이 무엇인가"가 바로 읽히는 1줄(24~34자) 결론 문장으로 고치고, 가장 중요한 구절 1곳만 <em>으로 강조해줘.',
+    },
+    {
+      id: 'intent-clean-table',
+      category: 'edit',
+      title: '표 · 목록 가독성 정돈',
+      tag: 'Structure',
+      desc: '난잡한 불릿/표를 정렬된 구조·고정폭 숫자·배지로 재정비',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-matrix">' +
+        '  <div class="ps-mx-col"></div><div class="ps-mx-col hi"></div><div class="ps-mx-col"></div>' +
+        '</div>',
+      prompt: '산만한 목록이나 표를 스캔하기 쉽게 열 정렬·고정폭 숫자(.num)·핵심 행/열 강조 배지로 정리해 가독성을 높여줘(본문 폰트 20px 이상 유지).',
+    },
+    {
+      id: 'intent-hierarchy',
+      category: 'edit',
+      title: '시선 위계 · 타이포 보정',
+      tag: 'Hierarchy',
+      desc: '주 정보는 크고 선명하게, 보조 정보는 작고 차분하게 강약 분리',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-hier">' +
+        '  <div class="ps-hi-big"></div><div class="ps-hi-sm1"></div><div class="ps-hi-sm2"></div>' +
+        '</div>',
+      prompt: '모든 텍스트와 박스가 비슷한 비중으로 평평해 보이지 않도록 핵심 결론·주 수치는 크게, 보조 설명·라벨은 차분하게 눌러 명확한 시각 위계를 잡아줘.',
+    },
+    {
+      id: 'intent-split-merge',
+      category: 'edit',
+      title: '내용 분할(2장) 또는 1장 압축',
+      tag: 'Density',
+      desc: '밀도가 과하면 다음 슬라이드로 분할, 비어 보이면 밀도 균형 조정',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-split">' +
+        '  <div class="ps-bx sp1"></div><div class="ps-sp-arr">⇄</div><div class="ps-bx sp2"></div>' +
+        '</div>',
+      prompt: '현재 슬라이드 정보량이 한 장에 너무 많다면 논리적으로 2장으로 분할(deck.json 및 신규 슬라이드 생성 포함)하거나, 반대로 너무 헐겁다면 핵심 요소를 1장에 밀도 있게 재구성해줘.',
+    },
+
+    // story (6)
+    {
+      id: 'intent-evidence-source',
+      category: 'story',
+      title: '근거 · 출처 · 조건 보강',
+      tag: 'Source',
+      desc: '실측·시뮬레이션·가정 수치 구분 및 <p slot="source"> 명시',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-source">' +
+        '  <div class="ps-bx sr-main"></div><div class="ps-sr-foot"></div>' +
+        '</div>',
+      prompt: '본문 수치 중 실측값/시뮬레이션값/설계 가정값을 혼동 없이 구분해 표기하고, 하단 <p slot="source">에 측정 일자·환경·조건을 1줄로 명확히 적어줘.',
+    },
+    {
+      id: 'intent-speaker-notes',
+      category: 'story',
+      title: '발표 대본 · 예상 Q&A 작성',
+      tag: 'Notes',
+      desc: '<template class="slide-note">에 구어체 대본과 질문 대비 보강',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-notes">' +
+        '  <div class="ps-nt-top"></div><div class="ps-nt-sheet"><div class="ps-ln"></div><div class="ps-ln sm"></div></div>' +
+        '</div>',
+      prompt: '슬라이드 본문 내용을 청중에게 자연스럽게 설명할 구어체 "말할 것" 대본과 까다로운 후속 질문에 답할 수치·근거 "질문 대비"를 <template class="slide-note">에 알차게 작성해줘.',
+    },
+    {
+      id: 'intent-audience-tone',
+      category: 'story',
+      title: '청중 맞춤 톤 변경',
+      tag: 'Audience',
+      desc: '경영진(ROI·의사결정) / 엔지니어(아키텍처·수치) / 고객(가치) 맞춤',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-persona">' +
+        '  <div class="ps-ps-av"></div><div class="ps-ps-info"><div class="ps-ln"></div><div class="ps-ln sm"></div></div>' +
+        '</div>',
+      prompt: '이 슬라이드의 어조·용어·강조 포인트를 대상 청중(경영진 의사결정 / 기술 실무 검증 / 고객 제안 중 적절한 방향 또는 아래 지정 청중)에 맞게 설득력 있게 다듬어줘.',
+    },
+    {
+      id: 'intent-story-flow',
+      category: 'story',
+      title: '앞뒤 장표 흐름 연결',
+      tag: 'Flow',
+      desc: '인접 슬라이드와 레이아웃 중복을 피하고 서사적 브리지 강화',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-flow">' +
+        '  <div class="ps-fl s1"></div><div class="ps-fl-a">→</div><div class="ps-fl s2"></div><div class="ps-fl-a">→</div><div class="ps-fl s3"></div>' +
+        '</div>',
+      prompt: '앞뒤 슬라이드를 함께 확인해서 이전 장표와 레이아웃·열 분할이 연속 중복되지 않게 차별화하고, 발표 서사가 매끄럽게 이어지도록 도입·결론 문구를 조정해줘.',
+    },
+    {
+      id: 'intent-concrete-case',
+      category: 'story',
+      title: '구체 사례 · 시나리오 추가',
+      tag: 'Use Case',
+      desc: '추상적 주장 대신 실제 적용 시나리오·워크플로 예시 제시',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-zigzag">' +
+        '  <div class="ps-bx z1"></div><div class="ps-bx z2"></div><div class="ps-bx z3"></div>' +
+        '</div>',
+      prompt: '추상적인 장점 나열 대신 "상황 → 적용 → 결과"가 구체적으로 그려지는 실제 시나리오 또는 적용 사례를 보강해 설득력을 높여줘.',
+    },
+    {
+      id: 'intent-print-a11y',
+      category: 'story',
+      title: '인쇄(PDF) · 접근성 최적화',
+      tag: 'Print/A11y',
+      desc: 'WCAG 대비, .only 대표 지정(data-print-show), 정적 가독성 보장',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-check">' +
+        '  <div class="ps-ck-row"><i class="ok">✓</i><span></span></div>' +
+        '  <div class="ps-ck-row"><i class="ok">✓</i><span></span></div>' +
+        '</div>',
+      prompt: 'PDF 인쇄와 원거리 가독성까지 문제없도록 텍스트 20px+/출처 18px+, 명도 대비 4.5:1+, .only 사용 시 data-print-show="1" 지정, 이모지 미사용 및 SVG 폰트 규칙을 완벽히 점검해줘.',
+    },
+  ];
+
+  var CATALOG_CATEGORIES = [
+    { id: 'all', label: '전체' },
+    { id: 'chartjs', label: 'Chart.js·기본차트' },
+    { id: 'advdata', label: '고급데이터·표' },
+    { id: 'diagram', label: '구조·도식·UML' },
+    { id: 'framework', label: '전략·프레임워크' },
+    { id: 'layout', label: '레이아웃' },
+    { id: 'motion', label: '모션·인터랙션' },
+    { id: 'visual', label: '비주얼·컴포넌트' },
+    { id: 'polish', label: '편집·보정' },
+  ];
+
+  var CATALOG = [
+    // 1. layout (12)
+    {
+      id: 'asymmetric-60-40',
+      category: 'layout',
+      title: '비대칭 60:40 분할',
+      tag: 'Layout',
+      desc: '좌측 대형 시각자료와 우측 핵심 요약 카드 배치',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-asym">' +
+        '  <div class="ps-bx ps-asym-l"><div class="ps-dot"></div></div>' +
+        '  <div class="ps-asym-r"><div class="ps-ln"></div><div class="ps-ln"></div><div class="ps-ln sm"></div></div>' +
+        '</div>',
+      prompt: '현재 슬라이드를 60:40 비대칭 레이아웃으로 재구성해서, 왼쪽 넓은 영역에는 핵심 시각 자료(도표/캡처)를, 오른쪽에는 번호가 매겨진 요약 카드 2~3개를 배치해줘.',
+    },
+    {
+      id: 'before-after',
+      category: 'layout',
+      title: 'Before / After 비교',
+      tag: 'Layout',
+      desc: '기존 방식과 개선안을 좌우로 나란히 대조',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-ba">' +
+        '  <div class="ps-bx ps-ba-l"><span>BEFORE</span></div>' +
+        '  <div class="ps-ba-arr">→</div>' +
+        '  <div class="ps-bx ps-ba-r"><span>AFTER</span></div>' +
+        '</div>',
+      prompt: '기존 방식(Before)과 개선안(After)을 좌우 2단 대조 구조로 만들고, 기존 쪽은 차분하게 낮추고 개선안 쪽 핵심 수치와 장점을 강조해줘.',
+    },
+    {
+      id: 'bento-grid',
+      category: 'layout',
+      title: '벤토 그리드',
+      tag: 'Layout',
+      desc: '크기가 다른 모듈형 카드를 격자로 리듬감 있게 배치',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-bento">' +
+        '  <div class="ps-bx b1"></div><div class="ps-bx b2"></div>' +
+        '  <div class="ps-bx b3"></div><div class="ps-bx b4"></div>' +
+        '</div>',
+      prompt: '여러 요소를 중요도에 따라 크기가 다른 벤토(Bento) 그리드 카드로 리듬감 있게 배치해줘.',
+    },
+    {
+      id: 'kpi-strip',
+      category: 'layout',
+      title: '상단 흐름 + 하단 KPI',
+      tag: 'Layout',
+      desc: '위에는 전체 구조도, 아래에는 정량 지표 3~4개 스트립',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-kpistrip">' +
+        '  <div class="ps-bx ks-top"></div>' +
+        '  <div class="ps-ks-bot"><div class="ps-bx k1"></div><div class="ps-bx k2"></div><div class="ps-bx k3"></div></div>' +
+        '</div>',
+      prompt: '상단에는 전체 흐름이나 시스템 구조도를 배치하고, 하단에는 핵심 정량 KPI 3~4개를 요약 스트립으로 배치해줘.',
+    },
+    {
+      id: 'three-pillars',
+      category: 'layout',
+      title: '3대 핵심 기둥',
+      tag: 'Layout',
+      desc: '전략·원칙·특징 3가지를 수직 3열 기둥으로 정리',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-pillars">' +
+        '  <div class="ps-bx p1"></div><div class="ps-bx p2"></div><div class="ps-bx p3"></div>' +
+        '</div>',
+      prompt: '핵심 내용 3가지를 균형 잡힌 3열 기둥(Pillar) 레이아웃으로 구성하고, 단순 텍스트 나열 대신 각 기둥마다 상단 아이콘/핵심 수치를 넣어줘.',
+    },
+    {
+      id: 'magazine-editorial',
+      category: 'layout',
+      title: '에디토리얼 타이포 분할',
+      tag: 'Layout',
+      desc: '잡지형 헤어라인 구분선과 큰 제목 중심 여백 구성',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-edit">' +
+        '  <div class="ps-ed-line"></div>' +
+        '  <div class="ps-ed-title"></div>' +
+        '  <div class="ps-ed-cols"><div class="ps-bx"></div><div class="ps-bx"></div></div>' +
+        '</div>',
+      prompt: '얇은 헤어라인 구분선과 큰 타이포그래피 위계가 살아나는 매거진 에디토리얼 스타일로 여백을 살려 구성해줘.',
+    },
+    {
+      id: 'spotlight-split',
+      category: 'layout',
+      title: '스포트라이트 확대 분할',
+      tag: 'Layout',
+      desc: '좌측 전체 화면 위치 표기 + 우측 확대 설명 연동',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-spotsplit">' +
+        '  <div class="ps-bx ss-l"><div class="ps-ss-ring"></div></div>' +
+        '  <div class="ps-bx ss-r"><div class="ps-ln"></div><div class="ps-ln sm"></div></div>' +
+        '</div>',
+      prompt: '좌측에는 전체 화면/도면을 두고 우측에는 특정 영역을 확대한 해석 패널을 배치해 시선이 바로 연결되게 해줘.',
+    },
+    {
+      id: 'fullbleed-hero',
+      category: 'layout',
+      title: '풀블리드 전환 메시지',
+      tag: 'Layout',
+      desc: '여백 없이 꽉 찬 배경 위 한 문장 핵심 임팩트',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-hero">' +
+        '  <div class="ps-hr-t"></div><div class="ps-hr-u"></div><div class="ps-hr-s"></div>' +
+        '</div>',
+      prompt: 'data-layout="bleed" 풀블리드 장표로 전환해 군더더기 없이 임팩트 있는 한 문장 핵심 메시지를 크게 배치해줘.',
+    },
+    {
+      id: 'zigzag-story',
+      category: 'layout',
+      title: '지그재그 S자 스토리',
+      tag: 'Layout',
+      desc: '시선 흐름에 따라 좌→우→좌 지그재그 단계 연결',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-zigzag">' +
+        '  <div class="ps-bx z1"></div><div class="ps-bx z2"></div><div class="ps-bx z3"></div>' +
+        '</div>',
+      prompt: '문제 → 원인 → 해결 또는 3~4단계 전개가 시선을 따라 자연스럽게 이어지는 지그재그 스토리 레이아웃으로 배치해줘.',
+    },
+    {
+      id: 'chapter-divider',
+      category: 'layout',
+      title: '표지 · 챕터 디바이더',
+      tag: 'Bleed',
+      desc: '섹션 전환을 알리는 대형 챕터 번호 + 풀블리드 타이틀',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-divider">' +
+        '  <div class="ps-dv-num">02</div><div class="ps-dv-bar"></div>' +
+        '</div>',
+      prompt: 'data-layout="bleed" 챕터 구분 장표로 큼직한 파트 번호, 장식 구분선, 섹션 핵심 질문 1문장을 세련되게 배치해줘.',
+    },
+    {
+      id: 'four-column-grid',
+      category: 'layout',
+      title: '4열 균형 그리드',
+      tag: 'Layout',
+      desc: '4가지 핵심 모듈·원칙을 번호 배지와 함께 수평 정렬',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-fourcol">' +
+        '  <div class="ps-bx fc1"></div><div class="ps-bx fc2"></div><div class="ps-bx fc3"></div><div class="ps-bx fc4"></div>' +
+        '</div>',
+      prompt: '4개 핵심 항목을 번호 배지와 상단 포인트 라인이 있는 4열 균형 카드로 정돈해줘(단순 텍스트 나열 대신 수치·아이콘 동반).',
+    },
+    {
+      id: 'sidebar-toc-layout',
+      category: 'layout',
+      title: '좌측 목차 + 우측 본문',
+      tag: 'Layout',
+      desc: '왼쪽 좁은 목차/단계 레일로 현재 위치를 짚고 오른쪽 본문 전개',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-sidebar">' +
+        '  <div class="ps-sb-nav"><i class="on"></i><i></i><i></i></div>' +
+        '  <div class="ps-bx ps-sb-main"></div>' +
+        '</div>',
+      prompt: '좌측 25% 영역에 목차·진행 단계 인디케이터를 고정하고 우측 75% 본문 영역에 상세 내용을 배치해 현재 맥락이 한눈에 보이게 해줘.',
+    },
+
+    // 2. chartjs (16)
+    {
+      id: 'bar-chart',
+      category: 'chartjs',
+      title: '막대 비교 차트',
+      tag: 'Chart.js',
+      desc: '항목별 크기/성과 차이를 직관적 막대로 시각화',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-bar">' +
+        '  <div class="ps-bar b1"></div><div class="ps-bar b2"></div><div class="ps-bar b3"></div><div class="ps-bar b4"></div>' +
+        '</div>',
+      prompt: '수치 비교 데이터를 깔끔한 세로 막대 차트(SVG 또는 Chart.js 플러그인)로 시각화하고, 1등/목표 막대만 액센트 색으로 강조하며 수치 라벨(.num)을 표시해줘.',
+    },
+    {
+      id: 'horizontal-bar',
+      category: 'chartjs',
+      title: '가로 막대 · 순위 차트',
+      tag: 'Chart.js',
+      desc: '긴 항목명을 좌측에 두고 크기 순위를 가로 막대로 비교',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-hbar">' +
+        '  <div class="ps-hb h1"></div><div class="ps-hb h2"></div><div class="ps-hb h3"></div>' +
+        '</div>',
+      prompt: '항목명이 길거나 순위 비교가 핵심일 때 가독성이 높은 가로 막대 차트(Horizontal Bar)로 그려 상위 항목을 강조해줘.',
+    },
+    {
+      id: 'grouped-bar',
+      category: 'chartjs',
+      title: '그룹 비교 막대',
+      tag: 'Chart.js',
+      desc: '구간마다 여러 계열(예: 기존 vs 신규) 막대를 쌍으로 비교',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-gbar">' +
+        '  <div class="ps-gb-pair"><i class="a"></i><i class="b"></i></div>' +
+        '  <div class="ps-gb-pair"><i class="a"></i><i class="b hi"></i></div>' +
+        '  <div class="ps-gb-pair"><i class="a"></i><i class="b"></i></div>' +
+        '</div>',
+      prompt: '카테고리별로 2~3개 계열 수치를 나란히 대조하는 그룹 비교 막대 차트(Grouped Bar)와 명확한 범례를 그려줘.',
+    },
+    {
+      id: 'stacked-area',
+      category: 'chartjs',
+      title: '누적 막대 · 영역 차트',
+      tag: 'Chart.js',
+      desc: '전체 합계 추이와 내부 구성 요소별 비중 변화를 동시 표현',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-stacked">' +
+        '  <div class="ps-skb"><span class="t"></span><span class="b"></span></div>' +
+        '  <div class="ps-skb"><span class="t"></span><span class="b"></span></div>' +
+        '  <div class="ps-skb hi"><span class="t"></span><span class="b"></span></div>' +
+        '</div>',
+      prompt: '전체 총량과 세부 구성 항목의 비중 변화를 함께 보여주기 위해 누적 막대 또는 누적 영역 차트(Stacked Bar/Area)로 표현해줘.',
+    },
+    {
+      id: 'floating-bar',
+      category: 'chartjs',
+      title: '플로팅 · 구간 범위 막대',
+      tag: 'Chart.js',
+      desc: '최소~최대 허용 구간이나 기간 범위를 떠 있는 막대로 표시',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-fbar">' +
+        '  <div class="ps-fb f1"></div><div class="ps-fb f2"></div><div class="ps-fb f3"></div>' +
+        '</div>',
+      prompt: '단일 값이 아닌 [최솟값~최댓값] 범위나 허용 오차 구간을 플로팅 막대 차트(Floating Bar)로 시각화해줘.',
+    },
+    {
+      id: 'line-trend',
+      category: 'chartjs',
+      title: '추이 · 라인 그래프',
+      tag: 'Chart.js',
+      desc: '시간/구간에 따른 변화 추세와 변곡점 마커 표시',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-line" viewBox="0 0 120 64">' +
+        '  <path class="ps-l-grid" d="M12 52 H108 M12 34 H108 M12 16 H108"/>' +
+        '  <path class="ps-l-path" pathLength="1" d="M14 48 L40 38 L66 42 L94 18 L108 14"/>' +
+        '  <circle class="ps-l-dot" cx="94" cy="18" r="3.5"/>' +
+        '</svg>',
+      prompt: '시간/구간별 추이를 부드러운 라인 그래프로 그리고, 변곡점 또는 최고점 위치에 명확한 마커와 수치 콜아웃을 넣어줘.',
+    },
+    {
+      id: 'stepped-line',
+      category: 'chartjs',
+      title: '계단형 스텝 라인',
+      tag: 'Chart.js',
+      desc: '특정 시점마다 계단식으로 값이 도약하는 제어/요금 변화',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-step" viewBox="0 0 120 64">' +
+        '  <path class="ps-l-grid" d="M12 52 H108 M12 20 H108"/>' +
+        '  <path class="ps-st-path" pathLength="1" d="M14 48 H42 V36 H72 V24 H94 V16 H108"/>' +
+        '</svg>',
+      prompt: 'PLC 상태 전이, 단계별 단가/임계치처럼 이산적으로 값이 바뀌는 데이터를 계단형 스텝 라인 차트(Stepped Line)로 그려줘.',
+    },
+    {
+      id: 'multi-axis-line',
+      category: 'chartjs',
+      title: '이중 Y축 멀티 라인',
+      tag: 'Chart.js',
+      desc: '단위가 다른 두 지표(예: 온도 vs 수율)의 추세를 좌/우 축으로 동시 비교',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-multi" viewBox="0 0 120 64">' +
+        '  <path class="ps-l-path" pathLength="1" d="M14 48 L44 36 L74 26 L106 16"/>' +
+        '  <path class="ps-ml-2" pathLength="1" d="M14 20 L44 28 L74 42 L106 48"/>' +
+        '</svg>',
+      prompt: '단위나 스케일이 다른 두 핵심 지표를 좌측 Y축과 우측 Y축으로 분리한 이중 Y축 멀티 라인 차트(Multi-axis)로 그려줘.',
+    },
+    {
+      id: 'combo-bar-line',
+      category: 'chartjs',
+      title: '콤보 차트 (막대 + 라인)',
+      tag: 'Chart.js',
+      desc: '거래량/생산량 막대 위에 성장률/효율 추세선을 겹쳐 비교',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-combo">' +
+        '  <div class="ps-cb-bars"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>' +
+        '  <svg class="ps-cb-svg" viewBox="0 0 120 64"><path class="ps-cb-ln" pathLength="1" d="M22 44 L48 34 L74 26 L98 14"/></svg>' +
+        '</div>',
+      prompt: '절대량(막대)과 비율/추세(꺾은선)를 한 화면에서 동시에 해석할 수 있는 콤보 차트(Mixed Bar + Line)로 시각화해줘.',
+    },
+    {
+      id: 'pie-chart',
+      category: 'chartjs',
+      title: '파이 차트 (원형 비율)',
+      tag: 'Chart.js',
+      desc: '전체 100% 중 항목별 점유 비중을 조각 원형으로 표현',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-pie" viewBox="0 0 120 64">' +
+        '  <circle class="ps-pi-base" cx="60" cy="32" r="20"/>' +
+        '  <path class="ps-pi-slice" d="M60 32 L60 12 A20 20 0 0 1 79 38 Z"/>' +
+        '</svg>',
+      prompt: '구성 비율 100% 중 핵심 항목의 점유 비중을 직관적인 파이 차트(가장 중요한 조각 강조 분리)와 우측 수치 범례로 그려줘.',
+    },
+    {
+      id: 'donut-gauge',
+      category: 'chartjs',
+      title: '도넛 · 달성률 게이지',
+      tag: 'Chart.js',
+      desc: '목표 달성률이나 구성 비율을 중앙 수치가 있는 원형 링으로 표시',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-donut" viewBox="0 0 120 64">' +
+        '  <circle class="ps-d-bg" cx="60" cy="32" r="20"/>' +
+        '  <circle class="ps-d-fg" cx="60" cy="32" r="20" pathLength="100"/>' +
+        '</svg>',
+      prompt: '비중 또는 목표 달성률을 원형 도넛(Doughnut) 차트로 만들고, 원 중앙에 큰 .num 숫자와 짧은 상태 라벨을 배치해줘.',
+    },
+    {
+      id: 'polar-area',
+      category: 'chartjs',
+      title: '폴라 에어리어 (극좌표)',
+      tag: 'Chart.js',
+      desc: '동일 각도 부채꼴의 반지름 길이로 항목별 강도·비중 비교',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-polar" viewBox="0 0 120 64">' +
+        '  <circle class="ps-pl-g" cx="60" cy="32" r="22"/>' +
+        '  <path class="ps-pl-1" d="M60 32 L60 10 A22 22 0 0 1 82 32 Z"/>' +
+        '  <path class="ps-pl-2" d="M60 32 L76 32 A16 16 0 0 1 60 48 Z"/>' +
+        '  <path class="ps-pl-3" d="M60 32 L60 44 A12 12 0 0 1 48 32 Z"/>' +
+        '</svg>',
+      prompt: '항목 간 상대 규모를 반지름으로 대비하는 Chart.js 스타일 폴라 에어리어(Polar Area) 차트와 항목 라벨을 시각적으로 그려줘.',
+    },
+    {
+      id: 'radar-chart',
+      category: 'chartjs',
+      title: '레이더 · 스파이더 차트',
+      tag: 'Chart.js',
+      desc: '5~6개 평가 축의 균형도와 AS-IS vs TO-BE 면적 비교',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-radar" viewBox="0 0 120 64">' +
+        '  <polygon class="ps-rd-bg" points="60,8 84,24 75,52 45,52 36,24"/>' +
+        '  <polygon class="ps-rd-fg" points="60,13 78,26 70,47 47,46 42,27"/>' +
+        '</svg>',
+      prompt: '다차원 평가 지표(5~6개 축)의 균형도와 기존 대비 개선 폭을 한눈에 볼 수 있는 레이더(Radar) 차트를 그려줘.',
+    },
+    {
+      id: 'scatter-plot',
+      category: 'chartjs',
+      title: '산점도 · 상관 분포',
+      tag: 'Chart.js',
+      desc: 'X/Y 좌표 점 군집과 추세 회귀선으로 상관관계 입증',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-scatter" viewBox="0 0 120 64">' +
+        '  <line class="ps-sc-reg" pathLength="1" x1="18" y1="50" x2="102" y2="14"/>' +
+        '  <circle class="ps-sc-pt" cx="28" cy="44" r="2.6"/><circle class="ps-sc-pt" cx="44" cy="40" r="2.6"/>' +
+        '  <circle class="ps-sc-pt hi" cx="66" cy="28" r="3"/><circle class="ps-sc-pt" cx="84" cy="22" r="2.6"/>' +
+        '</svg>',
+      prompt: 'X축과 Y축 두 변수 간의 상관관계와 이상치 분포를 보여주는 산점도(Scatter) 차트와 추세 회귀선을 그려줘.',
+    },
+    {
+      id: 'scatter-bubble',
+      category: 'chartjs',
+      title: '버블 차트 (3차원 변수)',
+      tag: 'Chart.js',
+      desc: 'X/Y 위치와 제3의 크기(버블 면적) 변수를 동시에 표현',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-scatter">' +
+        '  <div class="ps-sc-b sb1"></div><div class="ps-sc-b sb2"></div><div class="ps-sc-b sb3"></div><div class="ps-sc-b sb4"></div>' +
+        '</div>',
+      prompt: '두 평가 축(X/Y)과 규모/비중(원 면적) 3개 변수를 동시에 보여주는 버블 차트(Bubble)를 만들고 핵심 버블에 라벨을 달아줘.',
+    },
+    {
+      id: 'semicircle-gauge',
+      category: 'chartjs',
+      title: '반원 계기판 게이지',
+      tag: 'Chart.js',
+      desc: '임계치 구간(정상·주의·위험)과 현재 계측 바늘을 직관적으로 표시',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-semi" viewBox="0 0 120 64">' +
+        '  <path class="ps-sm-arc" d="M26 50 A34 34 0 0 1 94 50"/>' +
+        '  <line class="ps-sm-ndl" x1="60" y1="50" x2="84" y2="26"/>' +
+        '  <circle cx="60" cy="50" r="4" fill="#38BDF8"/>' +
+        '</svg>',
+      prompt: '안전/주의/위험 구간 또는 목표 임계치가 드러나는 반원 도넛 게이지 차트(rotation/circumference 방식 또는 SVG)와 중앙 수치(.num)를 그려줘.',
+    },
+
+    // 3. advdata (16)
+    {
+      id: 'kpi-dashboard',
+      category: 'advdata',
+      title: 'KPI 지표 대시보드',
+      tag: 'Data',
+      desc: '핵심 숫자(.num), 증감 배지, 미니 스파크바 조합',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-kpidash">' +
+        '  <div class="ps-bx kd1"><div class="ps-kd-num"></div><div class="ps-kd-sub"></div></div>' +
+        '  <div class="ps-bx kd2"><div class="ps-kd-num"></div><div class="ps-kd-sub"></div></div>' +
+        '</div>',
+      prompt: '핵심 성과 지표(KPI)를 큰 숫자(.num), 전월/기준 대비 증감률, 미니 보조 바가 함께 보이는 대시보드 카드들로 구성해줘.',
+    },
+    {
+      id: 'comparison-matrix',
+      category: 'advdata',
+      title: '비교 매트릭스 표',
+      tag: 'Table',
+      desc: '여러 대안의 기준별 스펙 비교 및 추천 열 하이라이트',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-matrix">' +
+        '  <div class="ps-mx-col"></div><div class="ps-mx-col hi"></div><div class="ps-mx-col"></div>' +
+        '</div>',
+      prompt: '여러 대안/모델을 기준별로 비교하는 표를 깔끔하게 만들고, 우리가 권장하는 열(Column)에만 강조 테두리와 배경 톤을 넣어줘.',
+    },
+    {
+      id: 'sparkline-table',
+      category: 'advdata',
+      title: '스파크라인 요약 표',
+      tag: 'Data',
+      desc: '표 행마다 최근 추세 미니 선 그래프(Sparkline)를 내장',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-sparktbl">' +
+        '  <div class="ps-spt-r"><span></span><svg viewBox="0 0 40 14"><path d="M2 11 L14 8 L26 9 L38 3"/></svg></div>' +
+        '  <div class="ps-spt-r"><span></span><svg viewBox="0 0 40 14"><path d="M2 5 L14 9 L26 6 L38 11"/></svg></div>' +
+        '</div>',
+      prompt: '정적 숫자만 나열된 표 대신, 각 행 우측에 최근 추세를 한눈에 읽을 수 있는 미니 인라인 SVG 스파크라인과 상태 배지를 넣어줘.',
+    },
+    {
+      id: 'heatmap-grid',
+      category: 'advdata',
+      title: '히트맵 강도 매트릭스',
+      tag: 'Data',
+      desc: '행×열 교차 지점의 빈도·위험도·성능을 색상 농도로 시각화',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-heatmap">' +
+        '  <i class="h1"></i><i class="h2"></i><i class="h4"></i><i class="h2"></i>' +
+        '  <i class="h3"></i><i class="h4"></i><i class="h1"></i><i class="h3"></i>' +
+        '</div>',
+      prompt: '시간대×구간 또는 항목×지표별 밀도·성능 차이를 색상 농도와 수치로 즉시 구분할 수 있는 히트맵 매트릭스로 시각화해줘.',
+    },
+    {
+      id: 'treemap-chart',
+      category: 'advdata',
+      title: '트리맵 · 면적 비중',
+      tag: 'Data',
+      desc: '계층 카테고리의 크기 비중을 중첩 사각형 면적으로 분할',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-treemap">' +
+        '  <div class="ps-bx tm1"></div><div class="ps-tm-r"><div class="ps-bx tm2"></div><div class="ps-bx tm3"></div></div>' +
+        '</div>',
+      prompt: '비용·예산·용량 등 여러 세부 항목이 전체에서 차지하는 비율을 면적 크기 순 사각형 트리맵(Treemap)으로 한눈에 비교해줘.',
+    },
+    {
+      id: 'sunburst-chart',
+      category: 'advdata',
+      title: '선버스트 · 다계층 링',
+      tag: 'Data',
+      desc: '대분류(안쪽 링)에서 소분류(바깥 링)로 뻗어나가는 계층 비중',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-sunburst" viewBox="0 0 120 64">' +
+        '  <circle class="ps-sb-in" cx="60" cy="32" r="11"/>' +
+        '  <circle class="ps-sb-out" cx="60" cy="32" r="21"/>' +
+        '</svg>',
+      prompt: '대분류 → 중분류 → 소분류로 내려가는 다계층 비중 구조를 동심원 선버스트(Sunburst) 링 SVG로 시각화해줘.',
+    },
+    {
+      id: 'sankey-flow',
+      category: 'advdata',
+      title: '생키 · 흐름 비중도',
+      tag: 'Flow',
+      desc: '입력 자원이 여러 단계로 분배·합류되는 양을 리본 굵기로 표현',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-sankey" viewBox="0 0 120 64">' +
+        '  <path class="ps-sk-1" d="M16 18 C48 18, 72 14, 104 14"/>' +
+        '  <path class="ps-sk-2" d="M16 32 C48 32, 72 48, 104 48"/>' +
+        '  <path class="ps-sk-3" d="M16 46 C48 46, 72 32, 104 32"/>' +
+        '</svg>',
+      prompt: '유입에서 각 경로로 나뉘어 최종 출력되는 비중과 손실을 선 굵기 비율로 보여주는 생키(Sankey) 흐름 다이어그램을 SVG로 그려줘.',
+    },
+    {
+      id: 'waterfall-bridge',
+      category: 'advdata',
+      title: '워터폴 · 증감 브리지',
+      tag: 'Data',
+      desc: '기준값에서 플러스/마이너스 요인을 거쳐 최종값 도출',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-water">' +
+        '  <div class="ps-w w1"></div><div class="ps-w w2"></div><div class="ps-w w3"></div><div class="ps-w w4"></div>' +
+        '</div>',
+      prompt: '초기 수치에서 증가/감소 요인이 누적되어 최종 수치에 도달하는 과정을 워터폴(Waterfall) 막대 차트로 그려줘.',
+    },
+    {
+      id: 'funnel-stage',
+      category: 'advdata',
+      title: '퍼널 · 단계별 전환율',
+      tag: 'Data',
+      desc: '유입에서 최종 전환까지 단계별 감소·효율 시각화',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-funnel">' +
+        '  <div class="ps-fn f1"></div><div class="ps-fn f2"></div><div class="ps-fn f3"></div><div class="ps-fn f4"></div>' +
+        '</div>',
+      prompt: '단계가 내려갈수록 폭이 좁아지는 퍼널(Funnel) 구조로 각 단계 수치와 전환율을 함께 표현해줘.',
+    },
+    {
+      id: 'bullet-chart',
+      category: 'advdata',
+      title: '불릿 · 목표 달성 차트',
+      tag: 'Data',
+      desc: '배경 구간(나쁨/보통/좋음) 위 실적 막대와 목표선(Target) 표시',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-bullet">' +
+        '  <div class="ps-bl-bg"><div class="ps-bl-fg"></div><div class="ps-bl-mk"></div></div>' +
+        '  <div class="ps-bl-bg"><div class="ps-bl-fg b2"></div><div class="ps-bl-mk m2"></div></div>' +
+        '</div>',
+      prompt: 'KPI마다 목표 기준선(수직 마커) 대비 현재 실적 도달 수준을 좁고 밀도 있게 보여주는 불릿(Bullet) 차트 리스트를 그려줘.',
+    },
+    {
+      id: 'dumbbell-slope',
+      category: 'advdata',
+      title: '슬로프 · 덤벨 전후 변화',
+      tag: 'Data',
+      desc: '개선 전(회색 점)에서 개선 후(강조 점)까지의 이동 폭 강조',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-dumbbell">' +
+        '  <div class="ps-db-r"><i class="a"></i><b></b><i class="b"></i></div>' +
+        '  <div class="ps-db-r r2"><i class="a"></i><b></b><i class="b"></i></div>' +
+        '</div>',
+      prompt: '각 지표의 Before → After 변화 폭을 연결된 두 점의 거리/기울기로 한눈에 보여주는 덤벨(Dumbbell) 또는 슬로프 차트를 그려줘.',
+    },
+    {
+      id: 'boxplot-range',
+      category: 'advdata',
+      title: '박스플롯 · 사분위 분포',
+      tag: 'Data',
+      desc: '실험/측정 데이터의 중앙값, 25~75% 범위, 최소·최대 편차 표시',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-boxplot">' +
+        '  <div class="ps-bp"><i class="wk"></i><i class="bx"></i><i class="md"></i></div>' +
+        '  <div class="ps-bp p2"><i class="wk"></i><i class="bx"></i><i class="md"></i></div>' +
+        '</div>',
+      prompt: '단순 평균값만 쓰지 말고 데이터의 분산과 편차(최소/사분위/중앙값/최대)까지 신뢰감 있게 보여주는 박스플롯(Box Plot) SVG를 그려줘.',
+    },
+    {
+      id: 'candlestick-range',
+      category: 'advdata',
+      title: '캔들스틱 · 변동 범위',
+      tag: 'Data',
+      desc: '구간별 시작/종료와 고점/저점 변동 폭을 상하 봉으로 시각화',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-candle">' +
+        '  <div class="ps-cdl up"><i class="wk"></i><i class="bd"></i></div>' +
+        '  <div class="ps-cdl dn"><i class="wk"></i><i class="bd"></i></div>' +
+        '  <div class="ps-cdl up hi"><i class="wk"></i><i class="bd"></i></div>' +
+        '</div>',
+      prompt: '시계열 구간별 시가/종가(또는 진입/종료)와 최고/최저 변동 폭을 캔들스틱(Candlestick) 봉 형태로 시각화해줘.',
+    },
+    {
+      id: 'quadrant-2x2',
+      category: 'advdata',
+      title: '2×2 포지셔닝 사분면',
+      tag: 'Data',
+      desc: '두 평가 축을 기준으로 대안 위치를 4사분면에 매핑',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-quad">' +
+        '  <div class="ps-q-ax"></div><div class="ps-q-ay"></div>' +
+        '  <div class="ps-q-dot d1"></div><div class="ps-q-dot d2"></div><div class="ps-q-dot target"></div>' +
+        '</div>',
+      prompt: '두 가지 핵심 평가 축(X/Y축)을 가진 2×2 사분면 포지셔닝 맵을 그려 각 항목과 목표 영역을 표시해줘.',
+    },
+    {
+      id: 'geo-map-viz',
+      category: 'advdata',
+      title: '지도 · 거점 분포 맵',
+      tag: 'Map',
+      desc: '국내/글로벌 거점·공장·시장별 수치와 연결선을 지도 위 표시',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-geomap">' +
+        '  <div class="ps-gm-land"></div><div class="ps-gm-pin p1"></div><div class="ps-gm-pin p2"></div>' +
+        '</div>',
+      prompt: '거점/지역별 분포와 연결 관계를 깔끔한 단색 벡터 지도 SVG와 맥박 핀/수치 콜아웃으로 시각화해줘.',
+    },
+    {
+      id: 'calendar-heatmap',
+      category: 'advdata',
+      title: '캘린더 활동 히트맵',
+      tag: 'Data',
+      desc: '주차×요일 격자 위 일일 빈도·가동률 밀도를 잔디 그래프로 표시',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-calmap">' +
+        '  <i class="c1"></i><i class="c3"></i><i class="c2"></i><i class="c4"></i><i class="c1"></i><i class="c3"></i>' +
+        '  <i class="c2"></i><i class="c4"></i><i class="c3"></i><i class="c1"></i><i class="c4"></i><i class="c2"></i>' +
+        '</div>',
+      prompt: '일간/주간 가동 빈도, 점검 이력, 커밋·활동 추이를 캘린더 잔디 히트맵 격자로 시각화해 밀도를 보여줘.',
+    },
+
+    // 4. diagram (18)
+    {
+      id: 'system-arch',
+      category: 'diagram',
+      title: '시스템 아키텍처',
+      tag: 'Diagram',
+      desc: '계층/노드 간 데이터·신호 연결 관계를 SVG로 도식화',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-arch" viewBox="0 0 120 64">' +
+        '  <rect class="ps-ar-n" x="10" y="20" width="24" height="24" rx="4"/>' +
+        '  <rect class="ps-ar-n" x="48" y="20" width="24" height="24" rx="4"/>' +
+        '  <rect class="ps-ar-n hi" x="86" y="20" width="24" height="24" rx="4"/>' +
+        '  <path class="ps-ar-l" d="M34 32 H48 M72 32 H86"/>' +
+        '  <circle class="ps-ar-pkt" cx="34" cy="32" r="2.8"/>' +
+        '</svg>',
+      prompt: '시스템 구성 노드와 통신/데이터 흐름을 깔끔한 SVG 아키텍처 다이어그램으로 그려주고, 각 연결선에 프로토콜·역할 라벨을 붙여줘.',
+    },
+    {
+      id: 'flowchart-process',
+      category: 'diagram',
+      title: '공정 · 분기 플로우차트',
+      tag: 'Diagram',
+      desc: '조건 판단, 정상/예외 분기를 화살표 순서도로 표현',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-flow">' +
+        '  <div class="ps-fl s1"></div><div class="ps-fl-a">→</div><div class="ps-fl s2"></div><div class="ps-fl-a">→</div><div class="ps-fl s3"></div>' +
+        '</div>',
+      prompt: '입력 → 판단/분기 → 처리 → 출력이 명확히 구분되는 플로우차트(정상 경로와 예외/알람 분기 구분)로 표현해줘.',
+    },
+    {
+      id: 'timeline-roadmap',
+      category: 'diagram',
+      title: '타임라인 · 로드맵',
+      tag: 'Diagram',
+      desc: '시간축 위 마일스톤과 단계별 산출물을 일렬 정렬',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-time">' +
+        '  <div class="ps-tm-track"><div class="ps-tm-fill"></div></div>' +
+        '  <div class="ps-tm-dots"><div class="ps-td d1"></div><div class="ps-td d2"></div><div class="ps-td d3"></div></div>' +
+        '</div>',
+      prompt: '추진 일정 또는 마일스톤을 가로 타임라인/로드맵으로 배치하고, 각 시점 노드마다 핵심 산출물과 완료 기준을 짧게 적어줘.',
+    },
+    {
+      id: 'cycle-loop',
+      category: 'diagram',
+      title: '순환 피드백 루프',
+      tag: 'Diagram',
+      desc: '계측 → 분석 → 보정처럼 반복 순환하는 구조 표현',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-cycle" viewBox="0 0 120 64">' +
+        '  <g class="ps-cy-rot" style="transform-origin:60px 32px">' +
+        '    <circle class="ps-cy-ring" cx="60" cy="32" r="18" stroke-dasharray="28 10"/>' +
+        '    <circle class="ps-cy-dot" cx="60" cy="14" r="3.5"/>' +
+        '  </g>' +
+        '</svg>',
+      prompt: '단계들이 순환하며 개선되는 피드백 루프(Cycle) 다이어그램을 SVG 원형 경로와 3~4개 단계 노드로 만들어줘.',
+    },
+    {
+      id: 'layer-stack',
+      category: 'diagram',
+      title: '계층 스택 구조',
+      tag: 'Diagram',
+      desc: '인프라 → 미들웨어 → 앱 같은 수직 레이어 아키텍처',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-stack">' +
+        '  <div class="ps-st l1"></div><div class="ps-st l2"></div><div class="ps-st l3"></div>' +
+        '</div>',
+      prompt: '하단 기반 계층부터 상단 서비스/UI 계층까지 위계와 책임이 명확한 수직 레이어 스택(Layer Stack) 구조로 그려줘.',
+    },
+    {
+      id: 'code-terminal',
+      category: 'diagram',
+      title: '코드 · 터미널 로그',
+      tag: 'Tech',
+      desc: '다크 터미널/코드 블록에서 핵심 줄만 하이라이트',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-code">' +
+        '  <div class="ps-cd-bar"></div>' +
+        '  <div class="ps-cd-ln"></div><div class="ps-cd-ln"></div><div class="ps-cd-ln"></div>' +
+        '</div>',
+      prompt: '코드 스니펫 또는 실제 터미널/API 로그를 모노스페이스 다크 박스로 배치하고, 핵심이 되는 1~2줄만 강조 하이라이트와 설명 콜아웃을 붙여줘.',
+    },
+    {
+      id: 'image-callout',
+      category: 'diagram',
+      title: '이미지 위 핀 주석',
+      tag: 'Diagram',
+      desc: '캡처/사진 위 핵심 지점에 번호 핀과 지시선 배치',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-callout">' +
+        '  <div class="ps-bx ps-co-img"></div>' +
+        '  <div class="ps-co-pin p1">1</div><div class="ps-co-pin p2">2</div>' +
+        '</div>',
+      prompt: '실제 화면 캡처/이미지 위에 번호가 매겨진 핀 마커와 지시선(Callout)을 올려 우측 설명 항목과 번호로 1:1 매칭해줘.',
+    },
+    {
+      id: 'gantt-schedule',
+      category: 'diagram',
+      title: '간트 차트 · 일정 막대',
+      tag: 'Diagram',
+      desc: '주차/월별 작업 기간 병렬 진행과 마일스톤 중첩 시각화',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-gantt">' +
+        '  <div class="ps-gt g1"></div><div class="ps-gt g2"></div><div class="ps-gt g3"></div>' +
+        '</div>',
+      prompt: '여러 작업 트랙의 시작·종료 시점과 병렬 기간, 오늘 기준선/마일스톤을 한눈에 볼 수 있는 간트(Gantt) 일정표로 그려줘.',
+    },
+    {
+      id: 'decision-tree',
+      category: 'diagram',
+      title: '의사결정 분기 트리',
+      tag: 'Diagram',
+      desc: '조건 판단(Yes/No)에 따라 결과가 갈라지는 트리 다이어그램',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-tree" viewBox="0 0 120 64">' +
+        '  <path class="ps-tr-l" d="M26 32 L54 18 M26 32 L54 46 M70 18 L98 12 M70 18 L98 26"/>' +
+        '  <rect class="ps-tr-n hi" x="10" y="25" width="18" height="14" rx="3"/>' +
+        '  <rect class="ps-tr-n" x="54" y="11" width="18" height="14" rx="3"/>' +
+        '  <rect class="ps-tr-n" x="54" y="39" width="18" height="14" rx="3"/>' +
+        '</svg>',
+      prompt: '조건 기준(Yes/No 또는 임계값)에 따라 처리 경로가 나뉘는 의사결정 분기 트리(Decision Tree)를 SVG로 명확히 그려줘.',
+    },
+    {
+      id: 'venn-diagram',
+      category: 'diagram',
+      title: '벤 다이어그램 · 교집합',
+      tag: 'Diagram',
+      desc: '2~3개 영역의 겹침과 교차 가치(Sweet Spot) 강조',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-venn">' +
+        '  <div class="ps-vn c1"></div><div class="ps-vn c2"></div>' +
+        '</div>',
+      prompt: '2~3개 핵심 영역이 겹쳐 만들어지는 교차 가치와 차별점을 반투명 SVG 벤 다이어그램으로 시각화하고 교집합 중심을 강조해줘.',
+    },
+    {
+      id: 'pyramid-hierarchy',
+      category: 'diagram',
+      title: '피라미드 · 계층 중요도',
+      tag: 'Diagram',
+      desc: '넓은 기반에서 핵심 정점으로 좁아지는 위계·우선순위 구조',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-pyramid">' +
+        '  <div class="ps-py p1"></div><div class="ps-py p2"></div><div class="ps-py p3"></div>' +
+        '</div>',
+      prompt: '기반 요소부터 최상위 핵심 목표까지 위계와 비중 차이를 보여주는 피라미드 계층 다이어그램과 각 층 설명을 배치해줘.',
+    },
+    {
+      id: 'sequence-diagram',
+      category: 'diagram',
+      title: '시퀀스 통신 다이어그램',
+      tag: 'Diagram',
+      desc: '클라이언트↔서버↔장비 간 시간순 요청·응답 왕복 화살표',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-seq">' +
+        '  <div class="ps-sq-cols"><i></i><i></i><i></i></div>' +
+        '  <div class="ps-sq-a a1">→</div><div class="ps-sq-a a2">←</div>' +
+        '</div>',
+      prompt: '주체(예: 브라우저 ↔ 서버 ↔ PLC/DB) 간 시간순 요청과 응답 왕복 지연을 수직 생명선 기반 시퀀스 다이어그램으로 그려줘.',
+    },
+    {
+      id: 'swimlane-flow',
+      category: 'diagram',
+      title: '스윔레인 (역할별 흐름)',
+      tag: 'UML',
+      desc: '팀·시스템별 수평 레인을 나누고 책임 전환 핸드오프 표시',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-swim">' +
+        '  <div class="ps-sw-ln"><span class="n"></span></div>' +
+        '  <div class="ps-sw-ln"><span class="n hi"></span></div>' +
+        '</div>',
+      prompt: '담당 주체/부서/레이어별 수평 레인(Swimlane)을 나누어 각 단계의 책임과 부서 간 핸드오프 지점을 명확히 그려줘.',
+    },
+    {
+      id: 'state-machine',
+      category: 'diagram',
+      title: '상태 머신 (FSM 전이도)',
+      tag: 'UML',
+      desc: '대기→실행→예외→복구 등 상태 노드와 전이 조건 화살표',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-fsm" viewBox="0 0 120 64">' +
+        '  <path class="ps-fs-arc" pathLength="1" d="M36 22 Q60 6 84 22 M84 42 Q60 56 36 42"/>' +
+        '  <circle class="ps-fs-nd" cx="30" cy="32" r="9"/><circle class="ps-fs-nd hi" cx="90" cy="32" r="9"/>' +
+        '</svg>',
+      prompt: '시스템/설비의 상태(Idle/Run/Fault/Reset)와 전이 이벤트 조건을 원형 노드와 곡선 화살표 기반 상태 머신(FSM) 다이어그램으로 그려줘.',
+    },
+    {
+      id: 'er-diagram',
+      category: 'diagram',
+      title: 'ER · 데이터 모델 관계도',
+      tag: 'UML',
+      desc: '엔티티 테이블 박스와 1:N / N:M 데이터 관계 연결선',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-er">' +
+        '  <div class="ps-bx ps-er-t"><div class="hd"></div><div class="ln"></div></div>' +
+        '  <div class="ps-er-rel">1:N</div>' +
+        '  <div class="ps-bx ps-er-t"><div class="hd hi"></div><div class="ln"></div></div>' +
+        '</div>',
+      prompt: '데이터베이스 테이블/엔티티 간 키 관계(1:1, 1:N)와 핵심 컬럼 구성을 깔끔한 ER 다이어그램(ERD)으로 도식화해줘.',
+    },
+    {
+      id: 'network-graph',
+      category: 'diagram',
+      title: '네트워크 · 노드 토폴로지',
+      tag: 'Graph',
+      desc: '중앙 허브와 연결된 다수 노드 간 통신/의존 관계 망 표현',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-net" viewBox="0 0 120 64">' +
+        '  <path class="ps-nt-e" d="M60 32 L28 18 M60 32 L92 18 M60 32 L32 50 M60 32 L88 50"/>' +
+        '  <circle class="ps-nt-c" cx="60" cy="32" r="6"/>' +
+        '  <circle class="ps-nt-p" cx="28" cy="18" r="3.5"/><circle class="ps-nt-p" cx="92" cy="18" r="3.5"/>' +
+        '  <circle class="ps-nt-p" cx="32" cy="50" r="3.5"/><circle class="ps-nt-p" cx="88" cy="50" r="3.5"/>' +
+        '</svg>',
+      prompt: '설비/마이크로서비스/지식 그래프처럼 여러 노드가 그물처럼 연결된 네트워크 토폴로지 다이어그램과 중심 허브 노드를 그려줘.',
+    },
+    {
+      id: 'mindmap-radial',
+      category: 'diagram',
+      title: '마인드맵 · 방사형 확장',
+      tag: 'Diagram',
+      desc: '중심 주제를 기준으로 대분류와 세부 아이디어가 사방으로 분기',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-mind" viewBox="0 0 120 64">' +
+        '  <path class="ps-mm-b" pathLength="1" d="M60 32 C42 32, 36 16, 22 16 M60 32 C78 32, 84 16, 98 16 M60 32 C42 32, 36 48, 22 48 M60 32 C78 32, 84 48, 98 48"/>' +
+        '  <rect class="ps-mm-hub" x="48" y="24" width="24" height="16" rx="8"/>' +
+        '</svg>',
+      prompt: '핵심 주제 하나에서 주요 영역과 하위 아이디어들이 대칭 가지로 뻗어 나가는 깔끔한 방사형 마인드맵을 SVG로 그려줘.',
+    },
+    {
+      id: 'org-chart',
+      category: 'diagram',
+      title: '조직도 · 계층 트리',
+      tag: 'Diagram',
+      desc: '상위 총괄에서 하위 팀/담당자까지 위계와 보고 체계 정리',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-org">' +
+        '  <div class="ps-bx og-top"></div>' +
+        '  <div class="ps-og-row"><div class="ps-bx"></div><div class="ps-bx"></div><div class="ps-bx"></div></div>' +
+        '</div>',
+      prompt: '리더/총괄부터 하위 파트·역할별 R&R까지 직관적으로 읽히는 계층형 조직도(Org Chart)를 구성해줘.',
+    },
+
+    // 5. framework (10)
+    {
+      id: 'swot-grid',
+      category: 'framework',
+      title: 'SWOT 4분할 분석',
+      tag: 'Strategy',
+      desc: '강점(S)·약점(W)·기회(O)·위협(T) 4대 전략 요인 매트릭스',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-swot">' +
+        '  <div class="ps-bx sw1">S</div><div class="ps-bx sw2">W</div>' +
+        '  <div class="ps-bx sw3">O</div><div class="ps-bx sw4">T</div>' +
+        '</div>',
+      prompt: '내부 요인(강점 S/약점 W)과 외부 요인(기회 O/위협 T)을 대비되는 4분할 SWOT 매트릭스로 정리하고 실행 전략 시사점을 강조해줘.',
+    },
+    {
+      id: 'customer-journey',
+      category: 'framework',
+      title: '고객 여정 지도',
+      tag: 'UX',
+      desc: '단계별 사용자 행동, 접점(Touchpoint), 감정 곡선·페인 포인트',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-journey" viewBox="0 0 120 64">' +
+        '  <path class="ps-jr-cv" pathLength="1" d="M12 28 Q34 12 56 34 T108 18"/>' +
+        '  <circle class="ps-jr-dip" cx="56" cy="34" r="3.5"/>' +
+        '</svg>',
+      prompt: '인지→탐색→사용→유지 단계별 사용자 행동과 만족도 곡선, 핵심 페인 포인트 및 개선 기회를 고객 여정 지도(Customer Journey Map)로 그려줘.',
+    },
+    {
+      id: 'kanban-board',
+      category: 'framework',
+      title: '칸반 · 상태 보드',
+      tag: 'Agile',
+      desc: '할 일 / 진행 중 / 완료 열에 카드별 담당·상태를 배치',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-kanban">' +
+        '  <div class="ps-kb-c"><i></i><i></i></div>' +
+        '  <div class="ps-kb-c hi"><i class="mv"></i><i></i></div>' +
+        '  <div class="ps-kb-c"><i></i></div>' +
+        '</div>',
+      prompt: '백로그(예정) / 진행 중 / 완료 3~4개 칼럼과 우선순위 상태 태그가 붙은 카드로 구성된 칸반(Kanban) 보드 레이아웃을 만들어줘.',
+    },
+    {
+      id: 'value-chain',
+      category: 'framework',
+      title: '밸류 체인 · 가치 사슬',
+      tag: 'Strategy',
+      desc: '원재료/입력부터 최종 고객 가치 창출까지 연쇄 쉐브론 화살표',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-vchain">' +
+        '  <div class="ps-vc"></div><div class="ps-vc hi"></div><div class="ps-vc"></div>' +
+        '</div>',
+      prompt: '연속된 쉐브론(>) 화살표 블록과 하단 지원 인프라 바를 배치해 단계별 부가가치 창출 구조를 보여주는 밸류 체인(Value Chain)을 만들어줘.',
+    },
+    {
+      id: 'root-cause-fishbone',
+      category: 'framework',
+      title: '원인 분석 (피시본 / RCA)',
+      tag: 'Analysis',
+      desc: '핵심 문제에 얽힌 4M/다각도 원인을 생선 뼈대 도식으로 분해',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-fish" viewBox="0 0 120 64">' +
+        '  <path class="ps-fb-sp" pathLength="1" d="M16 32 H96 M36 32 L24 14 M62 32 L50 14 M48 32 L36 50 M74 32 L62 50"/>' +
+        '  <circle class="ps-fb-hd" cx="98" cy="32" r="5"/>' +
+        '</svg>',
+      prompt: '장애·불량·지연의 근본 원인(RCA)을 설비/SW/프로세스/운영 관점별로 분해하는 피시본(Fishbone) 다이어그램을 SVG로 그려줘.',
+    },
+    {
+      id: 'priority-matrix',
+      category: 'framework',
+      title: '우선순위 매트릭스',
+      tag: 'Strategy',
+      desc: '기대 효과(Impact) vs 투입 비용(Effort) 기준 Quick Win 도출',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-prio">' +
+        '  <div class="ps-bx"></div><div class="ps-bx qw">QUICK WIN</div>' +
+        '  <div class="ps-bx"></div><div class="ps-bx"></div>' +
+        '</div>',
+      prompt: '기대 효과(Impact) × 구현 난이도(Effort) 2×2 우선순위 매트릭스를 그려 우상단 Quick Win 과제들을 강조해줘.',
+    },
+    {
+      id: 'okr-alignment',
+      category: 'framework',
+      title: 'OKR 목표 · 핵심 결과',
+      tag: 'Strategy',
+      desc: '상위 목표(Objective) 아래 정량 KR 달성률 바 연결',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-okr">' +
+        '  <div class="ps-bx ok-o"></div>' +
+        '  <div class="ps-ok-krs"><i></i><i></i></div>' +
+        '</div>',
+      prompt: '핵심 목표(Objective) 아래 측정 가능한 핵심 결과(KR 1~3)와 현재 달성률 게이지 바가 한눈에 정렬되는 OKR 뷰로 구성해줘.',
+    },
+    {
+      id: 'risk-register',
+      category: 'framework',
+      title: '리스크 매트릭스 · 대응표',
+      tag: 'Risk',
+      desc: '발생 확률×영향도 히트맵과 완화(Mitigation) 액션 연결',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-risk">' +
+        '  <i class="g"></i><i class="y"></i><i class="r"></i>' +
+        '  <i class="g"></i><i class="y"></i><i class="r"></i>' +
+        '</div>',
+      prompt: '발생 가능성×영향도 기준 리스크 등급 배지(고/중/저)와 각 위험별 사전 완화(Mitigation) 대책을 표로 체계화해줘.',
+    },
+    {
+      id: 'bmc-canvas',
+      category: 'framework',
+      title: '비즈니스 모델 캔버스',
+      tag: 'Strategy',
+      desc: '파트너·핵심활동·가치제안·고객·수익구조 9블록 전체 조감',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-bmc">' +
+        '  <div class="ps-bx b1"></div><div class="ps-bx b2"></div><div class="ps-bx vp"></div><div class="ps-bx b4"></div><div class="ps-bx b5"></div>' +
+        '</div>',
+      prompt: '가치 제안(Value Proposition)을 중심으로 파트너, 핵심 자원, 채널, 고객군, 비용·수익 구조가 한눈에 들어오는 비즈니스 모델 캔버스(BMC) 그리드를 구성해줘.',
+    },
+    {
+      id: 'action-plan',
+      category: 'framework',
+      title: '실행 계획 (Action Plan)',
+      tag: 'Plan',
+      desc: 'Who / When / What / Done 기준이 명확한 후속 액션 시트',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-action">' +
+        '  <div class="ps-ac-r"><i class="d"></i><span></span><em class="st"></em></div>' +
+        '  <div class="ps-ac-r"><i class="d"></i><span></span><em class="st on"></em></div>' +
+        '</div>',
+      prompt: '논의가 실행으로 이어지도록 과제명, 담당 주체, 목표 기한, 완료 기준(KPI)이 일목요연한 실행 계획표(Action Plan)를 만들어줘.',
+    },
+
+    // 6. motion (14)
+    {
+      id: 'step-reveal',
+      category: 'motion',
+      title: '클릭 순차 등장',
+      tag: 'data-s',
+      desc: '발표 클릭마다 핵심 논리 블록이 순서대로 떠오름',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-reveal">' +
+        '  <div class="ps-bx rv1"></div><div class="ps-bx rv2"></div><div class="ps-bx rv3"></div>' +
+        '</div>',
+      prompt: '클릭 스텝(data-steps="2~3")에 맞춰 핵심 블록이 data-s="0", "1", "2" 순서로 자연스럽게 순차 등장하게 구성해줘.',
+    },
+    {
+      id: 'dim-and-hold',
+      category: 'motion',
+      title: '이전 흐리게 (Dim & Hold)',
+      tag: 'data-dim',
+      desc: '지나간 단계는 45%로 낮춰 현재 단계에 시선 집중',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-dim">' +
+        '  <div class="ps-bx dm1"></div><div class="ps-bx dm2"></div>' +
+        '</div>',
+      prompt: '이전 단계 블록은 data-dim으로 45% 투명도로 낮추고, 현재 설명 단계만 또렷하게 유지하는 Dim & Hold 모션을 넣어줘.',
+    },
+    {
+      id: 'border-ring',
+      category: 'motion',
+      title: '테두리 포커스 이동',
+      tag: 'data-hi',
+      desc: '클릭할 때마다 액센트 테두리·링이 다음 카드로 이동',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-ring">' +
+        '  <div class="ps-bx rg1"></div><div class="ps-bx rg2"></div><div class="ps-bx rg3"></div>' +
+        '</div>',
+      prompt: '스텝이 넘어갈 때마다 data-hi 강조 테두리와 링이 현재 설명하는 카드/노드로 차례로 이동하도록 구성해줘.',
+    },
+    {
+      id: 'exclusive-swap',
+      category: 'motion',
+      title: '같은 자리 화면 교체',
+      tag: '.only',
+      desc: '동일 좌표에서 클릭할 때마다 화면·상세 설명 전환',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-swap">' +
+        '  <div class="ps-bx sw sw1">STEP 1</div><div class="ps-bx sw sw2">STEP 2</div>' +
+        '</div>',
+      prompt: '같은 위치의 패널 내용이 클릭 스텝마다 교체되는 .only + data-hi 전환을 쓰고, PDF 인쇄용 대표 1개에 data-print-show="1"을 지정해줘.',
+    },
+    {
+      id: 'number-countup',
+      category: 'motion',
+      title: '숫자 카운트업',
+      tag: 'data-count',
+      desc: '슬라이드 진입 시 KPI 숫자가 0부터 목표값까지 상승',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-count">' +
+        '  <div class="ps-cnt-bar"><div class="ps-cnt-fill"></div></div>' +
+        '  <div class="ps-cnt-val">98.4%</div>' +
+        '</div>',
+      prompt: '핵심 성과 숫자에 data-count(및 필요시 data-decimals, data-suffix)를 적용해 장표가 열릴 때 목표치까지 부드럽게 카운트업되게 해줘.',
+    },
+    {
+      id: 'path-draw',
+      category: 'motion',
+      title: 'SVG 경로 드로잉',
+      tag: '.dr',
+      desc: '동선·신호 흐름선이 길이에 맞춰 직접 그려짐',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-draw" viewBox="0 0 120 64">' +
+        '  <path class="ps-dr-bg" d="M14 48 C42 48, 42 18, 72 18 L104 18"/>' +
+        '  <path class="ps-dr-fg" pathLength="1" d="M14 48 C42 48, 42 18, 72 18 L104 18"/>' +
+        '  <circle class="ps-dr-tip" cx="104" cy="18" r="3"/>' +
+        '</svg>',
+      prompt: '연결/동선 SVG path(pathLength="1")에 .dr 클래스를 적용하고, 끝점 화살표(.arr)나 라벨(.after-dr)이 그려진 직후 이어서 나타나게 해줘.',
+    },
+    {
+      id: 'spotlight-mask',
+      category: 'motion',
+      title: '암막 스포트라이트',
+      tag: '.spot',
+      desc: '배경을 어둡게 덮고 특정 영역만 밝게 비추며 이동',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-spotmask">' +
+        '  <div class="ps-sm-dark"></div><div class="ps-sm-hole"></div>' +
+        '</div>',
+      prompt: 'section[data-step]과 .spot 마스크를 연동해서 스텝을 넘길 때마다 화면의 나머지 부분을 어둡게 누르고 주목할 영역만 밝게 비추게 해줘.',
+    },
+    {
+      id: 'stagger-cascade',
+      category: 'motion',
+      title: '시차 캐스케이드',
+      tag: '--d',
+      desc: '목록/격자 요소들이 짧은 간격(--d)으로 물결처럼 등장',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-stagger">' +
+        '  <div class="ps-sg g1"></div><div class="ps-sg g2"></div><div class="ps-sg g3"></div><div class="ps-sg g4"></div>' +
+        '</div>',
+      prompt: '한 스텝 안에서 여러 카드/항목이 70ms~90ms 간격(style="--d: ...")의 시차 캐스케이드로 자연스럽게 이어서 등장하도록 해줘.',
+    },
+    {
+      id: 'interactive-tabs',
+      category: 'motion',
+      title: '클릭 인터랙티브 탭 전환',
+      tag: 'Plugin',
+      desc: '장표 내 탭 버튼 클릭 시 콘텐츠·지표가 실시간 전환(플러그인)',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-widget">' +
+        '  <div class="ps-wg-tabs"><i class="on"></i><i></i><i></i></div>' +
+        '  <div class="ps-bx ps-wg-body"><div class="ps-wg-knb"></div></div>' +
+        '</div>',
+      prompt: '발표 중 장표 안의 탭 버튼을 눌러 다른 시나리오나 데이터를 즉시 전환할 수 있도록 runtime/plugins/ 플러그인을 연결해 인터랙티브 탭 UI를 구현해줘.',
+    },
+    {
+      id: 'before-after-toggle',
+      category: 'motion',
+      title: '전후 오버레이 비교 토글',
+      tag: 'Plugin',
+      desc: '동일 위치에서 개선 전/후 화면을 토글·슬라이드로 대조',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-batoggle">' +
+        '  <div class="ps-bt-base"><div class="ps-bt-over"></div><div class="ps-bt-bar"></div></div>' +
+        '</div>',
+      prompt: '같은 위치의 Before / After 화면을 스텝 전환이나 오버레이 비교 토글(runtime/plugins/ 활용 가능)로 즉각 대조해 볼 수 있게 만들어줘.',
+    },
+    {
+      id: 'live-slider-plugin',
+      category: 'motion',
+      title: '인터랙티브 수치 슬라이더',
+      tag: 'Plugin',
+      desc: '발표 중 슬라이더 조절에 따라 예상 성과·그래프 실시간 반응',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-slider">' +
+        '  <div class="ps-sl-trk"><div class="ps-sl-fil"></div><div class="ps-sl-knb"></div></div>' +
+        '  <div class="ps-sl-res"></div>' +
+        '</div>',
+      prompt: '발표 현장에서 변수(예: 투입량·가동률)를 슬라이더로 움직이면 예상 수치가 실시간 계산되어 바뀌는 인터랙티브 시뮬레이터 플러그인(runtime/plugins/)을 추가해줘.',
+    },
+    {
+      id: 'hover-detail-popover',
+      category: 'motion',
+      title: '호버 · 클릭 상세 팝오버',
+      tag: 'Plugin',
+      desc: '노드나 지표에 마우스를 올리면 상세 설명·근거 카드가 팝업',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-pop">' +
+        '  <div class="ps-bx pp-nd"></div><div class="ps-pp-tip"></div>' +
+        '</div>',
+      prompt: '평소에는 깔끔한 요약만 보이다가 특정 노드나 카드에 마우스를 올리거나 클릭하면 상세 스펙 팝오버가 뜨는 인터랙션(CSS 또는 runtime/plugins/)을 넣어줘.',
+    },
+    {
+      id: 'zoom-focus-step',
+      category: 'motion',
+      title: '영역 확대 · 줌인 전환',
+      tag: 'Motion',
+      desc: '클릭 스텝 시 핵심 카드가 살짝 확대되며 나머지보다 돋보임',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-zoom">' +
+        '  <div class="ps-bx zm1"></div><div class="ps-bx zm2"></div>' +
+        '</div>',
+      prompt: '스텝이 진행될 때 현재 강조하는 카드/도표가 미세하게 확대(scale)되고 외곽 그림자가 살아나는 줌인 포커스 모션을 적용해줘.',
+    },
+    {
+      id: 'accordion-steps',
+      category: 'motion',
+      title: '단계별 펼침 아코디언',
+      tag: 'Motion',
+      desc: '한 번에 한 항목만 상세 내용이 펼쳐지고 나머지는 제목만 유지',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-accord">' +
+        '  <div class="ps-ac-item on"></div><div class="ps-ac-item"></div><div class="ps-ac-item"></div>' +
+        '</div>',
+      prompt: '목록 항목들이 스텝에 따라 차례로 펼쳐지고 접히는 아코디언 형태로 화면 공간을 효율적으로 쓰면서 단계별 설명을 보여줘.',
+    },
+
+    // 7. visual (12)
+    {
+      id: 'big-quote',
+      category: 'visual',
+      title: '대형 인용 · 핵심 문구',
+      tag: 'Visual',
+      desc: '큰 따옴표와 굵은 문장으로 발표 철학/고객 목소리 강조',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-quote">' +
+        '  <div class="ps-qt-mark">“</div><div class="ps-qt-ln1"></div><div class="ps-qt-ln2"></div>' +
+        '</div>',
+      prompt: '핵심 통찰이나 고객 인용구 한 문장을 대형 타이포와 여백 중심으로 묵직하게 강조하고 화자·출처를 아래에 깔끔히 표기해줘.',
+    },
+    {
+      id: 'callout-banner',
+      category: 'visual',
+      title: '결론 콜아웃 배너',
+      tag: 'Visual',
+      desc: '장표 하단·상단에 시선이 멈추는 한 줄 결론 박스 배치',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-banner">' +
+        '  <div class="ps-bn-box"><div class="ps-bn-bar"></div><div class="ps-bn-txt"></div></div>' +
+        '</div>',
+      prompt: '장표의 최종 시사점을 바로 읽을 수 있도록 왼쪽 액센트 바가 있는 결론 콜아웃 배너를 눈에 띄게 배치해줘.',
+    },
+    {
+      id: 'device-mockup',
+      category: 'visual',
+      title: 'HMI · 앱 화면 베젤',
+      tag: 'Visual',
+      desc: '단말/브라우저/HMI 프레임 안에 화면을 담아 현실감 강화',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-device">' +
+        '  <div class="ps-dv-frame"><div class="ps-dv-top"><span></span><span></span></div><div class="ps-dv-gloss"></div></div>' +
+        '</div>',
+      prompt: '화면 캡처나 대시보드 UI를 깔끔한 모니터/브라우저/HMI 베젤 프레임 안에 담아 실제 구동 화면처럼 입체감 있게 보여줘.',
+    },
+    {
+      id: 'pros-cons',
+      category: 'visual',
+      title: '장단점 · 리스크 대조',
+      tag: 'Visual',
+      desc: '기대 효과/강점과 주의/리스크·대응책을 한 쌍으로 정리',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-pros">' +
+        '  <div class="ps-bx pr-ok">+</div><div class="ps-bx pr-no">!</div>' +
+        '</div>',
+      prompt: '장점/기대효과와 리스크/제약 및 대응 방안을 균형 있는 2단 대조 배지로 정리해 의사결정자가 한눈에 판단하게 해줘.',
+    },
+    {
+      id: 'icon-feature-grid',
+      category: 'visual',
+      title: '단색 SVG 아이콘 카드',
+      tag: 'Visual',
+      desc: '이모지 대신 선명한 단색 라인 SVG 아이콘으로 기능 요약',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-icons">' +
+        '  <div class="ps-ic"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"/></svg></div>' +
+        '  <div class="ps-ic"><svg viewBox="0 0 20 20"><polygon points="10,3 17,16 3,16"/></svg></div>' +
+        '  <div class="ps-ic"><svg viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="2"/></svg></div>' +
+        '</div>',
+      prompt: '유니코드 이모지 대신 단색 라인 인라인 SVG 아이콘(stroke="currentColor")을 넣은 깔끔한 기능 요약 카드들로 구성해줘.',
+    },
+    {
+      id: 'status-checklist',
+      category: 'visual',
+      title: '체크리스트 · 상태 배지',
+      tag: 'Visual',
+      desc: '완료/진행중/차단 상태를 명확한 색 배지와 체크 아이콘으로 표시',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-check">' +
+        '  <div class="ps-ck-row"><i class="ok">✓</i><span></span></div>' +
+        '  <div class="ps-ck-row"><i class="warn">•</i><span></span></div>' +
+        '</div>',
+      prompt: '검증 항목이나 과제 현황을 완료/진행중/보류 상태 배지(OK/WARN)와 단색 체크 SVG 아이콘이 있는 구조적 체크리스트로 정리해줘.',
+    },
+    {
+      id: 'persona-card',
+      category: 'visual',
+      title: '페르소나 · 사용자 프로필',
+      tag: 'Visual',
+      desc: '핵심 타깃 사용자의 역할, 페인 포인트, 기대 가치를 카드화',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-persona">' +
+        '  <div class="ps-ps-av"></div><div class="ps-ps-info"><div class="ps-ln"></div><div class="ps-ln sm"></div></div>' +
+        '</div>',
+      prompt: '대상 사용자(페르소나)의 역할, 핵심 문제(Pain Point), 해결 가치를 아바타 실루엣 SVG와 태그 배지가 있는 프로필 카드로 구성해줘.',
+    },
+    {
+      id: 'pricing-tiers',
+      category: 'visual',
+      title: '옵션 · 플랜 티어 비교',
+      tag: 'Visual',
+      desc: '3가지 대안/단계(예: Basic / Pro / Enterprise) 중 추천안 강조',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-tiers">' +
+        '  <div class="ps-bx tr1"></div><div class="ps-bx tr2"></div><div class="ps-bx tr3"></div>' +
+        '</div>',
+      prompt: '선택 가능한 2~3개 옵션(또는 도입 단계별 스펙)을 나란히 비교하고 가장 권장하는 추천 옵션을 크기와 테두리 강조로 띄워줘.',
+    },
+    {
+      id: 'math-formula-block',
+      category: 'visual',
+      title: '수식 · 알고리즘 공식 박스',
+      tag: 'Math',
+      desc: '산출 공식·손실 함수·KPI 계산식을 수식 블록과 변수 설명으로 정리',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-math">' +
+        '  <div class="ps-mt-box"><span>∑ f(x)</span></div>' +
+        '</div>',
+      prompt: '핵심 산출식이나 알고리즘 수식을 시선이 가는 중앙 공식 박스로 깔끔히 조판하고 아래에 각 기호/변수의 의미를 1줄씩 풀어줘.',
+    },
+    {
+      id: 'code-diff-view',
+      category: 'visual',
+      title: '코드 Diff (개선 전/후)',
+      tag: 'Tech',
+      desc: '삭제(- 적색)와 추가(+ 녹색) 줄 대비로 구조 개선을 명확히 입증',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-diff">' +
+        '  <div class="ps-df-rm">- old</div><div class="ps-df-ad">+ new</div>' +
+        '</div>',
+      prompt: '설정/코드/프롬프트가 개선된 지점을 적색(-)과 녹색(+) 하이라이트 줄이 대비되는 코드 Diff 박스로 명확하게 보여줘.',
+    },
+    {
+      id: 'team-profile-grid',
+      category: 'visual',
+      title: '팀 · 역할 소개 그리드',
+      tag: 'Visual',
+      desc: '담당자/파트별 역할, 전문 영역, 연락/책임 범위를 카드화',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-team">' +
+        '  <div class="ps-bx tm-c"><i></i><span></span></div>' +
+        '  <div class="ps-bx tm-c"><i></i><span></span></div>' +
+        '  <div class="ps-bx tm-c"><i></i><span></span></div>' +
+        '</div>',
+      prompt: '프로젝트 참여 팀원 또는 유관 조직의 역할·전문 분야·담당 마일스톤을 단색 아바타 SVG와 3열/4열 프로필 카드로 깔끔히 구성해줘.',
+    },
+    {
+      id: 'closing-summary',
+      category: 'visual',
+      title: '마무리 요약 · Next Steps',
+      tag: 'Visual',
+      desc: '핵심 결론 3가지(Takeaways) + 다음 실행 요청(Call to Action)',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-closing">' +
+        '  <div class="ps-cl-b"></div><div class="ps-cl-cta">NEXT →</div>' +
+        '</div>',
+      prompt: '발표의 마지막을 장식할 "오늘의 핵심 결론 3가지(Key Takeaways)"와 바로 이어질 후속 액션(Next Steps) 배너를 설득력 있게 배치해줘.',
+    },
+
+    // 8. polish (8)
+    {
+      id: 'cut-text-visual',
+      category: 'polish',
+      title: '텍스트 줄이고 도식화',
+      tag: 'Polish',
+      desc: '긴 문장을 1/3로 압축하고 도형·수치 중심으로 재설계',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-cut">' +
+        '  <div class="ps-ct-lines"><div></div><div></div><div></div><div></div></div>' +
+        '  <div class="ps-ct-cards"><div class="ps-bx"></div><div class="ps-bx"></div></div>' +
+        '</div>',
+      prompt: '현재 슬라이드의 긴 본문 텍스트를 대폭 줄여서 슬라이드에는 핵심 키워드·수치·도식만 남기고, 자세한 배경 설명은 <template class="slide-note">로 내려줘.',
+    },
+    {
+      id: 'fix-overflow',
+      category: 'polish',
+      title: '오버플로 · 여백 교정',
+      tag: 'Polish',
+      desc: '1920×1080 안전선(96px) 바깥 삐져나옴·텍스트 잘림 제거',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-safe">' +
+        '  <div class="ps-sf-frame"></div><div class="ps-sf-box"></div>' +
+        '</div>',
+      prompt: '1920×1080 기준 안전 여백(96px, .safe 영역) 안에 모든 요소가 여유 있게 들어가도록 간격·폰트 크기·그리드 비율을 다듬고 잘림과 겹침을 제거해줘.',
+    },
+    {
+      id: 'sharpen-headline',
+      category: 'polish',
+      title: '헤드라인 1줄 결론화',
+      tag: 'Polish',
+      desc: '제목만 읽어도 결론이 보이게 다듬고 핵심어 1곳 강조',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-head">' +
+        '  <div class="ps-hd-txt"></div><div class="ps-hd-em"></div>' +
+        '</div>',
+      prompt: '상단 <h1 slot="title">을 단순 주제명이 아니라 명확한 한 줄 결론 문장으로 다듬고, 가장 중요한 핵심어 한 곳만 <em>으로 강조해줘.',
+    },
+    {
+      id: 'visual-hierarchy',
+      category: 'polish',
+      title: '시각 위계 · 대비 강화',
+      tag: 'Polish',
+      desc: '중요한 요소는 크고 진하게, 보조 정보는 작고 차분하게 분리',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-hier">' +
+        '  <div class="ps-hi-big"></div><div class="ps-hi-sm1"></div><div class="ps-hi-sm2"></div>' +
+        '</div>',
+      prompt: '모든 요소가 비슷한 크기로 평면적으로 보이지 않게 핵심 결론·주 수치는 크고 선명하게, 부가 설명·출처는 차분하게 눌러 시각 위계를 확실히 잡아줘.',
+    },
+    {
+      id: 'enrich-notes',
+      category: 'polish',
+      title: '발표 대본 · Q&A 보강',
+      tag: 'Notes',
+      desc: '본문과 이어지는 구어체 발표 대본 및 예상 질문 답변 작성',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-notes">' +
+        '  <div class="ps-nt-top"></div><div class="ps-nt-sheet"><div class="ps-ln"></div><div class="ps-ln sm"></div></div>' +
+        '</div>',
+      prompt: '<template class="slide-note"> 안에 이 장표를 설명할 구어체 발표 대본("말할 것")과 청중이 물을 법한 세부 수치·근거("질문 대비")를 보강해줘.',
+    },
+    {
+      id: 'invert-slide-tone',
+      category: 'polish',
+      title: '장표 다크 ↔ 라이트 반전',
+      tag: 'Tone',
+      desc: '이 슬라이드만 다크 강조 또는 밝은 캔버스로 대비 전환',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-invert">' +
+        '  <div class="ps-iv-l"></div><div class="ps-iv-r"></div>' +
+        '</div>',
+      prompt: '이 슬라이드 조각(<style>) 내부에서 배경과 텍스트 색감을 다크↔라이트로 반전해 발표 리듬에 포인트를 주고, WCAG 대비 4.5:1 이상을 유지해줘.',
+    },
+    {
+      id: 'boost-legibility',
+      category: 'polish',
+      title: '원거리 가독성 · 폰트 상향',
+      tag: 'Polish',
+      desc: '18px 미만 작은 글씨와 희미한 대비를 발표용 크기로 상향',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-legible">' +
+        '  <span class="lg-sm">Aa</span><span class="lg-ar">→</span><span class="lg-bg">Aa</span>' +
+        '</div>',
+      prompt: '발표장 뒷자리에서도 막힘없이 읽히도록 본문 20px~24px+, 라벨 18px+ 이상으로 폰트 크기를 상향하고 행간과 명도 대비(4.5:1+)를 보정해줘.',
+    },
+    {
+      id: 'normalize-metrics',
+      category: 'polish',
+      title: '수치 · 단위 · 출처 통일',
+      tag: 'Polish',
+      desc: '소수점 자릿수, %, ms 등 단위 표기와 고정폭 숫자(.num) 일관화',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-norm">' +
+        '  <div class="ps-nm-r"><i>12.4</i><span>%</span></div>' +
+        '  <div class="ps-nm-r"><i>08.2</i><span>%</span></div>' +
+        '</div>',
+      prompt: '장표 내 모든 수치에 .num 고정폭 클래스를 적용하고 소수점 자릿수·단위 표기·기준 시점과 하단 <p slot="source">를 일관되게 통일해줘.',
+    },
+  ];
+
+  var drawerEl = null;
+  var activeMode = 'intents';
+  var activeCategory = 'all';
+  var searchQuery = '';
+  var selectedIds = [];
+  var pickedElementSpec = null;
+  var includeComments = true;
+  var optsRef = null;
+  var stylesInjected = false;
+
+  function injectStyles() {
+    if (stylesInjected || document.getElementById('ds-prompt-studio-css')) {
+      stylesInjected = true;
+      return;
+    }
+    var style = document.createElement('style');
+    style.id = 'ds-prompt-studio-css';
+    style.textContent = [
+      '#ds-prompt-drawer{position:fixed;top:52px;right:12px;bottom:16px;width:460px;max-width:calc(100vw - 24px);z-index:9924;background:rgba(15,23,42,0.97);color:#F1F5F9;border:1px solid #334155;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,0.55);display:none;flex-direction:column;overflow:hidden;font-family:"Pretendard","Noto Sans KR",sans-serif;box-sizing:border-box;}',
+      '#ds-prompt-drawer *,#ds-prompt-drawer *::before,#ds-prompt-drawer *::after{box-sizing:border-box;}',
+      '.ps-head{padding:12px 14px;border-bottom:1px solid #1E293B;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0F172A;}',
+      '.ps-head-l{display:flex;align-items:center;gap:8px;min-width:0;}',
+      '.ps-head strong{font-size:14px;color:#38BDF8;white-space:nowrap;}',
+      '.ps-slide-badge{font-size:11px;color:#CBD5E1;background:#1E293B;border:1px solid #334155;border-radius:999px;padding:2px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px;font-family:ui-monospace,Consolas,monospace;}',
+      '.ps-close{background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:4px 9px;font-size:12px;cursor:pointer;}',
+      '.ps-ctx{padding:8px 14px;background:#0B1325;border-bottom:1px solid #1E293B;display:flex;flex-direction:column;gap:5px;font-size:11px;color:#94A3B8;}',
+      '.ps-ctx-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}',
+      '.ps-ctx-path{font-family:ui-monospace,Consolas,monospace;color:#CBD5E1;overflow-wrap:anywhere;word-break:normal;}',
+      '.ps-ctx-pill{display:inline-flex;align-items:center;gap:5px;background:#172554;border:1px solid #38BDF8;color:#E0F2FE;padding:2px 7px;border-radius:999px;font-size:11px;}',
+      '.ps-ctx-pill button{background:none;border:none;color:#93C5FD;cursor:pointer;padding:0;font-size:12px;line-height:1;}',
+      '.ps-ctx-chk{display:inline-flex;align-items:center;gap:5px;color:#FDE68A;cursor:pointer;font-size:11px;}',
+      '.ps-controls{padding:10px 14px 8px;border-bottom:1px solid #1E293B;display:flex;flex-direction:column;gap:8px;}',
+      '.ps-mode-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#09101E;padding:4px;border-radius:9px;border:1px solid #1E293B;}',
+      '.ps-mode-btn{background:transparent;color:#94A3B8;border:none;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s ease,color .15s ease;}',
+      '.ps-mode-btn.active{background:#1D4FBF;color:#FFFFFF;}',
+      '#ds-ps-search{width:100%;background:#1E293B;color:#F8FAFC;border:1px solid #334155;border-radius:8px;padding:7px 10px;font-size:12px;outline:none;}',
+      '#ds-ps-search:focus{border-color:#38BDF8;}',
+      '.ps-tabs{display:flex;gap:5px;flex-wrap:wrap;}',
+      '.ps-tab{background:#1E293B;color:#94A3B8;border:1px solid #334155;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;}',
+      '.ps-tab.active{background:#1D4FBF;color:#FFFFFF;border-color:#38BDF8;}',
+      '.ps-tip{font-size:11px;color:#94A3B8;line-height:1.35;}',
+      '#ds-ps-grid{flex:1;overflow-y:auto;padding:10px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;}',
+      '.ps-card{position:relative;background:#111C33;border:1px solid #24324D;border-radius:10px;padding:8px;text-align:left;color:#E2E8F0;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .15s ease,background .15s ease;}',
+      '.ps-card:hover{border-color:#38BDF8;background:#152340;}',
+      '.ps-card.selected{border-color:#38BDF8;background:#172A4F;box-shadow:0 0 0 1px #38BDF8 inset;}',
+      '.ps-chk{position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;background:#0EA5E9;color:#0F172A;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;z-index:3;}',
+      '.ps-card.selected .ps-chk{display:flex;}',
+      '.ps-thumb{width:100%;height:70px;background:#09101E;border:1px solid #1E293B;border-radius:7px;overflow:hidden;position:relative;}',
+      '.ps-meta{display:flex;align-items:center;justify-content:space-between;gap:4px;}',
+      '.ps-title{font-size:12px;font-weight:700;color:#F8FAFC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      '.ps-tag{font-size:10px;color:#7DD3FC;background:#0F2942;padding:1px 5px;border-radius:4px;font-family:ui-monospace,Consolas,monospace;flex-shrink:0;}',
+      '.ps-desc{font-size:11px;color:#94A3B8;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}',
+      '.ps-foot{border-top:1px solid #1E293B;background:#0B1325;padding:10px 14px;display:flex;flex-direction:column;gap:8px;}',
+      '#ds-ps-selected{display:flex;gap:5px;flex-wrap:wrap;max-height:56px;overflow-y:auto;}',
+      '.ps-sel-pill{display:inline-flex;align-items:center;gap:4px;background:#1E3A8A;color:#EFF6FF;border:1px solid #60A5FA;border-radius:999px;padding:2px 8px;font-size:11px;}',
+      '.ps-sel-pill button{background:none;border:none;color:#BFDBFE;cursor:pointer;padding:0;font-size:12px;line-height:1;}',
+      '#ds-ps-custom{width:100%;resize:vertical;min-height:48px;max-height:108px;background:#1E293B;color:#F8FAFC;border:1px solid #334155;border-radius:8px;padding:7px 9px;font-size:12px;font-family:inherit;outline:none;}',
+      '#ds-ps-custom:focus{border-color:#38BDF8;}',
+      '.ps-foot-btns{display:flex;gap:8px;}',
+      '#ds-ps-copy{flex:1;background:#1D4FBF;color:#FFFFFF;border:1px solid #2563EB;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;}',
+      '#ds-ps-copy:hover{background:#2563EB;}',
+      '#ds-ps-clear{background:#1E293B;color:#CBD5E1;border:1px solid #334155;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;}',
+
+      /* Shared Mini Thumbnail Primitives */
+      '.ps-scn{width:100%;height:100%;position:relative;padding:8px;display:flex;align-items:center;justify-content:center;gap:5px;}',
+      '.ps-bx{background:#17253D;border:1px solid #2D4366;border-radius:4px;}',
+      '.ps-ln{height:4px;border-radius:2px;background:#475569;width:100%;}',
+      '.ps-ln.sm{width:65%;background:#334155;}',
+      '.ps-dot{width:14px;height:14px;border-radius:50%;background:#38BDF8;opacity:0.85;}',
+
+      /* Layout Thumbnails */
+      '.ps-anim-asym{justify-content:space-between;align-items:stretch;}',
+      '.ps-asym-l{width:58%;display:flex;align-items:center;justify-content:center;border-color:#38BDF8;}',
+      '.ps-asym-r{width:37%;display:flex;flex-direction:column;justify-content:center;gap:5px;}',
+      '.ps-card:hover .ps-asym-l,.ps-card.selected .ps-asym-l{animation:dsPsSlideR 1.2s ease infinite alternate;}',
+      '.ps-card:hover .ps-asym-r .ps-ln,.ps-card.selected .ps-asym-r .ps-ln{animation:dsPsPulseBar 1.2s ease infinite alternate;}',
+
+      '.ps-anim-ba{gap:4px;align-items:stretch;}',
+      '.ps-ba-l,.ps-ba-r{flex:1;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;letter-spacing:.04em;}',
+      '.ps-ba-l{color:#94A3B8;} .ps-ba-r{color:#38BDF8;border-color:#38BDF8;}',
+      '.ps-ba-arr{display:flex;align-items:center;font-size:11px;color:#38BDF8;}',
+      '.ps-card:hover .ps-ba-l,.ps-card.selected .ps-ba-l{opacity:0.45;}',
+      '.ps-card:hover .ps-ba-r,.ps-card.selected .ps-ba-r{animation:dsPsPop 1s ease infinite alternate;background:#1B3459;}',
+
+      '.ps-anim-bento{display:grid;grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;}',
+      '.ps-anim-bento .b1{grid-row:span 2;border-color:#38BDF8;}',
+      '.ps-anim-bento .b4{grid-column:span 2;}',
+      '.ps-card:hover .ps-anim-bento .ps-bx,.ps-card.selected .ps-anim-bento .ps-bx{animation:dsPsPop 1.2s ease infinite alternate;}',
+      '.ps-card:hover .ps-anim-bento .b2{animation-delay:.15s}.ps-card:hover .ps-anim-bento .b3{animation-delay:.3s}.ps-card:hover .ps-anim-bento .b4{animation-delay:.45s}',
+
+      '.ps-anim-kpistrip{flex-direction:column;align-items:stretch;gap:4px;}',
+      '.ks-top{flex:1.2;border-color:#38BDF8;}',
+      '.ps-ks-bot{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;}',
+      '.ps-card:hover .ps-ks-bot .ps-bx,.ps-card.selected .ps-ks-bot .ps-bx{animation:dsPsLift 1.1s ease infinite alternate;}',
+      '.ps-card:hover .ps-ks-bot .k2{animation-delay:.15s}.ps-card:hover .ps-ks-bot .k3{animation-delay:.3s}',
+
+      '.ps-anim-pillars{align-items:stretch;gap:5px;}',
+      '.ps-anim-pillars .ps-bx{flex:1;}',
+      '.ps-card:hover .ps-anim-pillars .ps-bx,.ps-card.selected .ps-anim-pillars .ps-bx{animation:dsPsLift 1.1s ease infinite alternate;border-color:#38BDF8;}',
+      '.ps-card:hover .ps-anim-pillars .p2{animation-delay:.2s}.ps-card:hover .ps-anim-pillars .p3{animation-delay:.4s}',
+
+      '.ps-anim-edit{flex-direction:column;align-items:stretch;gap:4px;}',
+      '.ps-ed-line{height:2px;width:45%;background:#38BDF8;transition:width .4s ease;}',
+      '.ps-ed-title{height:10px;width:72%;background:#E2E8F0;border-radius:2px;}',
+      '.ps-ed-cols{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:5px;}',
+      '.ps-card:hover .ps-ed-line,.ps-card.selected .ps-ed-line{width:100%;}',
+      '.ps-card:hover .ps-ed-title,.ps-card.selected .ps-ed-title{animation:dsPsSlideR 1.1s ease infinite alternate;}',
+
+      '.ps-anim-spotsplit{align-items:stretch;gap:5px;}',
+      '.ss-l{flex:1.1;position:relative;overflow:hidden;}',
+      '.ps-ss-ring{position:absolute;width:18px;height:18px;border:2px solid #38BDF8;border-radius:50%;left:14px;top:16px;}',
+      '.ss-r{flex:1;padding:6px;display:flex;flex-direction:column;justify-content:center;gap:5px;border-color:#38BDF8;}',
+      '.ps-card:hover .ps-ss-ring,.ps-card.selected .ps-ss-ring{animation:dsPsSpotMove 1.6s ease-in-out infinite alternate;}',
+      '.ps-card:hover .ss-r,.ps-card.selected .ss-r{animation:dsPsPop 1.6s ease-in-out infinite alternate;}',
+
+      '.ps-anim-hero{flex-direction:column;gap:5px;background:linear-gradient(135deg,#0F254A,#09101E);}',
+      '.ps-hr-t{width:68%;height:11px;border-radius:3px;background:#F8FAFC;}',
+      '.ps-hr-u{width:28%;height:3px;border-radius:2px;background:#38BDF8;transition:width .35s ease;}',
+      '.ps-hr-s{width:46%;height:5px;border-radius:2px;background:#94A3B8;}',
+      '.ps-card:hover .ps-hr-u,.ps-card.selected .ps-hr-u{width:64%;}',
+      '.ps-card:hover .ps-hr-t,.ps-card.selected .ps-hr-t{animation:dsPsPop 1.2s ease infinite alternate;}',
+
+      '.ps-anim-zigzag{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:3px;}',
+      '.ps-anim-zigzag .z1{grid-column:1;grid-row:1}.ps-anim-zigzag .z2{grid-column:2;grid-row:2;border-color:#38BDF8}.ps-anim-zigzag .z3{grid-column:1;grid-row:3}',
+      '.ps-card:hover .ps-anim-zigzag .ps-bx,.ps-card.selected .ps-anim-zigzag .ps-bx{animation:dsPsStepGlow 1.5s infinite;}',
+      '.ps-card:hover .ps-anim-zigzag .z2{animation-delay:.4s}.ps-card:hover .ps-anim-zigzag .z3{animation-delay:.8s}',
+
+      /* Data Thumbnails */
+      '.ps-anim-bar{align-items:flex-end;gap:7px;padding-bottom:10px;}',
+      '.ps-bar{width:14px;border-radius:3px 3px 0 0;background:#334155;transform-origin:bottom;}',
+      '.ps-bar.b1{height:24px}.ps-bar.b2{height:38px}.ps-bar.b3{height:48px;background:#38BDF8}.ps-bar.b4{height:30px}',
+      '.ps-card:hover .ps-bar,.ps-card.selected .ps-bar{animation:dsPsBarGrow 1.3s ease infinite alternate;}',
+      '.ps-card:hover .ps-bar.b2{animation-delay:.1s}.ps-card:hover .ps-bar.b3{animation-delay:.2s}.ps-card:hover .ps-bar.b4{animation-delay:.3s}',
+
+      '.ps-svg-line,.ps-svg-donut,.ps-svg-arch,.ps-svg-cycle,.ps-svg-draw{width:100%;height:100%;padding:0;}',
+      '.ps-l-grid{stroke:#1E293B;stroke-width:1;}',
+      '.ps-l-path{fill:none;stroke:#38BDF8;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;}',
+      '.ps-l-dot{fill:#FACC15;}',
+      '.ps-card:hover .ps-l-path,.ps-card.selected .ps-l-path{animation:dsPsStrokeDraw 1.6s ease infinite;}',
+      '.ps-card:hover .ps-l-dot,.ps-card.selected .ps-l-dot{animation:dsPsPop 1.6s ease infinite;}',
+
+      '.ps-d-bg{fill:none;stroke:#1E293B;stroke-width:7;}',
+      '.ps-d-fg{fill:none;stroke:#38BDF8;stroke-width:7;stroke-linecap:round;transform:rotate(-90deg);transform-origin:60px 32px;stroke-dasharray:100;stroke-dashoffset:28;}',
+      '.ps-card:hover .ps-d-fg,.ps-card.selected .ps-d-fg{animation:dsPsDonutSweep 1.6s ease infinite;}',
+
+      '.ps-anim-kpidash{gap:6px;align-items:stretch;}',
+      '.kd1,.kd2{flex:1;padding:7px;display:flex;flex-direction:column;justify-content:center;gap:6px;}',
+      '.ps-kd-num{height:12px;width:62%;border-radius:3px;background:#38BDF8;}',
+      '.ps-kd-sub{height:5px;width:85%;border-radius:2px;background:#475569;}',
+      '.ps-card:hover .ps-kd-num,.ps-card.selected .ps-kd-num{animation:dsPsPulseBar 1s ease infinite alternate;}',
+
+      '.ps-anim-matrix{gap:4px;align-items:stretch;}',
+      '.ps-mx-col{flex:1;background:#17253D;border:1px solid #2D4366;border-radius:4px;}',
+      '.ps-mx-col.hi{border-color:#38BDF8;background:#1B3459;}',
+      '.ps-card:hover .ps-mx-col.hi,.ps-card.selected .ps-mx-col.hi{animation:dsPsPop 1.1s ease infinite alternate;}',
+
+      '.ps-anim-funnel{flex-direction:column;gap:3px;}',
+      '.ps-fn{height:9px;border-radius:3px;background:#1E3A5F;}',
+      '.ps-fn.f1{width:92%}.ps-fn.f2{width:70%}.ps-fn.f3{width:48%}.ps-fn.f4{width:28%;background:#38BDF8;}',
+      '.ps-card:hover .ps-fn,.ps-card.selected .ps-fn{animation:dsPsStepGlow 1.4s infinite;}',
+      '.ps-card:hover .ps-fn.f2{animation-delay:.2s}.ps-card:hover .ps-fn.f3{animation-delay:.4s}.ps-card:hover .ps-fn.f4{animation-delay:.6s}',
+
+      '.ps-anim-quad{position:relative;}',
+      '.ps-q-ax{position:absolute;left:16px;right:16px;top:50%;height:1px;background:#334155;}',
+      '.ps-q-ay{position:absolute;top:10px;bottom:10px;left:50%;width:1px;background:#334155;}',
+      '.ps-q-dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#64748B;}',
+      '.ps-q-dot.d1{left:28%;top:62%}.ps-q-dot.d2{left:36%;top:32%}.ps-q-dot.target{left:72%;top:24%;background:#38BDF8;box-shadow:0 0 0 3px rgba(56,189,248,.25);}',
+      '.ps-card:hover .ps-q-dot.target,.ps-card.selected .ps-q-dot.target{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-water{align-items:flex-end;gap:7px;padding-bottom:10px;}',
+      '.ps-w{width:15px;border-radius:2px;background:#334155;}',
+      '.ps-w.w1{height:22px}.ps-w.w2{height:16px;margin-bottom:22px;background:#22C55E}.ps-w.w3{height:10px;margin-bottom:28px;background:#F59E0B}.ps-w.w4{height:38px;background:#38BDF8}',
+      '.ps-card:hover .ps-w,.ps-card.selected .ps-w{animation:dsPsLift 1.2s ease infinite alternate;}',
+      '.ps-card:hover .ps-w.w2{animation-delay:.15s}.ps-card:hover .ps-w.w3{animation-delay:.3s}.ps-card:hover .ps-w.w4{animation-delay:.45s}',
+
+      /* Diagram Thumbnails */
+      '.ps-ar-n{fill:#17253D;stroke:#334155;stroke-width:1.4;} .ps-ar-n.hi{stroke:#38BDF8;}',
+      '.ps-ar-l{stroke:#475569;stroke-width:1.6;} .ps-ar-pkt{fill:#38BDF8;}',
+      '.ps-card:hover .ps-ar-pkt,.ps-card.selected .ps-ar-pkt{animation:dsPsPacket 1.5s linear infinite;}',
+
+      '.ps-anim-flow{gap:4px;}',
+      '.ps-fl{width:22px;height:20px;border-radius:4px;background:#17253D;border:1px solid #334155;}',
+      '.ps-fl-a{font-size:10px;color:#64748B;}',
+      '.ps-card:hover .ps-fl,.ps-card.selected .ps-fl{animation:dsPsStepGlow 1.5s infinite;}',
+      '.ps-card:hover .ps-fl.s2{animation-delay:.35s}.ps-card:hover .ps-fl.s3{animation-delay:.7s}',
+
+      '.ps-anim-time{position:relative;}',
+      '.ps-tm-track{position:absolute;left:18px;right:18px;top:50%;height:3px;background:#1E293B;transform:translateY(-50%);border-radius:2px;overflow:hidden;}',
+      '.ps-tm-fill{height:100%;width:50%;background:#38BDF8;}',
+      '.ps-tm-dots{position:relative;width:100%;display:flex;justify-content:space-around;padding:0 10px;}',
+      '.ps-td{width:11px;height:11px;border-radius:50%;background:#0F172A;border:2px solid #38BDF8;}',
+      '.ps-card:hover .ps-tm-fill,.ps-card.selected .ps-tm-fill{animation:dsPsWidthSweep 1.6s ease infinite;}',
+      '.ps-card:hover .ps-td,.ps-card.selected .ps-td{animation:dsPsPop 1.6s ease infinite;}',
+
+      '.ps-cy-ring{fill:none;stroke:#38BDF8;stroke-width:2.8;} .ps-cy-dot{fill:#FACC15;}',
+      '.ps-card:hover .ps-cy-rot,.ps-card.selected .ps-cy-rot{animation:dsPsSpin 2.4s linear infinite;}',
+
+      '.ps-anim-stack{flex-direction:column;gap:4px;}',
+      '.ps-st{width:76%;height:11px;border-radius:3px;background:#17253D;border:1px solid #334155;}',
+      '.ps-st.l1{border-color:#38BDF8;}',
+      '.ps-card:hover .ps-st,.ps-card.selected .ps-st{animation:dsPsLift 1.2s ease infinite alternate;}',
+      '.ps-card:hover .ps-st.l2{animation-delay:.2s}.ps-card:hover .ps-st.l3{animation-delay:.4s}',
+
+      '.ps-anim-code{flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:10px 14px;position:relative;}',
+      '.ps-cd-bar{position:absolute;left:8px;right:8px;top:22px;height:11px;background:rgba(56,189,248,0.22);border-left:2px solid #38BDF8;border-radius:2px;}',
+      '.ps-cd-ln{height:4px;border-radius:2px;background:#475569;width:85%;position:relative;z-index:1;}',
+      '.ps-cd-ln:nth-child(3){width:62%}.ps-cd-ln:nth-child(4){width:74%}',
+      '.ps-card:hover .ps-cd-bar,.ps-card.selected .ps-cd-bar{animation:dsPsCodeScan 1.8s ease-in-out infinite alternate;}',
+
+      '.ps-anim-callout{position:relative;}',
+      '.ps-co-img{width:82%;height:46px;}',
+      '.ps-co-pin{position:absolute;width:14px;height:14px;border-radius:50%;background:#38BDF8;color:#0F172A;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;}',
+      '.ps-co-pin.p1{left:28%;top:24%}.ps-co-pin.p2{right:26%;bottom:20%;background:#FACC15;}',
+      '.ps-card:hover .ps-co-pin,.ps-card.selected .ps-co-pin{animation:dsPsPop 1s ease infinite alternate;}',
+      '.ps-card:hover .ps-co-pin.p2{animation-delay:.35s}',
+
+      /* Motion Thumbnails */
+      '.ps-anim-reveal{gap:5px;}',
+      '.ps-anim-reveal .ps-bx{width:26px;height:34px;}',
+      '.ps-card:hover .ps-anim-reveal .ps-bx,.ps-card.selected .ps-anim-reveal .ps-bx{animation:dsPsFadeUp 1.5s ease infinite;}',
+      '.ps-card:hover .ps-anim-reveal .rv2{animation-delay:.25s}.ps-card:hover .ps-anim-reveal .rv3{animation-delay:.5s}',
+
+      '.ps-anim-dim{gap:8px;}',
+      '.ps-anim-dim .ps-bx{width:38px;height:36px;}',
+      '.ps-anim-dim .dm1{opacity:0.4;}.ps-anim-dim .dm2{border-color:#38BDF8;background:#1B3459;}',
+      '.ps-card:hover .ps-anim-dim .dm1,.ps-card.selected .ps-anim-dim .dm1{animation:dsPsDimSwap 1.6s ease infinite alternate;}',
+      '.ps-card:hover .ps-anim-dim .dm2,.ps-card.selected .ps-anim-dim .dm2{animation:dsPsPop 1.6s ease infinite alternate;}',
+
+      '.ps-anim-ring{gap:5px;}',
+      '.ps-anim-ring .ps-bx{width:26px;height:34px;}',
+      '.ps-card:hover .ps-anim-ring .ps-bx,.ps-card.selected .ps-anim-ring .ps-bx{animation:dsPsStepGlow 1.6s infinite;}',
+      '.ps-card:hover .ps-anim-ring .rg2{animation-delay:.5s}.ps-card:hover .ps-anim-ring .rg3{animation-delay:1s}',
+
+      '.ps-anim-swap{position:relative;}',
+      '.ps-anim-swap .sw{position:absolute;width:64px;height:36px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#38BDF8;border-color:#38BDF8;}',
+      '.ps-anim-swap .sw2{opacity:0;color:#FACC15;border-color:#FACC15;}',
+      '.ps-card:hover .ps-anim-swap .sw1,.ps-card.selected .ps-anim-swap .sw1{animation:dsPsSwapA 1.8s infinite;}',
+      '.ps-card:hover .ps-anim-swap .sw2,.ps-card.selected .ps-anim-swap .sw2{animation:dsPsSwapB 1.8s infinite;}',
+
+      '.ps-anim-count{flex-direction:column;gap:6px;}',
+      '.ps-cnt-bar{width:76%;height:8px;border-radius:999px;background:#1E293B;overflow:hidden;}',
+      '.ps-cnt-fill{height:100%;width:72%;background:#38BDF8;}',
+      '.ps-cnt-val{font-size:12px;font-weight:800;font-family:ui-monospace,Consolas,monospace;color:#38BDF8;}',
+      '.ps-card:hover .ps-cnt-fill,.ps-card.selected .ps-cnt-fill{animation:dsPsWidthSweep 1.5s ease infinite;}',
+      '.ps-card:hover .ps-cnt-val,.ps-card.selected .ps-cnt-val{animation:dsPsPop 1.5s ease infinite;}',
+
+      '.ps-dr-bg{fill:none;stroke:#1E293B;stroke-width:3;stroke-linecap:round;}',
+      '.ps-dr-fg{fill:none;stroke:#38BDF8;stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;}',
+      '.ps-dr-tip{fill:#FACC15;}',
+      '.ps-card:hover .ps-dr-fg,.ps-card.selected .ps-dr-fg{animation:dsPsStrokeDraw 1.6s ease infinite;}',
+      '.ps-card:hover .ps-dr-tip,.ps-card.selected .ps-dr-tip{animation:dsPsPop 1.6s ease infinite;}',
+
+      '.ps-anim-spotmask{background:#17253D;position:relative;overflow:hidden;}',
+      '.ps-sm-dark{position:absolute;inset:0;background:rgba(5,9,18,0.72);}',
+      '.ps-sm-hole{position:relative;width:28px;height:28px;border-radius:50%;border:2px solid #38BDF8;background:rgba(56,189,248,0.22);box-shadow:0 0 0 8px rgba(56,189,248,0.08);}',
+      '.ps-card:hover .ps-sm-hole,.ps-card.selected .ps-sm-hole{animation:dsPsSpotMove 1.6s ease-in-out infinite alternate;}',
+
+      '.ps-anim-stagger{flex-direction:column;align-items:stretch;gap:4px;padding:10px 18px;}',
+      '.ps-sg{height:7px;border-radius:3px;background:#38BDF8;opacity:.85;}',
+      '.ps-sg.g2{width:88%}.ps-sg.g3{width:76%}.ps-sg.g4{width:64%}',
+      '.ps-card:hover .ps-sg,.ps-card.selected .ps-sg{animation:dsPsSlideR 1.3s ease infinite alternate;}',
+      '.ps-card:hover .ps-sg.g2{animation-delay:.12s}.ps-card:hover .ps-sg.g3{animation-delay:.24s}.ps-card:hover .ps-sg.g4{animation-delay:.36s}',
+
+      /* Visual Thumbnails */
+      '.ps-anim-quote{flex-direction:column;align-items:flex-start;padding:10px 16px;gap:4px;}',
+      '.ps-qt-mark{font-size:20px;line-height:.8;font-weight:800;color:#38BDF8;}',
+      '.ps-qt-ln1{height:5px;width:85%;border-radius:2px;background:#E2E8F0;}.ps-qt-ln2{height:5px;width:60%;border-radius:2px;background:#94A3B8;}',
+      '.ps-card:hover .ps-qt-mark,.ps-card.selected .ps-qt-mark{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-banner{padding:12px;}',
+      '.ps-bn-box{width:100%;height:30px;background:#17253D;border-radius:5px;display:flex;align-items:center;gap:8px;padding:0 8px;border:1px solid #334155;}',
+      '.ps-bn-bar{width:4px;height:18px;border-radius:2px;background:#38BDF8;}.ps-bn-txt{height:5px;flex:1;border-radius:2px;background:#CBD5E1;}',
+      '.ps-card:hover .ps-bn-box,.ps-card.selected .ps-bn-box{animation:dsPsSlideR 1.2s ease infinite alternate;border-color:#38BDF8;}',
+
+      '.ps-anim-device{padding:9px 18px;}',
+      '.ps-dv-frame{width:100%;height:100%;border:2px solid #475569;border-radius:6px;background:#111C33;position:relative;overflow:hidden;padding:4px;}',
+      '.ps-dv-top{display:flex;gap:3px;}.ps-dv-top span{width:4px;height:4px;border-radius:50%;background:#64748B;}',
+      '.ps-dv-gloss{position:absolute;inset:0;background:linear-gradient(120deg,transparent 25%,rgba(56,189,248,0.22) 50%,transparent 75%);transform:translateX(-100%);}',
+      '.ps-card:hover .ps-dv-gloss,.ps-card.selected .ps-dv-gloss{animation:dsPsGloss 1.4s ease infinite;}',
+
+      '.ps-anim-pros{gap:8px;}',
+      '.ps-anim-pros .ps-bx{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;}',
+      '.pr-ok{color:#4ADE80;border-color:#22C55E;}.pr-no{color:#FBBF24;border-color:#F59E0B;}',
+      '.ps-card:hover .pr-ok,.ps-card.selected .pr-ok{animation:dsPsPop 1s ease infinite alternate;}',
+      '.ps-card:hover .pr-no,.ps-card.selected .pr-no{animation:dsPsPop 1s ease .45s infinite alternate;}',
+
+      '.ps-anim-icons{gap:8px;}',
+      '.ps-ic{width:24px;height:24px;border-radius:6px;background:#17253D;border:1px solid #334155;display:flex;align-items:center;justify-content:center;}',
+      '.ps-ic svg{width:14px;height:14px;fill:none;stroke:#38BDF8;stroke-width:1.8;}',
+      '.ps-card:hover .ps-ic,.ps-card.selected .ps-ic{animation:dsPsPop 1.2s ease infinite alternate;border-color:#38BDF8;}',
+      '.ps-card:hover .ps-ic:nth-child(2){animation-delay:.18s}.ps-card:hover .ps-ic:nth-child(3){animation-delay:.36s}',
+
+      /* Polish Thumbnails */
+      '.ps-anim-cut{gap:8px;}',
+      '.ps-ct-lines{width:44%;display:flex;flex-direction:column;gap:4px;}',
+      '.ps-ct-lines div{height:3px;background:#475569;border-radius:2px;}',
+      '.ps-ct-cards{width:44%;display:flex;gap:4px;height:34px;}',
+      '.ps-ct-cards .ps-bx{flex:1;border-color:#38BDF8;}',
+      '.ps-card:hover .ps-ct-lines,.ps-card.selected .ps-ct-lines{opacity:.35;transform:scale(.92);transition:all .3s ease;}',
+      '.ps-card:hover .ps-ct-cards .ps-bx,.ps-card.selected .ps-ct-cards .ps-bx{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-safe{position:relative;}',
+      '.ps-sf-frame{position:absolute;inset:8px 14px;border:1px dashed #38BDF8;border-radius:4px;}',
+      '.ps-sf-box{width:48px;height:28px;border-radius:4px;background:#1E3A5F;border:1px solid #EF4444;transform:translateX(14px);}',
+      '.ps-card:hover .ps-sf-box,.ps-card.selected .ps-sf-box{animation:dsPsSnapSafe 1.4s ease infinite alternate;}',
+
+      '.ps-anim-head{flex-direction:column;gap:6px;padding:12px 16px;align-items:flex-start;}',
+      '.ps-hd-txt{height:7px;width:90%;border-radius:3px;background:#94A3B8;}',
+      '.ps-hd-em{height:8px;width:48%;border-radius:3px;background:#38BDF8;}',
+      '.ps-card:hover .ps-hd-em,.ps-card.selected .ps-hd-em{animation:dsPsPop 1s ease infinite alternate;box-shadow:0 0 10px rgba(56,189,248,0.4);}',
+
+      '.ps-anim-hier{gap:6px;align-items:center;}',
+      '.ps-hi-big{width:42px;height:38px;border-radius:5px;background:#38BDF8;opacity:.85;}',
+      '.ps-hi-sm1,.ps-hi-sm2{width:18px;height:18px;border-radius:4px;background:#334155;}',
+      '.ps-card:hover .ps-hi-big,.ps-card.selected .ps-hi-big{animation:dsPsPop 1.1s ease infinite alternate;}',
+
+      '.ps-anim-notes{position:relative;overflow:hidden;}',
+      '.ps-nt-top{width:76%;height:32px;border-radius:4px;background:#17253D;margin-bottom:10px;}',
+      '.ps-nt-sheet{position:absolute;left:14px;right:14px;bottom:4px;height:24px;background:#1E293B;border:1px solid #38BDF8;border-radius:4px 4px 0 0;padding:4px 6px;display:flex;flex-direction:column;gap:3px;transform:translateY(8px);}',
+      '.ps-card:hover .ps-nt-sheet,.ps-card.selected .ps-nt-sheet{animation:dsPsSheetUp 1.3s ease infinite alternate;}',
+
+      /* Intent & Expanded Catalog Thumbnails */
+      '.ps-anim-smartchart{gap:8px;}',
+      '.ps-sc-bar{display:flex;align-items:flex-end;gap:2px;height:26px;}',
+      '.ps-sc-bar i{display:block;width:6px;border-radius:2px 2px 0 0;background:#38BDF8;transform-origin:bottom;}',
+      '.ps-sc-bar .a{height:12px}.ps-sc-bar .b{height:24px}.ps-sc-bar .c{height:18px;opacity:.75}',
+      '.ps-sc-line{width:34px;height:26px;fill:none;stroke:#FACC15;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;}',
+      '.ps-sc-ring{width:22px;height:22px;border-radius:50%;border:4px solid #1E3A5F;border-top-color:#38BDF8;border-right-color:#38BDF8;}',
+      '.ps-card:hover .ps-sc-bar i,.ps-card.selected .ps-sc-bar i{animation:dsPsBarGrow 1.1s ease infinite alternate;}',
+      '.ps-card:hover .ps-sc-bar .b,.ps-card.selected .ps-sc-bar .b{animation-delay:.18s}',
+      '.ps-card:hover .ps-sc-ring,.ps-card.selected .ps-sc-ring{animation:dsPsSpin 2s linear infinite;}',
+
+      '.ps-svg-smartdiag{width:100%;height:100%;padding:0;}',
+      '.ps-sd-n{fill:#17253D;stroke:#334155;stroke-width:1.4;}.ps-sd-n.hi{stroke:#38BDF8;fill:#1B3459;}',
+      '.ps-sd-p{fill:none;stroke:#38BDF8;stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:0;}',
+      '.ps-card:hover .ps-sd-p,.ps-card.selected .ps-sd-p{animation:dsPsStrokeDraw 1.5s ease infinite;}',
+
+      '.ps-anim-widget{flex-direction:column;align-items:stretch;gap:4px;}',
+      '.ps-wg-tabs{display:flex;gap:4px;}',
+      '.ps-wg-tabs i{display:block;height:6px;width:22px;border-radius:3px;background:#334155;}',
+      '.ps-wg-tabs i.on{background:#38BDF8;width:30px;}',
+      '.ps-wg-body{flex:1;display:flex;align-items:center;padding:0 10px;}',
+      '.ps-wg-knb{width:14px;height:14px;border-radius:50%;background:#38BDF8;box-shadow:0 0 0 3px rgba(56,189,248,.22);}',
+      '.ps-card:hover .ps-wg-knb,.ps-card.selected .ps-wg-knb{animation:dsPsPacket 1.4s ease-in-out infinite alternate;}',
+
+      '.ps-anim-split{gap:6px;}',
+      '.ps-anim-split .ps-bx{width:34px;height:36px;}',
+      '.ps-sp-arr{color:#38BDF8;font-size:12px;font-weight:700;}',
+      '.ps-card:hover .ps-anim-split .sp1,.ps-card.selected .ps-anim-split .sp1{animation:dsPsSlideR 1.1s ease infinite alternate;}',
+      '.ps-card:hover .ps-anim-split .sp2,.ps-card.selected .ps-anim-split .sp2{animation:dsPsPop 1.1s ease infinite alternate;border-color:#38BDF8;}',
+
+      '.ps-anim-source{flex-direction:column;align-items:stretch;gap:5px;}',
+      '.sr-main{flex:1;}',
+      '.ps-sr-foot{height:6px;width:72%;border-radius:3px;background:#38BDF8;opacity:.7;}',
+      '.ps-card:hover .ps-sr-foot,.ps-card.selected .ps-sr-foot{animation:dsPsPulseBar 1.1s ease infinite alternate;opacity:1;}',
+
+      '.ps-anim-divider{flex-direction:column;gap:5px;background:linear-gradient(135deg,#0F254A,#09101E);}',
+      '.ps-dv-num{font-size:20px;font-weight:800;color:#38BDF8;line-height:1;}',
+      '.ps-dv-bar{width:36%;height:3px;border-radius:2px;background:#F8FAFC;transition:width .3s ease;}',
+      '.ps-card:hover .ps-dv-bar,.ps-card.selected .ps-dv-bar{width:68%;}',
+
+      '.ps-svg-radar,.ps-svg-semi,.ps-svg-sankey,.ps-svg-tree{width:100%;height:100%;padding:0;}',
+      '.ps-rd-bg{fill:none;stroke:#334155;stroke-width:1.4;}',
+      '.ps-rd-fg{fill:rgba(56,189,248,0.28);stroke:#38BDF8;stroke-width:2;transform-origin:60px 32px;}',
+      '.ps-card:hover .ps-rd-fg,.ps-card.selected .ps-rd-fg{animation:dsPsPop 1.3s ease infinite alternate;}',
+
+      '.ps-anim-scatter{position:relative;}',
+      '.ps-sc-b{position:absolute;border-radius:50%;background:#38BDF8;opacity:.8;}',
+      '.sb1{width:10px;height:10px;left:22%;top:58%}.sb2{width:16px;height:16px;left:42%;top:36%;opacity:.55}.sb3{width:14px;height:14px;left:64%;top:20%;background:#FACC15}.sb4{width:8px;height:8px;left:76%;top:54%}',
+      '.ps-card:hover .ps-sc-b,.ps-card.selected .ps-sc-b{animation:dsPsPop 1.2s ease infinite alternate;}',
+      '.ps-card:hover .sb3,.ps-card.selected .sb3{animation-delay:.25s}',
+
+      '.ps-anim-heatmap{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:12px 18px;}',
+      '.ps-anim-heatmap i{display:block;height:16px;border-radius:3px;background:#1E3A5F;}',
+      '.ps-anim-heatmap .h1{opacity:.35}.ps-anim-heatmap .h2{opacity:.6}.ps-anim-heatmap .h3{background:#0284C7}.ps-anim-heatmap .h4{background:#38BDF8}',
+      '.ps-card:hover .ps-anim-heatmap .h4,.ps-card.selected .ps-anim-heatmap .h4{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-stacked{align-items:flex-end;gap:10px;padding-bottom:10px;}',
+      '.ps-skb{width:18px;display:flex;flex-direction:column;gap:1px;}',
+      '.ps-skb span{display:block;border-radius:2px;}',
+      '.ps-skb .t{height:12px;background:#38BDF8}.ps-skb .b{height:16px;background:#334155}',
+      '.ps-skb.hi .t{height:18px}.ps-skb.hi .b{height:22px;background:#1D4FBF}',
+      '.ps-card:hover .ps-skb,.ps-card.selected .ps-skb{animation:dsPsBarGrow 1.2s ease infinite alternate;transform-origin:bottom;}',
+
+      '.ps-sm-arc{fill:none;stroke:#334155;stroke-width:7;stroke-linecap:round;}',
+      '.ps-sm-ndl{stroke:#FACC15;stroke-width:2.6;stroke-linecap:round;transform-origin:60px 50px;}',
+      '.ps-card:hover .ps-sm-ndl,.ps-card.selected .ps-sm-ndl{animation:dsPsNeedle 1.4s ease infinite alternate;}',
+
+      '.ps-sk-1,.ps-sk-2,.ps-sk-3{fill:none;stroke:#38BDF8;stroke-linecap:round;opacity:.8;}',
+      '.ps-sk-1{stroke-width:6;}.ps-sk-2{stroke-width:3;stroke:#FACC15;}.ps-sk-3{stroke-width:4;opacity:.55;}',
+      '.ps-card:hover .ps-sk-1,.ps-card.selected .ps-sk-1,.ps-card:hover .ps-sk-2,.ps-card.selected .ps-sk-2{animation:dsPsPulseBar 1.2s ease infinite alternate;}',
+
+      '.ps-anim-gantt{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:10px 14px;}',
+      '.ps-gt{height:8px;border-radius:4px;background:#38BDF8;}',
+      '.ps-gt.g1{width:46%}.ps-gt.g2{width:54%;margin-left:20%;background:#1D4FBF}.ps-gt.g3{width:42%;margin-left:45%;background:#FACC15}',
+      '.ps-card:hover .ps-gt,.ps-card.selected .ps-gt{animation:dsPsSlideR 1.2s ease infinite alternate;}',
+
+      '.ps-tr-l{fill:none;stroke:#475569;stroke-width:1.6;}.ps-tr-n{fill:#17253D;stroke:#334155;stroke-width:1.4;}.ps-tr-n.hi{stroke:#38BDF8;}',
+      '.ps-card:hover .ps-tr-n,.ps-card.selected .ps-tr-n{animation:dsPsStepGlow 1.5s infinite;}',
+
+      '.ps-anim-venn{position:relative;}',
+      '.ps-vn{position:absolute;width:36px;height:36px;border-radius:50%;border:2px solid #38BDF8;background:rgba(56,189,248,0.18);}',
+      '.ps-vn.c1{left:30%;}.ps-vn.c2{right:30%;border-color:#FACC15;background:rgba(250,204,21,0.16);}',
+      '.ps-card:hover .ps-vn.c1,.ps-card.selected .ps-vn.c1{animation:dsPsSlideR 1.3s ease infinite alternate;}',
+      '.ps-card:hover .ps-vn.c2,.ps-card.selected .ps-vn.c2{animation:dsPsSlideL 1.3s ease infinite alternate;}',
+
+      '.ps-anim-pyramid{flex-direction:column;gap:4px;}',
+      '.ps-py{height:10px;border-radius:3px;background:#1E3A5F;border:1px solid #334155;}',
+      '.ps-py.p1{width:30%;background:#38BDF8;border-color:#38BDF8}.ps-py.p2{width:56%}.ps-py.p3{width:82%}',
+      '.ps-card:hover .ps-py,.ps-card.selected .ps-py{animation:dsPsLift 1.2s ease infinite alternate;}',
+      '.ps-card:hover .ps-py.p2{animation-delay:.2s}.ps-card:hover .ps-py.p3{animation-delay:.4s}',
+
+      '.ps-anim-seq{position:relative;}',
+      '.ps-sq-cols{position:absolute;inset:10px 22px;display:flex;justify-content:space-between;}',
+      '.ps-sq-cols i{display:block;width:2px;height:100%;background:#334155;}',
+      '.ps-sq-a{position:relative;font-size:13px;font-weight:800;color:#38BDF8;margin:0 4px;}',
+      '.ps-sq-a.a2{color:#FACC15;}',
+      '.ps-card:hover .ps-sq-a.a1,.ps-card.selected .ps-sq-a.a1{animation:dsPsSlideR 1s ease infinite alternate;}',
+      '.ps-card:hover .ps-sq-a.a2,.ps-card.selected .ps-sq-a.a2{animation:dsPsSlideL 1s ease infinite alternate;}',
+
+      '.ps-anim-batoggle{padding:10px 18px;}',
+      '.ps-bt-base{width:100%;height:100%;background:#17253D;border:1px solid #334155;border-radius:5px;position:relative;overflow:hidden;}',
+      '.ps-bt-over{position:absolute;inset:0 45% 0 0;background:rgba(56,189,248,0.28);}',
+      '.ps-bt-bar{position:absolute;top:0;bottom:0;left:55%;width:2px;background:#38BDF8;}',
+      '.ps-card:hover .ps-bt-over,.ps-card.selected .ps-bt-over{animation:dsPsWipe 1.5s ease-in-out infinite alternate;}',
+      '.ps-card:hover .ps-bt-bar,.ps-card.selected .ps-bt-bar{animation:dsPsSlideR 1.5s ease-in-out infinite alternate;}',
+
+      '.ps-anim-check{flex-direction:column;gap:6px;padding:12px 18px;align-items:stretch;}',
+      '.ps-ck-row{display:flex;align-items:center;gap:6px;}',
+      '.ps-ck-row i{width:14px;height:14px;border-radius:50%;font-style:normal;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}',
+      '.ps-ck-row i.ok{background:#15803D;color:#DCFCE7}.ps-ck-row i.warn{background:#D97706;color:#FEF3C7}',
+      '.ps-ck-row span{height:5px;flex:1;border-radius:2px;background:#475569;}',
+      '.ps-card:hover .ps-ck-row i,.ps-card.selected .ps-ck-row i{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-persona{gap:10px;padding:12px 16px;}',
+      '.ps-ps-av{width:26px;height:26px;border-radius:50%;background:#38BDF8;opacity:.85;flex-shrink:0;}',
+      '.ps-ps-info{flex:1;display:flex;flex-direction:column;gap:5px;}',
+      '.ps-card:hover .ps-ps-av,.ps-card.selected .ps-ps-av{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-tiers{align-items:center;gap:5px;}',
+      '.ps-anim-tiers .ps-bx{width:26px;height:32px;}',
+      '.ps-anim-tiers .tr2{height:42px;border-color:#38BDF8;background:#1B3459;}',
+      '.ps-card:hover .ps-anim-tiers .tr2,.ps-card.selected .ps-anim-tiers .tr2{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-invert{padding:10px 18px;gap:0;}',
+      '.ps-iv-l,.ps-iv-r{flex:1;height:100%;border:1px solid #334155;}',
+      '.ps-iv-l{background:#F8FAFC;border-radius:5px 0 0 5px;}.ps-iv-r{background:#0F172A;border-radius:0 5px 5px 0;}',
+      '.ps-card:hover .ps-iv-l,.ps-card.selected .ps-iv-l,.ps-card:hover .ps-iv-r,.ps-card.selected .ps-iv-r{animation:dsPsPulseBar 1.2s ease infinite alternate;}',
+
+      /* Encyclopedic Catalog Thumbnails */
+      '.ps-anim-fourcol{gap:4px;align-items:stretch;}',
+      '.ps-anim-fourcol .ps-bx{flex:1;}',
+      '.ps-card:hover .ps-anim-fourcol .ps-bx,.ps-card.selected .ps-anim-fourcol .ps-bx{animation:dsPsLift 1.1s ease infinite alternate;border-color:#38BDF8;}',
+      '.ps-card:hover .ps-anim-fourcol .fc2{animation-delay:.12s}.ps-card:hover .ps-anim-fourcol .fc3{animation-delay:.24s}.ps-card:hover .ps-anim-fourcol .fc4{animation-delay:.36s}',
+
+      '.ps-anim-sidebar{gap:5px;align-items:stretch;}',
+      '.ps-sb-nav{width:28%;display:flex;flex-direction:column;justify-content:center;gap:4px;}',
+      '.ps-sb-nav i{display:block;height:6px;border-radius:3px;background:#334155;}',
+      '.ps-sb-nav i.on{background:#38BDF8;}',
+      '.ps-sb-main{flex:1;border-color:#38BDF8;}',
+      '.ps-card:hover .ps-sb-nav i.on,.ps-card.selected .ps-sb-nav i.on{animation:dsPsSlideR 1s ease infinite alternate;}',
+
+      '.ps-anim-hbar{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:10px 16px;}',
+      '.ps-hb{height:8px;border-radius:0 4px 4px 0;background:#334155;transform-origin:left;}',
+      '.ps-hb.h1{width:88%;background:#38BDF8}.ps-hb.h2{width:64%}.ps-hb.h3{width:44%}',
+      '.ps-card:hover .ps-hb,.ps-card.selected .ps-hb{animation:dsPsPulseBar 1.1s ease infinite alternate;}',
+
+      '.ps-anim-gbar{align-items:flex-end;gap:10px;padding-bottom:10px;}',
+      '.ps-gb-pair{display:flex;align-items:flex-end;gap:2px;}',
+      '.ps-gb-pair i{display:block;width:8px;border-radius:2px 2px 0 0;background:#475569;transform-origin:bottom;}',
+      '.ps-gb-pair .a{height:22px}.ps-gb-pair .b{height:32px;background:#38BDF8}.ps-gb-pair .b.hi{height:44px;background:#FACC15}',
+      '.ps-card:hover .ps-gb-pair i,.ps-card.selected .ps-gb-pair i{animation:dsPsBarGrow 1.2s ease infinite alternate;}',
+
+      '.ps-anim-fbar{gap:10px;align-items:center;}',
+      '.ps-fb{width:14px;height:20px;border-radius:3px;background:#38BDF8;}',
+      '.ps-fb.f1{transform:translateY(8px)}.ps-fb.f2{transform:translateY(-6px);background:#FACC15}.ps-fb.f3{transform:translateY(2px)}',
+      '.ps-card:hover .ps-fb,.ps-card.selected .ps-fb{animation:dsPsLift 1.1s ease infinite alternate;}',
+
+      '.ps-svg-step,.ps-svg-multi,.ps-svg-pie,.ps-svg-polar,.ps-svg-scatter,.ps-svg-sunburst,.ps-svg-fsm,.ps-svg-net,.ps-svg-mind,.ps-svg-journey,.ps-svg-fish{width:100%;height:100%;padding:0;}',
+      '.ps-st-path{fill:none;stroke:#38BDF8;stroke-width:2.5;stroke-dasharray:1;stroke-dashoffset:0;}',
+      '.ps-card:hover .ps-st-path,.ps-card.selected .ps-st-path{animation:dsPsStrokeDraw 1.5s ease infinite;}',
+
+      '.ps-ml-2{fill:none;stroke:#FACC15;stroke-width:2.4;stroke-dasharray:1;stroke-dashoffset:0;}',
+      '.ps-card:hover .ps-ml-2,.ps-card.selected .ps-ml-2{animation:dsPsStrokeDraw 1.6s ease .2s infinite;}',
+
+      '.ps-anim-combo{position:relative;}',
+      '.ps-cb-bars{display:flex;align-items:flex-end;gap:8px;height:40px;}',
+      '.ps-cb-bars i{display:block;width:10px;border-radius:2px 2px 0 0;background:#1E3A5F;}',
+      '.ps-cb-bars .a{height:18px}.ps-cb-bars .b{height:26px}.ps-cb-bars .c{height:32px}.ps-cb-bars .d{height:38px}',
+      '.ps-cb-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}',
+      '.ps-cb-ln{fill:none;stroke:#38BDF8;stroke-width:2.5;stroke-dasharray:1;stroke-dashoffset:0;}',
+      '.ps-card:hover .ps-cb-ln,.ps-card.selected .ps-cb-ln{animation:dsPsStrokeDraw 1.4s ease infinite;}',
+
+      '.ps-pi-base{fill:#1E3A5F;stroke:#334155;stroke-width:1.4;}',
+      '.ps-pi-slice{fill:#38BDF8;transform-origin:60px 32px;}',
+      '.ps-card:hover .ps-pi-slice,.ps-card.selected .ps-pi-slice{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-pl-g{fill:none;stroke:#1E293B;stroke-width:1;}',
+      '.ps-pl-1{fill:rgba(56,189,248,0.8);transform-origin:60px 32px;}.ps-pl-2{fill:rgba(250,204,21,0.75);transform-origin:60px 32px;}.ps-pl-3{fill:rgba(37,99,235,0.8);transform-origin:60px 32px;}',
+      '.ps-card:hover .ps-pl-1,.ps-card.selected .ps-pl-1{animation:dsPsPop 1.1s ease infinite alternate;}',
+      '.ps-card:hover .ps-pl-2,.ps-card.selected .ps-pl-2{animation:dsPsPop 1.1s ease .2s infinite alternate;}',
+
+      '.ps-sc-reg{stroke:#38BDF8;stroke-width:1.8;stroke-dasharray:1;stroke-dashoffset:0;}',
+      '.ps-sc-pt{fill:#94A3B8;}.ps-sc-pt.hi{fill:#FACC15;}',
+      '.ps-card:hover .ps-sc-reg,.ps-card.selected .ps-sc-reg{animation:dsPsStrokeDraw 1.5s ease infinite;}',
+
+      '.ps-anim-sparktbl{flex-direction:column;gap:6px;padding:12px 16px;align-items:stretch;}',
+      '.ps-spt-r{display:flex;align-items:center;gap:8px;}',
+      '.ps-spt-r span{height:5px;width:42%;border-radius:2px;background:#475569;}',
+      '.ps-spt-r svg{flex:1;height:14px;fill:none;stroke:#38BDF8;stroke-width:2;stroke-linecap:round;}',
+      '.ps-card:hover .ps-spt-r svg,.ps-card.selected .ps-spt-r svg{animation:dsPsPulseBar 1s ease infinite alternate;}',
+
+      '.ps-anim-treemap{gap:4px;align-items:stretch;}',
+      '.ps-anim-treemap .tm1{flex:1.4;border-color:#38BDF8;background:#1B3459;}',
+      '.ps-tm-r{flex:1;display:flex;flex-direction:column;gap:4px;}',
+      '.ps-tm-r .ps-bx{flex:1;}',
+      '.ps-card:hover .ps-anim-treemap .ps-bx,.ps-card.selected .ps-anim-treemap .ps-bx{animation:dsPsPop 1.1s ease infinite alternate;}',
+
+      '.ps-sb-in{fill:none;stroke:#38BDF8;stroke-width:7;stroke-dasharray:40 28;}',
+      '.ps-sb-out{fill:none;stroke:#FACC15;stroke-width:6;stroke-dasharray:30 14 22 14;transform-origin:60px 32px;}',
+      '.ps-card:hover .ps-sb-out,.ps-card.selected .ps-sb-out{animation:dsPsSpin 4s linear infinite;}',
+
+      '.ps-anim-bullet{flex-direction:column;gap:8px;padding:14px;align-items:stretch;}',
+      '.ps-bl-bg{position:relative;height:10px;border-radius:3px;background:#1E293B;}',
+      '.ps-bl-fg{height:100%;width:68%;border-radius:3px;background:#38BDF8;}.ps-bl-fg.b2{width:84%;}',
+      '.ps-bl-mk{position:absolute;top:-2px;bottom:-2px;left:76%;width:3px;background:#FACC15;}',
+      '.ps-bl-mk.m2{left:70%;}',
+      '.ps-card:hover .ps-bl-fg,.ps-card.selected .ps-bl-fg{animation:dsPsWidthSweep 1.5s ease infinite;}',
+
+      '.ps-anim-dumbbell{flex-direction:column;gap:10px;padding:16px 20px;align-items:stretch;}',
+      '.ps-db-r{position:relative;display:flex;align-items:center;justify-content:space-between;}',
+      '.ps-db-r b{flex:1;height:2px;background:#475569;}',
+      '.ps-db-r i{width:9px;height:9px;border-radius:50%;display:block;}',
+      '.ps-db-r .a{background:#64748B}.ps-db-r .b{background:#38BDF8}.ps-db-r.r2 .b{background:#FACC15}',
+      '.ps-card:hover .ps-db-r .b,.ps-card.selected .ps-db-r .b{animation:dsPsSlideR 1s ease infinite alternate;}',
+
+      '.ps-anim-boxplot{gap:18px;}',
+      '.ps-bp{position:relative;width:16px;height:42px;display:flex;align-items:center;justify-content:center;}',
+      '.ps-bp .wk{position:absolute;top:2px;bottom:2px;width:2px;background:#475569;}',
+      '.ps-bp .bx{position:relative;width:14px;height:22px;background:#1B3459;border:1.5px solid #38BDF8;border-radius:2px;}',
+      '.ps-bp .md{position:absolute;left:1px;right:1px;height:2px;background:#FACC15;}',
+      '.ps-card:hover .ps-bp,.ps-card.selected .ps-bp{animation:dsPsPop 1.1s ease infinite alternate;}',
+
+      '.ps-anim-candle{gap:12px;}',
+      '.ps-cdl{position:relative;width:10px;height:40px;display:flex;align-items:center;justify-content:center;}',
+      '.ps-cdl .wk{position:absolute;top:2px;bottom:2px;width:2px;background:#64748B;}',
+      '.ps-cdl .bd{position:relative;width:9px;height:18px;border-radius:2px;background:#22C55E;}',
+      '.ps-cdl.dn .bd{height:14px;background:#EF4444;}.ps-cdl.hi .bd{height:24px;background:#38BDF8;}',
+      '.ps-card:hover .ps-cdl .bd,.ps-card.selected .ps-cdl .bd{animation:dsPsLift 1s ease infinite alternate;}',
+
+      '.ps-anim-geomap{position:relative;}',
+      '.ps-gm-land{width:78%;height:42px;border-radius:16px 8px 18px 6px;background:#17253D;border:1px solid #334155;}',
+      '.ps-gm-pin{position:absolute;width:10px;height:10px;border-radius:50%;background:#38BDF8;box-shadow:0 0 0 4px rgba(56,189,248,.22);}',
+      '.ps-gm-pin.p1{left:34%;top:28%}.ps-gm-pin.p2{right:30%;bottom:24%;background:#FACC15;}',
+      '.ps-card:hover .ps-gm-pin,.ps-card.selected .ps-gm-pin{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-calmap{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding:14px;}',
+      '.ps-anim-calmap i{display:block;height:12px;border-radius:2px;background:#1E3A5F;}',
+      '.ps-anim-calmap .c1{opacity:.3}.ps-anim-calmap .c2{opacity:.6}.ps-anim-calmap .c3{background:#0284C7}.ps-anim-calmap .c4{background:#38BDF8}',
+      '.ps-card:hover .ps-anim-calmap .c4,.ps-card.selected .ps-anim-calmap .c4{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-swim{flex-direction:column;gap:6px;padding:10px 14px;align-items:stretch;}',
+      '.ps-sw-ln{height:18px;border-radius:4px;background:#111C33;border:1px dashed #334155;display:flex;align-items:center;padding:0 8px;}',
+      '.ps-sw-ln .n{width:24px;height:10px;border-radius:3px;background:#475569;}.ps-sw-ln .n.hi{margin-left:auto;background:#38BDF8;}',
+      '.ps-card:hover .ps-sw-ln .n,.ps-card.selected .ps-sw-ln .n{animation:dsPsSlideR 1.2s ease infinite alternate;}',
+
+      '.ps-fs-arc{fill:none;stroke:#475569;stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:0;}',
+      '.ps-fs-nd{fill:#17253D;stroke:#334155;stroke-width:1.6;}.ps-fs-nd.hi{stroke:#38BDF8;fill:#1B3459;}',
+      '.ps-card:hover .ps-fs-arc,.ps-card.selected .ps-fs-arc{animation:dsPsStrokeDraw 1.5s ease infinite;}',
+
+      '.ps-anim-er{gap:5px;}',
+      '.ps-er-t{width:34px;height:36px;padding:4px;display:flex;flex-direction:column;gap:4px;}',
+      '.ps-er-t .hd{height:7px;border-radius:2px;background:#475569;}.ps-er-t .hd.hi{background:#38BDF8;}.ps-er-t .ln{height:4px;background:#334155;}',
+      '.ps-er-rel{font-size:9px;font-weight:700;color:#38BDF8;font-family:ui-monospace,Consolas,monospace;}',
+      '.ps-card:hover .ps-er-rel,.ps-card.selected .ps-er-rel{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-nt-e{stroke:#334155;stroke-width:1.5;}.ps-nt-c{fill:#38BDF8;}.ps-nt-p{fill:#FACC15;}',
+      '.ps-card:hover .ps-nt-p,.ps-card.selected .ps-nt-p{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-mm-b{fill:none;stroke:#38BDF8;stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:0;}',
+      '.ps-mm-hub{fill:#1B3459;stroke:#38BDF8;stroke-width:1.5;}',
+      '.ps-card:hover .ps-mm-b,.ps-card.selected .ps-mm-b{animation:dsPsStrokeDraw 1.5s ease infinite;}',
+
+      '.ps-anim-org{flex-direction:column;gap:6px;}',
+      '.og-top{width:34px;height:14px;border-color:#38BDF8;}',
+      '.ps-og-row{display:flex;gap:6px;}.ps-og-row .ps-bx{width:22px;height:14px;}',
+      '.ps-card:hover .ps-og-row .ps-bx,.ps-card.selected .ps-og-row .ps-bx{animation:dsPsLift 1.1s ease infinite alternate;}',
+
+      '.ps-anim-swot{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px 18px;}',
+      '.ps-anim-swot .ps-bx{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#94A3B8;}',
+      '.ps-anim-swot .sw1{color:#38BDF8;border-color:#38BDF8;}',
+      '.ps-card:hover .ps-anim-swot .ps-bx,.ps-card.selected .ps-anim-swot .ps-bx{animation:dsPsStepGlow 1.5s infinite;}',
+      '.ps-card:hover .ps-anim-swot .sw2{animation-delay:.25s}.ps-card:hover .ps-anim-swot .sw3{animation-delay:.5s}',
+
+      '.ps-jr-cv{fill:none;stroke:#38BDF8;stroke-width:2.4;stroke-dasharray:1;stroke-dashoffset:0;}',
+      '.ps-jr-dip{fill:#EF4444;}',
+      '.ps-card:hover .ps-jr-cv,.ps-card.selected .ps-jr-cv{animation:dsPsStrokeDraw 1.5s ease infinite;}',
+
+      '.ps-anim-kanban{gap:5px;align-items:stretch;}',
+      '.ps-kb-c{flex:1;background:#111C33;border-radius:4px;padding:4px;display:flex;flex-direction:column;gap:3px;}',
+      '.ps-kb-c i{display:block;height:8px;border-radius:2px;background:#334155;}',
+      '.ps-kb-c.hi i.mv{background:#38BDF8;}',
+      '.ps-card:hover .ps-kb-c.hi i.mv,.ps-card.selected .ps-kb-c.hi i.mv{animation:dsPsSlideR 1s ease infinite alternate;}',
+
+      '.ps-anim-vchain{gap:4px;}',
+      '.ps-vc{width:28px;height:26px;background:#17253D;clip-path:polygon(0 0,78% 0,100% 50%,78% 100%,0 100%,22% 50%);}',
+      '.ps-vc.hi{background:#38BDF8;}',
+      '.ps-card:hover .ps-vc,.ps-card.selected .ps-vc{animation:dsPsSlideR 1.1s ease infinite alternate;}',
+
+      '.ps-fb-sp{fill:none;stroke:#38BDF8;stroke-width:1.8;stroke-dasharray:1;stroke-dashoffset:0;}.ps-fb-hd{fill:#FACC15;}',
+      '.ps-card:hover .ps-fb-sp,.ps-card.selected .ps-fb-sp{animation:dsPsStrokeDraw 1.5s ease infinite;}',
+
+      '.ps-anim-prio{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px 18px;}',
+      '.ps-anim-prio .qw{border-color:#38BDF8;background:#1B3459;color:#38BDF8;font-size:7px;font-weight:800;display:flex;align-items:center;justify-content:center;}',
+      '.ps-card:hover .ps-anim-prio .qw,.ps-card.selected .ps-anim-prio .qw{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-okr{flex-direction:column;gap:5px;align-items:stretch;padding:10px 18px;}',
+      '.ok-o{height:12px;border-color:#38BDF8;}.ps-ok-krs{display:flex;flex-direction:column;gap:4px;}',
+      '.ps-ok-krs i{display:block;height:6px;border-radius:3px;background:#38BDF8;width:78%;}.ps-ok-krs i:last-child{width:54%;background:#22C55E;}',
+      '.ps-card:hover .ps-ok-krs i,.ps-card.selected .ps-ok-krs i{animation:dsPsWidthSweep 1.4s ease infinite;}',
+
+      '.ps-anim-risk{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:12px 24px;}',
+      '.ps-anim-risk i{display:block;height:16px;border-radius:3px;}',
+      '.ps-anim-risk .g{background:#15803D}.ps-anim-risk .y{background:#D97706}.ps-anim-risk .r{background:#DC2626}',
+      '.ps-card:hover .ps-anim-risk .r,.ps-card.selected .ps-anim-risk .r{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-bmc{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:10px;}',
+      '.ps-anim-bmc .vp{border-color:#38BDF8;background:#1B3459;}',
+      '.ps-card:hover .ps-anim-bmc .vp,.ps-card.selected .ps-anim-bmc .vp{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-action{flex-direction:column;gap:7px;padding:12px 16px;align-items:stretch;}',
+      '.ps-ac-r{display:flex;align-items:center;gap:6px;}.ps-ac-r .d{width:8px;height:8px;border-radius:50%;background:#38BDF8;display:block;}',
+      '.ps-ac-r span{flex:1;height:4px;border-radius:2px;background:#475569;}',
+      '.ps-ac-r .st{width:16px;height:6px;border-radius:3px;background:#334155;}.ps-ac-r .st.on{background:#22C55E;}',
+      '.ps-card:hover .ps-ac-r .st.on,.ps-card.selected .ps-ac-r .st.on{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-slider{flex-direction:column;gap:8px;padding:14px 18px;align-items:stretch;}',
+      '.ps-sl-trk{position:relative;height:6px;border-radius:999px;background:#1E293B;}',
+      '.ps-sl-fil{height:100%;width:58%;border-radius:999px;background:#38BDF8;}',
+      '.ps-sl-knb{position:absolute;top:-4px;left:54%;width:14px;height:14px;border-radius:50%;background:#FACC15;}',
+      '.ps-sl-res{height:8px;width:45%;border-radius:3px;background:#38BDF8;opacity:.75;}',
+      '.ps-card:hover .ps-sl-knb,.ps-card.selected .ps-sl-knb{animation:dsPsSlideR 1.2s ease infinite alternate;}',
+
+      '.ps-anim-pop{flex-direction:column;gap:4px;}',
+      '.pp-nd{width:46px;height:16px;}.ps-pp-tip{width:62px;height:20px;border-radius:4px;background:#1B3459;border:1px solid #38BDF8;}',
+      '.ps-card:hover .ps-pp-tip,.ps-card.selected .ps-pp-tip{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-zoom{gap:8px;}',
+      '.ps-anim-zoom .zm1{width:28px;height:28px;opacity:.45;}.ps-anim-zoom .zm2{width:38px;height:36px;border-color:#38BDF8;background:#1B3459;}',
+      '.ps-card:hover .ps-anim-zoom .zm2,.ps-card.selected .ps-anim-zoom .zm2{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-accord{flex-direction:column;gap:4px;padding:10px 18px;align-items:stretch;}',
+      '.ps-ac-item{height:8px;border-radius:3px;background:#17253D;border:1px solid #334155;}',
+      '.ps-ac-item.on{height:20px;border-color:#38BDF8;background:#1B3459;}',
+      '.ps-card:hover .ps-ac-item.on,.ps-card.selected .ps-ac-item.on{animation:dsPsPulseBar 1.1s ease infinite alternate;}',
+
+      '.ps-anim-math .ps-mt-box{padding:8px 16px;border-radius:6px;background:#17253D;border:1px solid #38BDF8;color:#38BDF8;font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:700;}',
+      '.ps-card:hover .ps-mt-box,.ps-card.selected .ps-mt-box{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-diff{flex-direction:column;gap:4px;padding:12px 18px;align-items:stretch;font-family:ui-monospace,Consolas,monospace;font-size:10px;font-weight:700;}',
+      '.ps-df-rm{padding:3px 7px;border-radius:3px;background:rgba(239,68,68,0.2);color:#FCA5A5;}',
+      '.ps-df-ad{padding:3px 7px;border-radius:3px;background:rgba(34,197,94,0.2);color:#86EFAC;}',
+      '.ps-card:hover .ps-df-ad,.ps-card.selected .ps-df-ad{animation:dsPsSlideR 1.1s ease infinite alternate;}',
+
+      '.ps-anim-team{gap:6px;}',
+      '.tm-c{width:28px;height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;}',
+      '.tm-c i{width:12px;height:12px;border-radius:50%;background:#38BDF8;display:block;}.tm-c span{width:18px;height:4px;border-radius:2px;background:#475569;}',
+      '.ps-card:hover .tm-c,.ps-card.selected .tm-c{animation:dsPsLift 1.1s ease infinite alternate;}',
+
+      '.ps-anim-closing{flex-direction:column;gap:6px;padding:12px 18px;align-items:stretch;}',
+      '.ps-cl-b{height:14px;border-radius:4px;background:#17253D;border:1px solid #334155;}',
+      '.ps-cl-cta{align-self:flex-end;padding:3px 9px;border-radius:999px;background:#1D4FBF;color:#FFFFFF;font-size:9px;font-weight:800;}',
+      '.ps-card:hover .ps-cl-cta,.ps-card.selected .ps-cl-cta{animation:dsPsSlideR 1s ease infinite alternate;}',
+
+      '.ps-anim-legible{gap:8px;font-weight:800;}',
+      '.lg-sm{font-size:11px;color:#64748B}.lg-ar{font-size:12px;color:#38BDF8}.lg-bg{font-size:20px;color:#F8FAFC;}',
+      '.ps-card:hover .lg-bg,.ps-card.selected .lg-bg{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-norm{flex-direction:column;gap:6px;font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:700;}',
+      '.ps-nm-r{display:flex;gap:4px;align-items:center;}.ps-nm-r i{font-style:normal;color:#F8FAFC;}.ps-nm-r span{color:#38BDF8;font-size:9px;background:#0F2942;padding:1px 4px;border-radius:3px;}',
+      '.ps-card:hover .ps-nm-r,.ps-card.selected .ps-nm-r{animation:dsPsPulseBar 1s ease infinite alternate;}',
+
+      /* Keyframes */
+      '@keyframes dsPsPop{from{transform:scale(0.96)}to{transform:scale(1.05)}}',
+      '@keyframes dsPsLift{from{transform:translateY(3px);opacity:.75}to{transform:translateY(-2px);opacity:1}}',
+      '@keyframes dsPsSlideR{from{transform:translateX(-3px)}to{transform:translateX(3px)}}',
+      '@keyframes dsPsPulseBar{from{opacity:.55;transform:scaleX(.94)}to{opacity:1;transform:scaleX(1)}}',
+      '@keyframes dsPsStepGlow{0%,100%{border-color:#334155;box-shadow:none}45%{border-color:#38BDF8;box-shadow:0 0 8px rgba(56,189,248,.45)}}',
+      '@keyframes dsPsSpotMove{0%{transform:translate(-14px,4px)}100%{transform:translate(18px,-4px)}}',
+      '@keyframes dsPsBarGrow{from{transform:scaleY(0.35)}to{transform:scaleY(1)}}',
+      '@keyframes dsPsStrokeDraw{0%{stroke-dashoffset:1}70%,100%{stroke-dashoffset:0}}',
+      '@keyframes dsPsDonutSweep{0%{stroke-dashoffset:95}70%,100%{stroke-dashoffset:24}}',
+      '@keyframes dsPsPacket{0%{transform:translateX(0)}100%{transform:translateX(52px)}}',
+      '@keyframes dsPsWidthSweep{0%{width:12%}75%,100%{width:88%}}',
+      '@keyframes dsPsSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}',
+      '@keyframes dsPsCodeScan{0%{top:14px}100%{top:38px}}',
+      '@keyframes dsPsFadeUp{0%{opacity:.25;transform:translateY(7px)}45%,100%{opacity:1;transform:translateY(0)}}',
+      '@keyframes dsPsDimSwap{from{opacity:.8}to{opacity:.3}}',
+      '@keyframes dsPsSwapA{0%,45%{opacity:1;transform:scale(1)}50%,95%{opacity:0;transform:scale(.95)}100%{opacity:1}}',
+      '@keyframes dsPsSwapB{0%,45%{opacity:0;transform:scale(.95)}50%,95%{opacity:1;transform:scale(1)}100%{opacity:0}}',
+      '@keyframes dsPsGloss{from{transform:translateX(-110%)}to{transform:translateX(120%)}}',
+      '@keyframes dsPsSnapSafe{from{transform:translateX(18px);border-color:#EF4444}to{transform:translateX(0);border-color:#22C55E}}',
+      '@keyframes dsPsSheetUp{from{transform:translateY(10px)}to{transform:translateY(0)}}',
+      '@keyframes dsPsSlideL{from{transform:translateX(3px)}to{transform:translateX(-3px)}}',
+      '@keyframes dsPsNeedle{from{transform:rotate(-28deg)}to{transform:rotate(14deg)}}',
+      '@keyframes dsPsWipe{from{inset:0 65% 0 0}to{inset:0 25% 0 0}}',
+      '@media (prefers-reduced-motion: reduce){#ds-prompt-drawer *{animation:none!important;transition:none!important;}}',
+    ].join('\n');
+    document.head.appendChild(style);
+    stylesInjected = true;
+  }
+
+  function getCurrentDataset() {
+    return activeMode === 'intents'
+      ? { categories: INTENT_CATEGORIES, items: INTENTS }
+      : { categories: CATALOG_CATEGORIES, items: CATALOG };
+  }
+
+  function matchesQuery(item, q, catLabelMap) {
+    if (!q) return true;
+    var catLbl = catLabelMap[item.category] || '';
+    return (
+      item.title.toLowerCase().indexOf(q) !== -1 ||
+      item.desc.toLowerCase().indexOf(q) !== -1 ||
+      item.tag.toLowerCase().indexOf(q) !== -1 ||
+      item.prompt.toLowerCase().indexOf(q) !== -1 ||
+      catLbl.indexOf(q) !== -1
+    );
+  }
+
+  function countForCategory(catId, items) {
+    if (catId === 'all') return items.length;
+    var n = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].category === catId) n++;
+    }
+    return n;
+  }
+
+  function findItemById(id) {
+    for (var i = 0; i < INTENTS.length; i++) {
+      if (INTENTS[i].id === id) return INTENTS[i];
+    }
+    for (var j = 0; j < CATALOG.length; j++) {
+      if (CATALOG[j].id === id) return CATALOG[j];
+    }
+    return null;
+  }
+
+  function stopProp(el) {
+    ['click', 'pointerdown', 'pointerup', 'mousedown', 'wheel'].forEach(function (ev) {
+      el.addEventListener(ev, function (e) {
+        e.stopPropagation();
+      });
+    });
+  }
+
+  function renderModes() {
+    if (!drawerEl) return;
+    var modesEl = drawerEl.querySelector('#ds-ps-modes');
+    if (!modesEl) return;
+    var q = searchQuery.trim().toLowerCase();
+    var intentCats = {};
+    INTENT_CATEGORIES.forEach(function (c) { intentCats[c.id] = c.label.toLowerCase(); });
+    var catalogCats = {};
+    CATALOG_CATEGORIES.forEach(function (c) { catalogCats[c.id] = c.label.toLowerCase(); });
+
+    var intentCount = q
+      ? INTENTS.filter(function (item) { return matchesQuery(item, q, intentCats); }).length
+      : INTENTS.length;
+    var catalogCount = q
+      ? CATALOG.filter(function (item) { return matchesQuery(item, q, catalogCats); }).length
+      : CATALOG.length;
+
+    modesEl.innerHTML = '';
+    [
+      { id: 'intents', label: '빠른 의도 (' + intentCount + ')' },
+      { id: 'catalog', label: '세부 도감 (' + catalogCount + ')' },
+    ].forEach(function (m) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ps-mode-btn' + (activeMode === m.id ? ' active' : '');
+      btn.dataset.mode = m.id;
+      btn.textContent = m.label;
+      btn.addEventListener('click', function () {
+        if (activeMode === m.id) return;
+        activeMode = m.id;
+        activeCategory = 'all';
+        renderModes();
+        renderTabs();
+        renderGrid();
+      });
+      modesEl.appendChild(btn);
+    });
+  }
+
+  function renderTabs() {
+    if (!drawerEl) return;
+    var tabsEl = drawerEl.querySelector('#ds-ps-tabs');
+    tabsEl.innerHTML = '';
+    var ds = getCurrentDataset();
+    ds.categories.forEach(function (cat) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ps-tab' + (activeCategory === cat.id ? ' active' : '');
+      btn.dataset.category = cat.id;
+      btn.textContent = cat.label + ' (' + countForCategory(cat.id, ds.items) + ')';
+      btn.addEventListener('click', function () {
+        activeCategory = cat.id;
+        renderTabs();
+        renderGrid();
+      });
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  function renderGrid() {
+    if (!drawerEl) return;
+    var gridEl = drawerEl.querySelector('#ds-ps-grid');
+    gridEl.innerHTML = '';
+    var ds = getCurrentDataset();
+    var q = searchQuery.trim().toLowerCase();
+    var catLabelMap = {};
+    ds.categories.forEach(function (c) { catLabelMap[c.id] = c.label.toLowerCase(); });
+    var filtered = ds.items.filter(function (item) {
+      if (activeCategory !== 'all' && item.category !== activeCategory) return false;
+      return matchesQuery(item, q, catLabelMap);
+    });
+
+    if (filtered.length === 0) {
+      var empty = document.createElement('div');
+      empty.style.cssText = 'grid-column:span 2;text-align:center;padding:24px 12px;color:#94A3B8;font-size:12px;';
+      empty.textContent = '검색 결과가 없습니다. 아래 입력칸에 원하는 표현을 직접 자유롭게 적어 지시할 수 있습니다.';
+      gridEl.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(function (item) {
+      var card = document.createElement('button');
+      card.type = 'button';
+      var isSel = selectedIds.indexOf(item.id) !== -1;
+      card.className = 'ps-card' + (isSel ? ' selected' : '');
+      card.dataset.id = item.id;
+      card.innerHTML =
+        '<span class="ps-chk">✓</span>' +
+        '<div class="ps-thumb">' +
+        item.thumbHtml +
+        '</div>' +
+        '<div class="ps-meta">' +
+        '  <span class="ps-title"></span>' +
+        '  <span class="ps-tag"></span>' +
+        '</div>' +
+        '<div class="ps-desc"></div>';
+      card.querySelector('.ps-title').textContent = item.title;
+      card.querySelector('.ps-tag').textContent = item.tag;
+      card.querySelector('.ps-desc').textContent = item.desc;
+      card.addEventListener('click', function () {
+        var idx = selectedIds.indexOf(item.id);
+        if (idx === -1) selectedIds.push(item.id);
+        else selectedIds.splice(idx, 1);
+        renderGrid();
+        renderSelectedPills();
+      });
+      gridEl.appendChild(card);
+    });
+  }
+
+  function renderSelectedPills() {
+    if (!drawerEl) return;
+    var wrap = drawerEl.querySelector('#ds-ps-selected');
+    wrap.innerHTML = '';
+    selectedIds.forEach(function (id) {
+      var item = findItemById(id);
+      if (!item) return;
+      var pill = document.createElement('span');
+      pill.className = 'ps-sel-pill';
+      var lbl = document.createElement('span');
+      lbl.textContent = item.title;
+      var rm = document.createElement('button');
+      rm.type = 'button';
+      rm.textContent = '×';
+      rm.title = '선택 해제';
+      rm.addEventListener('click', function () {
+        var idx = selectedIds.indexOf(id);
+        if (idx !== -1) selectedIds.splice(idx, 1);
+        renderGrid();
+        renderSelectedPills();
+      });
+      pill.appendChild(lbl);
+      pill.appendChild(rm);
+      wrap.appendChild(pill);
+    });
+  }
+
+  function syncContext() {
+    if (!drawerEl || !optsRef) return;
+    var info = optsRef.getActiveSlideInfo ? optsRef.getActiveSlideInfo() : {};
+    var slideNo = info.no || 1;
+    var slideFile = info.file || 'slides/';
+    drawerEl.querySelector('#ds-ps-slide-badge').textContent = '#' + slideNo + ' · ' + slideFile;
+
+    var ctxEl = drawerEl.querySelector('#ds-ps-context');
+    ctxEl.innerHTML = '';
+
+    var rootRow = document.createElement('div');
+    rootRow.className = 'ps-ctx-row';
+    var rootLbl = document.createElement('span');
+    rootLbl.textContent = '대상:';
+    var rootVal = document.createElement('span');
+    rootVal.className = 'ps-ctx-path';
+    var rootPath = optsRef.studioCtx && optsRef.studioCtx.root ? optsRef.studioCtx.root + ' · ' : '';
+    rootVal.textContent = rootPath + slideFile + ' (#' + slideNo + ' · step ' + (info.step || 0) + ')';
+    rootRow.appendChild(rootLbl);
+    rootRow.appendChild(rootVal);
+    ctxEl.appendChild(rootRow);
+
+    var openComments = optsRef.getOpenComments ? optsRef.getOpenComments() : [];
+    if (pickedElementSpec || openComments.length > 0) {
+      var extraRow = document.createElement('div');
+      extraRow.className = 'ps-ctx-row';
+
+      if (pickedElementSpec) {
+        var elPill = document.createElement('span');
+        elPill.className = 'ps-ctx-pill';
+        var elTxt = document.createElement('span');
+        elTxt.textContent = '선택 요소: ' + pickedElementSpec.selector;
+        var elClear = document.createElement('button');
+        elClear.type = 'button';
+        elClear.textContent = '×';
+        elClear.title = '선택 요소 지우기';
+        elClear.addEventListener('click', function () {
+          pickedElementSpec = null;
+          syncContext();
+        });
+        elPill.appendChild(elTxt);
+        elPill.appendChild(elClear);
+        extraRow.appendChild(elPill);
+      }
+
+      if (openComments.length > 0) {
+        var chkLabel = document.createElement('label');
+        chkLabel.className = 'ps-ctx-chk';
+        var chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = includeComments;
+        chk.addEventListener('change', function () {
+          includeComments = chk.checked;
+        });
+        var chkTxt = document.createElement('span');
+        chkTxt.textContent = '미해결 코멘트 ' + openComments.length + '건 포함';
+        chkLabel.appendChild(chk);
+        chkLabel.appendChild(chkTxt);
+        extraRow.appendChild(chkLabel);
+      }
+
+      ctxEl.appendChild(extraRow);
+    }
+  }
+
+  function buildPromptText() {
+    var info = optsRef && optsRef.getActiveSlideInfo ? optsRef.getActiveSlideInfo() : {};
+    var slideNo = info.no || 1;
+    var slideFile = info.file || 'slides/';
+    var rootDir = optsRef && optsRef.studioCtx && optsRef.studioCtx.root ? optsRef.studioCtx.root : '';
+    var openComments = optsRef && optsRef.getOpenComments ? optsRef.getOpenComments() : [];
+    var customText = drawerEl ? drawerEl.querySelector('#ds-ps-custom').value.trim() : '';
+
+    var hasSelected = selectedIds.length > 0;
+    var hasCustom = Boolean(customText);
+    var hasComments = includeComments && openComments.length > 0;
+
+    if (!hasSelected && !hasCustom && !pickedElementSpec && !hasComments) {
+      var base = (rootDir ? '발표자료 폴더: ' + rootDir + '\n' : '') + slideFile + ' (#' + slideNo + ') 이 페이지를 수정해줘: ';
+      return { text: base, count: 0 };
+    }
+
+    var lines = [];
+    if (rootDir) lines.push('발표자료 폴더: ' + rootDir);
+    lines.push('대상 슬라이드: #' + slideNo + ' (' + slideFile + ', step ' + (info.step || 0) + ')');
+
+    if (pickedElementSpec) {
+      var r = pickedElementSpec.rect || { x: 0, y: 0, w: 0, h: 0 };
+      lines.push(
+        '선택 요소: ' +
+          pickedElementSpec.selector +
+          ' | rect(1920x1080): x=' +
+          r.x +
+          ', y=' +
+          r.y +
+          ', w=' +
+          r.w +
+          ', h=' +
+          r.h +
+          (pickedElementSpec.text ? ' | text: "' + pickedElementSpec.text + '"' : '')
+      );
+    }
+
+    if (hasSelected) {
+      lines.push('');
+      lines.push('[원하는 표현 / 수정 요청]');
+      selectedIds.forEach(function (id, idx) {
+        var item = findItemById(id);
+        if (item) lines.push(idx + 1 + '. [' + item.title + '] ' + item.prompt);
+      });
+    }
+
+    if (hasCustom) {
+      lines.push('');
+      lines.push('[추가 지시 사항]');
+      lines.push(customText);
+    }
+
+    if (hasComments) {
+      lines.push('');
+      lines.push('[미해결 브라우저 코멘트 (' + openComments.length + '건)]');
+      openComments.forEach(function (c) {
+        var cr = c.rect || { x: 0, y: 0, w: 0, h: 0 };
+        lines.push(
+          '- [' +
+            c.id +
+            '] ' +
+            c.file +
+            ' (step ' +
+            c.step +
+            ') | ' +
+            c.selector +
+            ' | rect(' +
+            cr.x +
+            ',' +
+            cr.y +
+            ',' +
+            cr.w +
+            ',' +
+            cr.h +
+            '): ' +
+            c.note
+        );
+      });
+    }
+
+    lines.push('');
+    lines.push('위 내용을 반영한 뒤 validate 및 시각 확인까지 진행해 주세요.');
+    return { text: lines.join('\n'), count: selectedIds.length };
+  }
+
+  function createDrawer(opts) {
+    optsRef = opts;
+    injectStyles();
+
+    drawerEl = document.createElement('aside');
+    drawerEl.id = 'ds-prompt-drawer';
+    drawerEl.innerHTML =
+      '<div class="ps-head">' +
+      '  <div class="ps-head-l">' +
+      '    <strong>AI 수정 지시 스튜디오</strong>' +
+      '    <span id="ds-ps-slide-badge" class="ps-slide-badge"></span>' +
+      '  </div>' +
+      '  <button type="button" id="ds-ps-close" class="ps-close">닫기</button>' +
+      '</div>' +
+      '<div id="ds-ps-context" class="ps-ctx"></div>' +
+      '<div class="ps-controls">' +
+      '  <div id="ds-ps-modes" class="ps-mode-bar"></div>' +
+      '  <input id="ds-ps-search" type="search" placeholder="표현 검색 (예: Chart.js, 폴라, 생키, SWOT, 스윔레인, 수식...)" />' +
+      '  <div id="ds-ps-tabs" class="ps-tabs"></div>' +
+      '  <div class="ps-tip">빠른 의도(24)는 AI에게 최적 설계를 맡기고, 세부 도감(106)에서 Chart.js·도식·프레임워크 패턴을 골라 조합할 수 있습니다.</div>' +
+      '</div>' +
+      '<div id="ds-ps-grid"></div>' +
+      '<div class="ps-foot">' +
+      '  <div id="ds-ps-selected"></div>' +
+      '  <textarea id="ds-ps-custom" rows="2" placeholder="여기에 없는 표현·내용 변경·레이아웃 요청을 자유롭게 적으세요..."></textarea>' +
+      '  <div class="ps-foot-btns">' +
+      '    <button type="button" id="ds-ps-copy">지시문 복사</button>' +
+      '    <button type="button" id="ds-ps-clear">선택 초기화</button>' +
+      '  </div>' +
+      '</div>';
+
+    stopProp(drawerEl);
+    opts.rootUi.appendChild(drawerEl);
+
+    drawerEl.querySelector('#ds-ps-close').addEventListener('click', close);
+
+    var searchInput = drawerEl.querySelector('#ds-ps-search');
+    searchInput.addEventListener('input', function () {
+      searchQuery = searchInput.value || '';
+      renderModes();
+      renderGrid();
+    });
+
+    drawerEl.querySelector('#ds-ps-copy').addEventListener('click', function () {
+      var built = buildPromptText();
+      if (optsRef && optsRef.copyText) optsRef.copyText(built.text);
+      if (optsRef && optsRef.showToast) {
+        optsRef.showToast(
+          built.count > 0 ? '지시문 복사됨 (' + built.count + '개 표현 조합)' : '현재 슬라이드 수정 지시문 복사됨'
+        );
+      }
+    });
+
+    drawerEl.querySelector('#ds-ps-clear').addEventListener('click', function () {
+      selectedIds = [];
+      pickedElementSpec = null;
+      drawerEl.querySelector('#ds-ps-custom').value = '';
+      renderGrid();
+      renderSelectedPills();
+      syncContext();
+    });
+
+    renderModes();
+    renderTabs();
+    renderGrid();
+    renderSelectedPills();
+    syncContext();
+  }
+
+  function isOpen() {
+    return Boolean(drawerEl && drawerEl.style.display === 'flex');
+  }
+
+  function open() {
+    if (!drawerEl) return;
+    if (optsRef && optsRef.onOpen) optsRef.onOpen();
+    syncContext();
+    drawerEl.style.display = 'flex';
+  }
+
+  function close() {
+    if (!drawerEl) return;
+    drawerEl.style.display = 'none';
+    if (optsRef && optsRef.onClose) optsRef.onClose();
+  }
+
+  function toggle() {
+    if (isOpen()) close();
+    else open();
+  }
+
+  function setPickedElement(spec) {
+    pickedElementSpec = spec || null;
+    syncContext();
+  }
+
+  window.DeckPromptStudio = {
+    mount: function (opts) {
+      if (drawerEl) return;
+      createDrawer(opts || {});
+    },
+    open: open,
+    close: close,
+    toggle: toggle,
+    isOpen: isOpen,
+    syncContext: syncContext,
+    setPickedElement: setPickedElement,
+    getIntents: function () {
+      return INTENTS.slice();
+    },
+    getCatalog: function () {
+      return CATALOG.slice();
+    },
+  };
+})();

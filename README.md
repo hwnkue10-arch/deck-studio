@@ -1,0 +1,135 @@
+# deck-studio
+
+![Node.js >= 20](https://img.shields.io/badge/Node.js-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white)
+![ESM Pure JS](https://img.shields.io/badge/Module-Pure%20ESM-F7DF1E?style=flat-square&logo=javascript&logoColor=111111)
+![Zero Dependencies](https://img.shields.io/badge/Dependencies-0%20(Zero%20npm)-0EA5E9?style=flat-square)
+![HTML5 CSS3 SVG](https://img.shields.io/badge/Renderer-HTML5%20%2F%20CSS3%20%2F%20SVG-1D4FBF?style=flat-square&logo=html5&logoColor=white)
+![SSE Live Reload](https://img.shields.io/badge/Live%20Reload-SSE%20Stream-15803D?style=flat-square)
+![Playwright Optional](https://img.shields.io/badge/Visual%20QA-Playwright%20(Optional)-2EAD33?style=flat-square)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
+
+**외부 npm 의존성 없이 Node.js v20+ 순수 ESM**으로 동작하는 단방향 슬라이드 제작·프리뷰 스튜디오 및 오프라인 단일 HTML(`dist/deck.html`) 컴파일러입니다.  
+소스 코드 편집은 CLI/AI 에이전트가 담당하고, 브라우저는 **실시간 1920×1080 프리뷰 · 외부 팔레트/이미지 테마 변환 · 130종 호버 애니메이션 수정 지시 조합 · 원클릭 단일 HTML 빌드**만 담당해 런타임 상태가 원본 HTML을 오염시키지 않습니다.
+
+---
+
+## 처음 실행하기 전에 필요한 것
+
+| 항목 | 필수 여부 | 설명 |
+| :--- | :--- | :--- |
+| **Node.js v20 이상** | **필수** | [nodejs.org](https://nodejs.org)에서 LTS 버전 설치 (`npm install` 불필요 — 외부 패키지 의존성 0개) |
+| **최신 웹 브라우저** | **필수** | Chrome, Edge 등 모던 브라우저 (1920×1080 스케일 프리뷰 및 이미지 색상 추출용) |
+| **Playwright** | 선택 | `node cli/deck.mjs capture` 헤드리스 스크린샷 및 DOM 오버플로 자동 검증 시에만 설치 |
+
+---
+
+## 빠른 시작 (처음 실행하는 법)
+
+### 1) 스튜디오 실행
+- **Windows (명령어 없이 원클릭):** 루트 폴더의 **`deck-studio.bat`** 를 더블클릭하면 로컬 허브 서버(`http://127.0.0.1:3000/`)와 브라우저가 자동으로 열립니다.
+- **macOS / Linux / 터미널:**
+  ```bash
+  node cli/deck.mjs studio --open
+  ```
+- 이미 만든 덱 폴더 안에는 **`열기.bat`** 이 자동 생성되므로 해당 덱만 바로 열어볼 수도 있습니다.
+
+### 2) 새 발표자료 & 테마 만들기 (홈 화면)
+1. **발표 제목**을 입력합니다.
+2. **외부 팔레트 · 이미지 테마 어댑터**에서 원하는 분위기를 맞춥니다:
+   - Color Hunt / Coolors 링크, HEX(`#...`), CSS 변수 텍스트 붙여넣기
+   - 웹사이트·포스터 스크린샷 드래그 앤 드롭(로컬 캔버스 색상 추출)
+   - `무한 새 팔레트 뽑기` · `라이트 ↔ 다크` · `역할 섞기`로 16:9 미리보기 즉시 확인 (WCAG 가독성 대비 자동 보정)
+3. **만들기 및 열기**를 클릭하면 `decks/<폴더명>/`이 생성되고 뷰어로 이동합니다. (`기존 덱에 적용` 및 사용자 덱 `삭제` 지원)
+
+### 3) AI 에이전트와 협업해 슬라이드 고치기 (뷰어)
+1. **좌측 썸네일 레일**에서 수정할 페이지를 고르거나 `+ 페이지 추가`, `↑`/`↓` 순서 변경을 합니다.
+2. 상단 **`수정 지시 복사`**를 누르면 우측에 **130종 호버 애니메이션「AI 수정 지시 스튜디오」**가 열립니다.
+   - **빠른 의도 (24종):** `맞춤형 데이터 차트 추가`, `구조·흐름 도식화`, `글 줄이고 시각화` 등 AI에게 최적 설계를 맡기는 목적 카드
+   - **세부 도감 (106종):** `Chart.js·기본차트(16)` · `고급데이터·표(16)` · `구조·도식·UML(18)` · `전략·프레임워크(10)` · `레이아웃(12)` · `모션·인터랙션(14)` · `비주얼·컴포넌트(12)` · `편집·보정(8)`
+   - 카드에 마우스를 올리면 **16:9 동작 미리보기**가 재생되며, 여러 카드를 조합하고 자유 입력을 덧붙여 **`지시문 복사`**를 누릅니다. (현재 덱 폴더·슬라이드 파일·`Alt+클릭` 요소·미해결 코멘트 자동 포함)
+3. 복사한 지시문을 **AI 에이전트(Antigravity / Claude Code 등) 채팅**에 붙여 넣으면 해당 `slides/*.html`만 안전하게 수정되고 화면이 자동 갱신됩니다.
+
+### 4) 오프라인 단일 HTML 저장
+- 상단 파란색 **`HTML 저장`** 버튼을 누르면 개발 도구 스크립트를 완전히 제거하고 이미지·폰트를 Base64 인라인한 **`dist/deck.html`** 이 생성·다운로드됩니다.
+
+---
+
+## 주요 화면 구성 & 단축키
+
+### 뷰어 상단 바 (`dev-inspector`)
+- **`← 홈`:** 허브 홈으로 복귀 (열려 있는 덱 전환·새 덱 생성·삭제)
+- **`코멘트`:** 슬라이드 요소를 클릭해 핀 코멘트 등록 (`C` / 목록 `Shift+C`)
+- **`수정 지시 복사`:** AI 수정 지시 스튜디오 서랍 열기/닫기 (`Esc`로 닫기)
+- **`HTML 저장`:** 검증 후 `dist/deck.html` 단일 파일 빌드 및 다운로드
+- **`발표`:** 편집 UI를 숨긴 전체 프리뷰 모드 (`편집으로 돌아가기` 또는 `Esc`로 복귀)
+- **`⋯` 메뉴:** 발표자 창(`P`), 발표자 노트(`N`), 문법·에셋 검사, 오버플로 표시(`O`), PDF 인쇄, 폴더 열기
+
+### 키보드 단축키
+- **발표 내비게이션:** `→` / `Space` / `Enter` / 클릭(다음), `←` / `Backspace`(이전), `Home` / `End`, `숫자 + Enter`(페이지 점프)
+- **발표 보조:** `N`(노트 패널), `G`(썸네일 점프 그리드), `P`(발표자 보기 별도 창), `B`/`.`(암전), `F`(전체화면)
+- **개발 인스펙터 (`dev` 전용):** `Alt+Click`(요소 셀렉터·좌표 복사 + 지시 스튜디오 첨부), `Alt+Drag`(이동 델타 측정, `Esc` 원복), `O`(오버플로 경계 표시), `K` / `?pick`(SVG 경로 좌표 피커), `C`(코멘트 모드), `Shift+C`(코멘트 목록 패널)
+
+---
+
+## CLI 명령어 (터미널 직접 실행)
+
+```bash
+# 통합 프로젝트 홈 서버 시작 + 브라우저 자동 열기
+node cli/deck.mjs studio --open
+
+# 새 독립 실행형 덱 프로젝트 생성 (열기.bat 포함)
+node cli/deck.mjs init my-deck
+
+# 새 슬라이드 추가
+node cli/deck.mjs new overview --root examples/demo --after cover --title "개요"
+
+# 특정 덱 로컬 개발 프리뷰 서버 실행 (http://127.0.0.1:3000)
+npm run dev
+
+# 전체 정적 린트 실행 (E01~E13, W01~W15)
+node cli/deck.mjs validate --root examples/demo
+
+# Playwright 1920×1080 캡처 및 DOM 감사 (선택: playwright 설치 필요)
+node cli/deck.mjs capture --root examples/demo --all-steps
+
+# 오프라인 단일 HTML 빌드 (examples/demo/dist/deck.html)
+npm run build
+
+# 단위 및 통합 테스트 실행
+npm test
+```
+
+---
+
+## 디렉터리 구조 및 문서
+
+```text
+editer/
+├── deck-studio.bat           # Windows 원클릭 스튜디오 실행기
+├── cli/
+│   ├── deck.mjs              # CLI 엔트리포인트 (studio/init/new/dev/validate/capture/build)
+│   ├── studio.mjs            # 허브 서버 & 외부 팔레트/이미지 테마 어댑터
+│   ├── compiler.mjs          # CSS 스코핑, SVG ID 격리, 슬롯 조립, Base64 번들러
+│   ├── server.mjs            # HTTP 정적/조립 서버 + SSE 라이브 리로드
+│   ├── validator.mjs         # 정적 린터 (E01~E13, W01~W15)
+│   ├── capture.mjs           # 선택적 Playwright 헤드리스 캡처 & DOM 감사
+│   └── lib/palette.mjs       # 공용 팔레트 파서 · 대비 보정 · 픽셀 추출 엔진
+├── runtime/
+│   ├── base.css              # 1920×1080 스테이지 · 테마 토큰 · 모션 프리미티브
+│   ├── engine.js             # 클릭-빌드 · 경로 정규화 · 발표자 창 · 단축키 엔진
+│   ├── dev-client.js         # SSE 리로드 & 컴파일 오류 오버레이 (dev 전용)
+│   ├── dev-inspector.js      # PPT 스타일 툴바 · 레일 · 코멘트 · 피커 (dev 전용)
+│   └── prompt-studio.js      # 130종 호버 애니메이션 AI 수정 지시 스튜디오 (dev 전용)
+├── templates/                # 새 덱 생성 시 복사되는 기본 덱/슬라이드/AGENTS.md 템플릿
+├── docs/
+│   ├── DESIGN_SPEC.md        # 아키텍처 & 컴파일러 구현 명세
+│   └── SLIDE_DESIGN_GUIDE.md # AI 에이전트용 슬라이드 시각·레이아웃·모션 규약
+├── examples/demo/            # 기본 데모 프레젠테이션 (4장)
+└── tests/                    # Node 내장 test runner 단위·통합 테스트
+```
+
+---
+
+## 라이선스
+
+이 프로젝트는 [MIT 라이선스](LICENSE)에 따라 배포됩니다.

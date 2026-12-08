@@ -1,0 +1,32 @@
+{
+  "title": "새 프레젠테이션",
+  "lang": "ko",
+  "viewport": { "width": 1920, "height": 1080 },
+  "theme": {
+    "visualLanguage": "executive-cool-corporate"
+  },
+  "fonts": [],
+  "chrome": {
+    "header": true,
+    "footer": true,
+    "footerLeft": "",
+    "logo": null,
+    "pageNumber": "{no} / {total}"
+  },
+  "presenter": {
+    "timerMinutes": 20
+  },
+  "plugins": [],
+  "slides": [
+    { "id": "cover", "file": "slides/cover.html", "chapter": "도입", "title": "표지" },
+    { "id": "standard", "file": "slides/standard.html", "chapter": "본론", "title": "표준 장표" },
+    { "id": "bleed", "file": "slides/bleed.html", "chapter": "마무리", "title": "풀블리드 장표" }
+  ],
+  "build": {
+    "inlineAssets": true,
+    "externalAssets": false,
+    "warnAssetBytes": 1572864,
+    "warnTotalBytes": 15728640,
+    "output": "dist/deck.html"
+  }
+}

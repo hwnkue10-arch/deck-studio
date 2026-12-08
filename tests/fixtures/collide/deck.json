@@ -1,0 +1,7 @@
+{
+  "title": "Collide Fixture",
+  "slides": [
+    { "id": "a", "file": "slides/a.html", "chapter": "Ch1", "title": "Slide A" },
+    { "id": "b", "file": "slides/b.html", "chapter": "Ch2", "title": "Slide B" }
+  ]
+}

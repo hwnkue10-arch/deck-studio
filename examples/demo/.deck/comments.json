@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "c_0001",
+      "slideId": "end",
+      "file": "slides/end.html",
+      "step": 0,
+      "selector": ".end-title.fu",
+      "rect": {
+        "x": 96,
+        "y": 494,
+        "w": 1728,
+        "h": 82
+      },
+      "text": "하나의 HTML로 어디서나 동일하게",
+      "note": "ㄹㅇㅎ로",
+      "status": "resolved",
+      "createdAt": "2026-12-08T02:57:39.568Z"
+    }
+  ]
+}

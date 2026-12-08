@@ -1,0 +1,44 @@
+<!-- LAYOUT: 풀블리드 표지 | 전면 다크 배경 + 좌측 안전선(96px) 타이포 블록 -->
+<style>
+  .cover-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 80% 25%, #163063 0%, #0B1222 62%);
+    color: #F8FAFC;
+    padding: 168px 96px 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .badge {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #38BDF8;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+  .cover-wrap h1 {
+    font-size: 76px;
+    line-height: 1.16;
+    margin: 0 0 24px;
+  }
+  .cover-wrap p {
+    font-size: 28px;
+    color: #CBD5E1;
+    margin: 0;
+  }
+</style>
+
+<section data-layout="bleed" data-footer="off" data-steps="0">
+  <div class="cover-wrap">
+    <div class="badge fu" data-s="0">deck-studio · Phase 1</div>
+    <h1 class="fu" data-s="0" style="--d: 90ms">단방향 HTML 슬라이드 컴파일러</h1>
+    <p class="fu" data-s="0" style="--d: 180ms">CSS/ID 자동 격리 · 스텝 클릭-빌드 · 오프라인 단일 HTML 번들</p>
+  </div>
+</section>

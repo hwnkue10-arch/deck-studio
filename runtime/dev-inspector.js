@@ -1,0 +1,1422 @@
+(function () {
+  'use strict';
+
+  var stage = document.getElementById('stage');
+  if (!stage) return;
+
+  var params = new URLSearchParams(window.location.search);
+  if (params.has('still') || params.has('presenter')) return;
+
+  var RUNTIME_CLASSES = { in: 1, hi: 1, dim: 1, active: 1, 'deck-insp-hi': 1 };
+  var studioCtx = window.__DECK_STUDIO__ || {};
+  var RAIL_WIDTH = 216;
+  var BAR_HEIGHT = 44;
+
+  var rootUi = document.createElement('div');
+  rootUi.id = 'deck-inspector-root';
+  rootUi.setAttribute('data-deck-ui', '1');
+  document.body.appendChild(rootUi);
+
+  var stageOverlay = document.createElement('div');
+  stageOverlay.id = 'deck-inspector-stage-overlay';
+  stageOverlay.style.cssText =
+    'position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;pointer-events:none;z-index:9100;';
+  rootUi.appendChild(stageOverlay);
+
+  var toastEl = document.createElement('div');
+  toastEl.id = 'deck-inspector-toast';
+  toastEl.style.cssText =
+    'position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:9950;' +
+    'background:rgba(15,23,42,0.95);color:#F8FAFC;border:1px solid #38BDF8;' +
+    'border-radius:999px;padding:7px 16px;font-family:ui-monospace,Consolas,monospace;' +
+    'font-size:13px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease;';
+  rootUi.appendChild(toastEl);
+
+  var modeBadge = document.createElement('div');
+  modeBadge.id = 'deck-inspector-mode';
+  modeBadge.style.cssText =
+    'position:fixed;top:56px;left:232px;z-index:9940;background:#1D4FBF;color:#FFFFFF;' +
+    'border-radius:8px;padding:6px 12px;font-size:13px;font-weight:700;display:none;';
+  rootUi.appendChild(modeBadge);
+
+  // 1. Slim Top Header Bar (#deck-studio-bar)
+  var studioBar = document.createElement('header');
+  studioBar.id = 'deck-studio-bar';
+  studioBar.style.cssText =
+    'position:fixed;top:0;left:0;right:0;height:' +
+    BAR_HEIGHT +
+    'px;z-index:9935;' +
+    'background:#0F172A;color:#F8FAFC;border-bottom:1px solid #1E293B;' +
+    'padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;' +
+    'font-family:"Pretendard","Noto Sans KR",sans-serif;font-size:13px;box-sizing:border-box;';
+
+  var barLeft = document.createElement('div');
+  barLeft.style.cssText = 'display:flex;align-items:center;gap:10px;min-width:0;';
+
+  var barRight = document.createElement('div');
+  barRight.style.cssText = 'display:flex;align-items:center;gap:8px;position:relative;';
+
+  studioBar.appendChild(barLeft);
+  studioBar.appendChild(barRight);
+  rootUi.appendChild(studioBar);
+
+  function mkBtn(id, label, styleVariant) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = id;
+    b.textContent = label;
+    var bg = styleVariant === 'primary' ? '#1D4FBF' : styleVariant === 'ghost' ? 'transparent' : '#1E293B';
+    var bd = styleVariant === 'primary' ? '#2563EB' : styleVariant === 'ghost' ? 'transparent' : '#334155';
+    b.style.cssText =
+      'background:' +
+      bg +
+      ';color:#F8FAFC;border:1px solid ' +
+      bd +
+      ';border-radius:7px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;';
+    return b;
+  }
+
+  function setBtnActive(btn, active) {
+    btn.style.background = active ? '#0284C7' : '#1E293B';
+    btn.style.borderColor = active ? '#38BDF8' : '#334155';
+  }
+
+  if (studioCtx.hubUrl) {
+    var btnHome = mkBtn('ds-btn-home', '← 홈');
+    btnHome.style.color = '#E2E8F0';
+    btnHome.addEventListener('click', function () {
+      window.location.href = studioCtx.hubUrl;
+    });
+    barLeft.appendChild(btnHome);
+  }
+
+  var deckTitleEl = document.createElement('strong');
+  deckTitleEl.id = 'ds-deck-title';
+  deckTitleEl.style.cssText = 'font-size:14px;color:#F8FAFC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px;';
+  barLeft.appendChild(deckTitleEl);
+
+  var slideFilePill = document.createElement('button');
+  slideFilePill.id = 'ds-slide-file';
+  slideFilePill.type = 'button';
+  slideFilePill.title = '클릭하여 슬라이드 파일 경로 복사';
+  slideFilePill.style.cssText =
+    'background:#1E293B;color:#38BDF8;border:1px solid #334155;border-radius:999px;' +
+    'padding:3px 10px;font-size:12px;font-family:ui-monospace,Consolas,monospace;cursor:pointer;white-space:nowrap;';
+  slideFilePill.addEventListener('click', function () {
+    var info = getActiveSlideInfo();
+    if (!info.file) return;
+    copyText(info.file);
+    showToast('파일 경로 복사됨: ' + info.file);
+  });
+  barLeft.appendChild(slideFilePill);
+
+  // Core 4 Buttons + More(...)
+  var btnComment = mkBtn('ds-btn-comment', '코멘트');
+  var btnCopyPrompt = mkBtn('ds-btn-copy-prompt', '수정 지시 복사');
+  var btnBuild = mkBtn('ds-btn-build', 'HTML 저장', 'primary');
+  var btnPresent = mkBtn('ds-btn-present', '발표');
+  var btnMore = mkBtn('ds-btn-more', '⋯');
+  btnMore.style.padding = '5px 9px';
+
+  [btnComment, btnCopyPrompt, btnBuild, btnPresent, btnMore].forEach(function (b) {
+    barRight.appendChild(b);
+  });
+
+  // Return-to-edit pill shown only in Present Preview mode
+  var btnEditMode = mkBtn('ds-btn-edit', '편집으로 돌아가기');
+  btnEditMode.style.cssText =
+    'position:fixed;top:12px;right:14px;z-index:9945;background:rgba(15,23,42,0.85);' +
+    'color:#F8FAFC;border:1px solid #475569;border-radius:999px;padding:6px 12px;' +
+    'font-size:12px;font-weight:600;cursor:pointer;display:none;';
+  rootUi.appendChild(btnEditMode);
+
+  // More dropdown menu
+  var moreMenu = document.createElement('div');
+  moreMenu.id = 'ds-more-menu';
+  moreMenu.style.cssText =
+    'position:absolute;top:40px;right:0;width:180px;background:#0F172A;border:1px solid #334155;' +
+    'border-radius:10px;padding:6px;display:none;flex-direction:column;gap:2px;' +
+    'box-shadow:0 14px 32px rgba(0,0,0,0.5);z-index:9950;';
+  barRight.appendChild(moreMenu);
+
+  var moreOpen = false;
+  function setMoreOpen(on) {
+    moreOpen = on;
+    moreMenu.style.display = on ? 'flex' : 'none';
+  }
+
+  function addMoreItem(id, label, onClick) {
+    var item = document.createElement('button');
+    item.type = 'button';
+    item.id = id;
+    item.textContent = label;
+    item.style.cssText =
+      'background:transparent;color:#E2E8F0;border:none;border-radius:6px;padding:7px 10px;' +
+      'text-align:left;font-size:13px;cursor:pointer;';
+    item.addEventListener('mouseenter', function () { item.style.background = '#1E293B'; });
+    item.addEventListener('mouseleave', function () { item.style.background = 'transparent'; });
+    item.addEventListener('click', function () {
+      setMoreOpen(false);
+      onClick();
+    });
+    moreMenu.appendChild(item);
+    return item;
+  }
+
+  addMoreItem('ds-more-comments', '코멘트 목록 (Shift+C)', function () { toggleCommentsPanel(); });
+  addMoreItem('ds-more-presenter', '발표자 창 (P)', function () {
+    if (window.Deck && window.Deck.openPresenter) window.Deck.openPresenter();
+  });
+  addMoreItem('ds-more-notes', '발표자 노트 (N)', function () {
+    if (window.Deck && window.Deck.toggleNotes) window.Deck.toggleNotes();
+  });
+  addMoreItem('ds-more-validate', '문법·에셋 검사', function () { runValidate(); });
+  var moreOverflowBtn = addMoreItem('ds-more-overflow', '오버플로 표시 (O)', function () {
+    overflowActive = !overflowActive;
+    moreOverflowBtn.textContent = overflowActive ? '✓ 오버플로 표시 (O)' : '오버플로 표시 (O)';
+    updateModeBadge();
+    renderOverflowMarkers();
+  });
+  addMoreItem('ds-more-pdf', 'PDF 인쇄', function () { window.print(); });
+  addMoreItem('ds-more-folder', '폴더 열기', function () {
+    fetch('/__api/open-folder', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: 'root' }),
+    });
+  });
+
+  btnMore.addEventListener('click', function (e) {
+    e.stopPropagation();
+    setMoreOpen(!moreOpen);
+  });
+
+  // 2. Left Slide Thumbnail Rail (#deck-slide-rail)
+  var slideRail = document.createElement('aside');
+  slideRail.id = 'deck-slide-rail';
+  slideRail.style.cssText =
+    'position:fixed;top:' +
+    BAR_HEIGHT +
+    'px;left:0;bottom:0;width:' +
+    RAIL_WIDTH +
+    'px;z-index:9910;' +
+    'background:#0B1222;border-right:1px solid #1E293B;display:flex;flex-direction:column;' +
+    'font-family:"Pretendard","Noto Sans KR",sans-serif;box-sizing:border-box;';
+
+  var railList = document.createElement('div');
+  railList.id = 'ds-rail-list';
+  railList.style.cssText =
+    'flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px;';
+
+  var railFoot = document.createElement('div');
+  railFoot.style.cssText = 'padding:10px;border-top:1px solid #1E293B;background:#0F172A;';
+  railFoot.innerHTML =
+    '<button type="button" id="ds-btn-add-slide" style="width:100%;background:#1E293B;color:#E2E8F0;border:1px solid #334155;border-radius:8px;padding:8px;font-size:12px;font-weight:700;cursor:pointer;">+ 페이지 추가</button>' +
+    '<form id="ds-add-slide-form" style="display:none;flex-direction:column;gap:6px;">' +
+    '  <input id="ds-add-title" type="text" placeholder="새 페이지 제목 입력..." required style="width:100%;box-sizing:border-box;background:#1E293B;color:#F8FAFC;border:1px solid #38BDF8;border-radius:6px;padding:7px 8px;font-size:12px;" />' +
+    '  <div style="display:flex;gap:6px;">' +
+    '    <button type="submit" style="flex:1;background:#1D4FBF;color:#FFF;border:none;border-radius:6px;padding:6px;font-size:12px;font-weight:700;cursor:pointer;">추가</button>' +
+    '    <button type="button" id="ds-add-cancel" style="background:#334155;color:#E2E8F0;border:none;border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer;">취소</button>' +
+    '  </div>' +
+    '</form>';
+
+  slideRail.appendChild(railList);
+  slideRail.appendChild(railFoot);
+  rootUi.appendChild(slideRail);
+
+  var btnAddSlide = document.getElementById('ds-btn-add-slide');
+  var addSlideForm = document.getElementById('ds-add-slide-form');
+  var addTitleInput = document.getElementById('ds-add-title');
+
+  btnAddSlide.addEventListener('click', function () {
+    btnAddSlide.style.display = 'none';
+    addSlideForm.style.display = 'flex';
+    addTitleInput.value = '';
+    addTitleInput.focus();
+  });
+  document.getElementById('ds-add-cancel').addEventListener('click', function () {
+    addSlideForm.style.display = 'none';
+    btnAddSlide.style.display = 'block';
+  });
+  addSlideForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var title = addTitleInput.value.trim();
+    if (!title) return;
+    var active = getActiveSlideInfo();
+    fetch('/__api/slides', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: title, chapter: '본론', layout: 'standard', after: active.slideId || null }),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res.no) window.location.hash = '#' + res.no;
+        window.location.reload();
+      });
+  });
+
+  function renderRail() {
+    var meta = window.Deck && window.Deck.meta ? window.Deck.meta() : { title: '', slides: [] };
+    deckTitleEl.textContent = meta.title || document.title || 'deck-studio';
+    var st = window.Deck && window.Deck.state ? window.Deck.state() : { index: 0 };
+    var slides = meta.slides || [];
+    var activeSlide = slides[st.index] || {};
+    slideFilePill.textContent = activeSlide.file || '';
+
+    railList.innerHTML = '';
+    slides.forEach(function (s, idx) {
+      var isCurrent = idx === st.index;
+      var card = document.createElement('div');
+      card.className = 'ds-rail-card';
+      card.dataset.slideIndex = String(idx);
+      card.style.cssText =
+        'position:relative;background:' +
+        (isCurrent ? '#172554' : '#111827') +
+        ';border:2px solid ' +
+        (isCurrent ? '#38BDF8' : '#1E293B') +
+        ';border-radius:8px;padding:6px;cursor:pointer;transition:border-color .15s ease;';
+
+      var thumbBox = document.createElement('div');
+      thumbBox.style.cssText =
+        'position:relative;width:180px;height:101px;overflow:hidden;border-radius:4px;' +
+        'background:var(--canvas);margin:0 auto;';
+
+      var thumbClone = window.Deck && window.Deck.cloneSlideThumb ? window.Deck.cloneSlideThumb(idx) : null;
+      if (thumbClone) {
+        thumbClone.style.cssText =
+          'position:absolute;left:0;top:0;width:1920px;height:1080px;' +
+          'transform:scale(0.09375);transform-origin:0 0;opacity:1;visibility:visible;pointer-events:none;' +
+          'background:var(--canvas);color:var(--ink);font-family:var(--font);';
+        thumbBox.appendChild(thumbClone);
+      }
+
+      var caption = document.createElement('div');
+      caption.style.cssText =
+        'margin-top:6px;font-size:12px;color:#E2E8F0;display:flex;align-items:center;gap:6px;';
+      var noEl = document.createElement('span');
+      noEl.style.cssText = 'color:#38BDF8;font-family:ui-monospace,Consolas,monospace;font-weight:700;';
+      noEl.textContent = String(idx + 1);
+      var titleEl = document.createElement('span');
+      titleEl.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;';
+      titleEl.textContent = s.title || s.id;
+      caption.appendChild(noEl);
+      caption.appendChild(titleEl);
+
+      // Small reorder arrows shown on hover
+      var moveBox = document.createElement('div');
+      moveBox.style.cssText =
+        'position:absolute;top:8px;right:8px;display:none;gap:3px;z-index:2;';
+      function mkMove(txt, dir, disabled) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = txt;
+        b.disabled = disabled;
+        b.style.cssText =
+          'background:rgba(15,23,42,0.88);color:#F8FAFC;border:1px solid #475569;' +
+          'border-radius:4px;padding:1px 5px;font-size:11px;cursor:pointer;opacity:' +
+          (disabled ? '0.35' : '1') +
+          ';';
+        b.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var ids = slides.map(function (x) { return x.id; });
+          var swap = idx + dir;
+          if (swap < 0 || swap >= ids.length) return;
+          var tmp = ids[swap];
+          ids[swap] = ids[idx];
+          ids[idx] = tmp;
+          fetch('/__api/slides/reorder', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ order: ids }),
+          }).then(function () {
+            if (window.Deck && window.Deck.saveState) window.Deck.saveState();
+            window.location.reload();
+          });
+        });
+        return b;
+      }
+      moveBox.appendChild(mkMove('↑', -1, idx === 0));
+      moveBox.appendChild(mkMove('↓', 1, idx === slides.length - 1));
+
+      card.addEventListener('mouseenter', function () { moveBox.style.display = 'flex'; });
+      card.addEventListener('mouseleave', function () { moveBox.style.display = 'none'; });
+      card.addEventListener('click', function () {
+        if (window.Deck) window.Deck.go(idx, 0, { animate: false });
+      });
+
+      card.appendChild(thumbBox);
+      card.appendChild(caption);
+      card.appendChild(moveBox);
+      railList.appendChild(card);
+    });
+  }
+
+  function updateRailSelection() {
+    var meta = window.Deck && window.Deck.meta ? window.Deck.meta() : { slides: [] };
+    var st = window.Deck && window.Deck.state ? window.Deck.state() : { index: 0 };
+    var activeSlide = (meta.slides && meta.slides[st.index]) || {};
+    slideFilePill.textContent = activeSlide.file || '';
+    var cards = railList.querySelectorAll('.ds-rail-card');
+    for (var i = 0; i < cards.length; i++) {
+      var isCur = i === st.index;
+      cards[i].style.background = isCur ? '#172554' : '#111827';
+      cards[i].style.borderColor = isCur ? '#38BDF8' : '#1E293B';
+    }
+  }
+
+  // Present preview mode toggle
+  var presentMode = false;
+  function setPresentPreview(on) {
+    presentMode = on;
+    studioBar.style.display = on ? 'none' : 'flex';
+    slideRail.style.display = on ? 'none' : 'flex';
+    btnEditMode.style.display = on ? 'block' : 'none';
+    if (on) {
+      closeSidePanels();
+      setMoreOpen(false);
+    }
+    if (window.Deck && window.Deck.setInsets) {
+      var rightInset = !on && window.DeckPromptStudio && window.DeckPromptStudio.isOpen && window.DeckPromptStudio.isOpen() ? 476 : 0;
+      window.Deck.setInsets(on ? { left: 0, top: 0, right: 0, bottom: 0 } : { left: RAIL_WIDTH, top: BAR_HEIGHT, right: rightInset, bottom: 0 });
+    }
+    modeBadge.style.left = on ? '16px' : RAIL_WIDTH + 16 + 'px';
+  }
+
+  btnPresent.addEventListener('click', function () { setPresentPreview(true); });
+  btnEditMode.addEventListener('click', function () { setPresentPreview(false); });
+
+  // Right Drawers (only one open at a time)
+  var validatePanel = document.createElement('aside');
+  validatePanel.id = 'deck-validate-panel';
+  validatePanel.style.cssText =
+    'position:fixed;top:56px;right:16px;bottom:44px;width:390px;z-index:9922;' +
+    'background:rgba(15,23,42,0.96);color:#F1F5F9;border:1px solid #334155;' +
+    'border-radius:12px;padding:14px;display:none;flex-direction:column;gap:10px;' +
+    'box-shadow:0 18px 42px rgba(0,0,0,0.45);font-size:13px;';
+  validatePanel.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:8px;">' +
+    '  <strong id="ds-val-summary" style="color:#38BDF8;">검사 결과</strong>' +
+    '  <div style="display:flex;gap:6px;">' +
+    '    <button type="button" id="ds-val-copy" style="background:#1D4FBF;color:#FFF;border:none;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:12px;">수정 지시 복사</button>' +
+    '    <button type="button" id="ds-val-close" style="background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px;">닫기</button>' +
+    '  </div>' +
+    '</div>' +
+    '<div id="ds-val-list" style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;"></div>';
+  rootUi.appendChild(validatePanel);
+
+  var commentsPanel = document.createElement('aside');
+  commentsPanel.id = 'deck-comments-panel';
+  commentsPanel.style.cssText =
+    'position:fixed;top:56px;right:16px;bottom:44px;width:390px;z-index:9920;' +
+    'background:rgba(15,23,42,0.96);color:#F1F5F9;border:1px solid #334155;' +
+    'border-radius:12px;padding:16px;display:none;flex-direction:column;gap:12px;' +
+    'box-shadow:0 18px 42px rgba(0,0,0,0.45);font-size:14px;';
+  commentsPanel.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:8px;gap:6px;">' +
+    '  <strong style="color:#38BDF8;font-size:13px;">브라우저 코멘트</strong>' +
+    '  <div style="display:flex;gap:6px;">' +
+    '    <button type="button" id="deck-cp-prompt" style="background:#1D4FBF;color:#FFF;border:none;border-radius:6px;padding:4px 9px;cursor:pointer;font-size:12px;font-weight:700;">수정 지시 복사</button>' +
+    '    <button type="button" id="deck-cp-close" style="background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:12px;">닫기</button>' +
+    '  </div>' +
+    '</div>' +
+    '<div id="deck-cp-list" style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;"></div>';
+  rootUi.appendChild(commentsPanel);
+
+  var cpList = document.getElementById('deck-cp-list');
+  var lastValidation = { errors: [], warnings: [] };
+  var commentsPanelOpen = false;
+
+  function closeSidePanels(keepPromptStudio) {
+    validatePanel.style.display = 'none';
+    commentsPanelOpen = false;
+    commentsPanel.style.display = 'none';
+    if (!keepPromptStudio && window.DeckPromptStudio && window.DeckPromptStudio.close) {
+      window.DeckPromptStudio.close();
+    }
+  }
+
+  document.getElementById('ds-val-close').addEventListener('click', function () {
+    validatePanel.style.display = 'none';
+  });
+  document.getElementById('deck-cp-close').addEventListener('click', function () {
+    toggleCommentsPanel(false);
+  });
+
+  document.getElementById('ds-val-copy').addEventListener('click', function () {
+    var all = lastValidation.errors.concat(lastValidation.warnings);
+    if (all.length === 0) {
+      showToast('복사할 오류/경고가 없습니다.');
+      return;
+    }
+    var lines = ['다음 deck validate 진단 항목을 수정해 주세요:'].concat(
+      all.map(function (d) {
+        return '- [' + d.severity + '] ' + (d.file || 'deck.json') + ':' + d.line + ':' + d.col + ' ' + d.code + ' ' + d.message;
+      })
+    );
+    copyText(lines.join('\n'));
+    showToast('수정 지시 복사됨');
+  });
+
+  function showValidateResults(data) {
+    closeSidePanels();
+    lastValidation = { errors: data.errors || [], warnings: data.warnings || [] };
+    var summaryEl = document.getElementById('ds-val-summary');
+    var listEl = document.getElementById('ds-val-list');
+    summaryEl.textContent =
+      '검사 결과 · 오류 ' + lastValidation.errors.length + '건, 경고 ' + lastValidation.warnings.length + '건';
+    listEl.innerHTML = '';
+
+    if (lastValidation.errors.length === 0 && lastValidation.warnings.length === 0) {
+      var okBox = document.createElement('div');
+      okBox.style.cssText = 'background:#14532D;border:1px solid #22C55E;color:#DCFCE7;padding:12px;border-radius:8px;';
+      okBox.textContent = '오류 및 경고가 0건입니다.';
+      listEl.appendChild(okBox);
+    } else {
+      lastValidation.errors.concat(lastValidation.warnings).forEach(function (d) {
+        var box = document.createElement('div');
+        var isErr = d.severity === 'error';
+        box.style.cssText =
+          'background:#1E293B;border:1px solid ' +
+          (isErr ? '#EF4444' : '#F59E0B') +
+          ';border-radius:8px;padding:9px;cursor:pointer;';
+        box.innerHTML =
+          '<div style="font-size:11px;color:' +
+          (isErr ? '#FCA5A5' : '#FDE68A') +
+          ';font-weight:700;">' +
+          d.code +
+          ' · ' +
+          (d.file || 'deck.json') +
+          ':' +
+          d.line +
+          ':' +
+          d.col +
+          '</div><div style="margin-top:4px;color:#F8FAFC;">' +
+          String(d.message).replace(/</g, '&lt;') +
+          '</div>';
+        box.addEventListener('click', function () {
+          var meta = window.Deck && window.Deck.meta ? window.Deck.meta() : { slides: [] };
+          for (var i = 0; i < meta.slides.length; i++) {
+            if (meta.slides[i].file === d.file) {
+              window.Deck.go(i, 0, { animate: false });
+              break;
+            }
+          }
+        });
+        listEl.appendChild(box);
+      });
+    }
+    validatePanel.style.display = 'flex';
+  }
+
+  function runValidate() {
+    fetch('/__api/validate', { method: 'POST' })
+      .then(function (r) { return r.json(); })
+      .then(showValidateResults)
+      .catch(function () { showToast('검사 요청 실패'); });
+  }
+
+  function copyAgentPrompt() {
+    var openList = commentsData.filter(function (c) { return c.status === 'open'; });
+    if (openList.length === 0) {
+      var info = getActiveSlideInfo();
+      var basePrompt = (info.file || 'slides/') + ' 이 페이지를 수정해줘: ';
+      copyText(basePrompt);
+      showToast('현재 페이지 수정 지시문 복사됨');
+      return;
+    }
+    var lines = ['다음 브라우저 코멘트를 해당 슬라이드 파일(slides/*.html)에 반영하고 validate 후 해결 처리해 주세요:'];
+    openList.forEach(function (c) {
+      var r = c.rect || { x: 0, y: 0, w: 0, h: 0 };
+      lines.push(
+        '- [' + c.id + '] ' + c.file + ' (step ' + c.step + ') | selector: ' + c.selector +
+          ' | rect: x=' + r.x + ', y=' + r.y + ', w=' + r.w + ', h=' + r.h +
+          '\n  요청: ' + c.note
+      );
+    });
+    copyText(lines.join('\n'));
+    showToast('수정 지시문 복사됨 (' + openList.length + '건)');
+  }
+
+  btnCopyPrompt.addEventListener('click', function () {
+    if (window.DeckPromptStudio && window.DeckPromptStudio.toggle) {
+      window.DeckPromptStudio.toggle();
+      return;
+    }
+    copyAgentPrompt();
+  });
+  document.getElementById('deck-cp-prompt').addEventListener('click', copyAgentPrompt);
+
+  btnBuild.addEventListener('click', function () {
+    showToast('HTML 빌드 중...');
+    fetch('/__api/build', { method: 'POST' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (!res.ok) {
+          showValidateResults(res.data);
+          showToast('빌드 실패: 검사 오류를 확인하세요');
+          return;
+        }
+        var kb = (res.data.bytes / 1024).toFixed(1);
+        showToast(res.data.output + ' 저장됨 (' + kb + ' KB)');
+        var a = document.createElement('a');
+        a.href = '/__api/download-build';
+        a.download = 'deck.html';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      })
+      .catch(function () { showToast('HTML 빌드 요청 실패'); });
+  });
+
+  var toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.style.opacity = '1';
+    toastEl.style.visibility = 'visible';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.style.opacity = '0';
+      toastEl.style.visibility = 'hidden';
+    }, 2200);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text).catch(function () {
+        fallbackCopy(text);
+      });
+    }
+    fallbackCopy(text);
+    return Promise.resolve();
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+    } catch (_) {}
+    document.body.removeChild(ta);
+  }
+
+  function syncOverlayTransform() {
+    var rect = stage.getBoundingClientRect();
+    var k = rect.width / 1920 || 1;
+    stageOverlay.style.transform = 'translate(' + rect.left + 'px,' + rect.top + 'px) scale(' + k + ')';
+  }
+
+  function getScaleAndRect() {
+    var rect = stage.getBoundingClientRect();
+    var k = rect.width / 1920 || 1;
+    return { rect: rect, k: k };
+  }
+
+  function toStageCoords(clientX, clientY) {
+    var sr = getScaleAndRect();
+    return {
+      x: Math.round((clientX - sr.rect.left) / sr.k),
+      y: Math.round((clientY - sr.rect.top) / sr.k),
+    };
+  }
+
+  function toStageRect(domRect) {
+    var sr = getScaleAndRect();
+    return {
+      x: Math.round((domRect.left - sr.rect.left) / sr.k),
+      y: Math.round((domRect.top - sr.rect.top) / sr.k),
+      w: Math.round(domRect.width / sr.k),
+      h: Math.round(domRect.height / sr.k),
+    };
+  }
+
+  function getActiveSlideInfo() {
+    var sec =
+      window.Deck && window.Deck.activeSection
+        ? window.Deck.activeSection()
+        : stage.querySelector(':scope > section.active');
+    var st = window.Deck && window.Deck.state ? window.Deck.state() : { index: 0, step: 0 };
+    var meta = window.Deck && window.Deck.meta ? window.Deck.meta() : { slides: [] };
+    var info = (meta.slides && meta.slides[st.index]) || {};
+    return {
+      sec: sec,
+      no: (st.index || 0) + 1,
+      slideId: (sec && sec.getAttribute('data-slide-id')) || info.id || '',
+      file: info.file || '',
+      step: st.step || 0,
+    };
+  }
+
+  function buildSelector(el, section) {
+    if (!el || !section) return '';
+    if (el === section) return 'section';
+    var slideId = section.getAttribute('data-slide-id') || '';
+    if (el.id) {
+      var prefix = 's_' + slideId + '__';
+      var origId = el.id.indexOf(prefix) === 0 ? el.id.slice(prefix.length) : el.id;
+      return '#' + origId;
+    }
+
+    var classes = [];
+    if (el.classList) {
+      for (var i = 0; i < el.classList.length; i++) {
+        var c = el.classList[i];
+        if (!RUNTIME_CLASSES[c]) classes.push(c);
+      }
+    }
+    if (classes.length > 0) {
+      var clsSel = '.' + classes.join('.');
+      try {
+        if (section.querySelectorAll(clsSel).length === 1) {
+          return clsSel;
+        }
+      } catch (_) {}
+    }
+
+    var parts = [];
+    var cur = el;
+    while (cur && cur !== section && parts.length < 4) {
+      var tag = cur.tagName.toLowerCase();
+      var sibs = cur.parentElement ? cur.parentElement.children : [];
+      var nth = 0;
+      var totalSame = 0;
+      for (var j = 0; j < sibs.length; j++) {
+        if (sibs[j].tagName === cur.tagName) {
+          totalSame++;
+          if (sibs[j] === cur) nth = totalSame;
+        }
+      }
+      parts.unshift(totalSame > 1 ? tag + ':nth-of-type(' + nth + ')' : tag);
+      cur = cur.parentElement;
+    }
+    return parts.join(' > ');
+  }
+
+  function pickTargetElement(clientX, clientY) {
+    var el = document.elementFromPoint(clientX, clientY);
+    if (!el) return null;
+    if (rootUi.contains(el)) return null;
+    var info = getActiveSlideInfo();
+    if (!info.sec || !info.sec.contains(el)) return null;
+    return el;
+  }
+
+  var hiBox = null;
+  function flashHighlight(rect) {
+    if (hiBox && hiBox.parentNode) hiBox.parentNode.removeChild(hiBox);
+    hiBox = document.createElement('div');
+    hiBox.style.cssText =
+      'position:absolute;left:' +
+      rect.x +
+      'px;top:' +
+      rect.y +
+      'px;width:' +
+      rect.w +
+      'px;height:' +
+      rect.h +
+      'px;border:2px solid #38BDF8;background:rgba(56,189,248,0.12);pointer-events:none;box-sizing:border-box;';
+    stageOverlay.appendChild(hiBox);
+    setTimeout(function () {
+      if (hiBox && hiBox.parentNode) hiBox.parentNode.removeChild(hiBox);
+    }, 1500);
+  }
+
+  function copyElementSpec(el) {
+    var info = getActiveSlideInfo();
+    var sel = buildSelector(el, info.sec);
+    var r = toStageRect(el.getBoundingClientRect());
+    var text = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    var out =
+      'file: ' +
+      info.file +
+      ' | selector: ' +
+      sel +
+      ' | rect(1920x1080): x=' +
+      r.x +
+      ', y=' +
+      r.y +
+      ', w=' +
+      r.w +
+      ', h=' +
+      r.h +
+      ' | text: "' +
+      text +
+      '"';
+    flashHighlight(r);
+    if (window.DeckPromptStudio && window.DeckPromptStudio.setPickedElement) {
+      window.DeckPromptStudio.setPickedElement({ file: info.file, selector: sel, rect: r, text: text });
+    }
+    copyText(out);
+    showToast('요소 정보 복사됨: ' + sel);
+  }
+
+  // Alt+Click & Alt+Drag
+  var dragState = null;
+  var lastDragged = null;
+
+  document.addEventListener(
+    'pointerdown',
+    function (e) {
+      if (!e.altKey || e.button !== 0) return;
+      var el = pickTargetElement(e.clientX, e.clientY);
+      if (!el) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      syncOverlayTransform();
+      var sr = getScaleAndRect();
+      dragState = {
+        el: el,
+        startX: e.clientX,
+        startY: e.clientY,
+        k: sr.k,
+        origInlineTransform: el.style.transform || '',
+        startRect: toStageRect(el.getBoundingClientRect()),
+        moved: false,
+      };
+    },
+    true
+  );
+
+  document.addEventListener(
+    'pointermove',
+    function (e) {
+      if (!dragState) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var dxScreen = e.clientX - dragState.startX;
+      var dyScreen = e.clientY - dragState.startY;
+      if (!dragState.moved && Math.hypot(dxScreen, dyScreen) >= 4) {
+        dragState.moved = true;
+      }
+      if (dragState.moved) {
+        var dx = Math.round(dxScreen / dragState.k);
+        var dy = Math.round(dyScreen / dragState.k);
+        var base = dragState.origInlineTransform ? dragState.origInlineTransform + ' ' : '';
+        dragState.el.style.transform = base + 'translate(' + dx + 'px, ' + dy + 'px)';
+      }
+    },
+    true
+  );
+
+  document.addEventListener(
+    'pointerup',
+    function (e) {
+      if (!dragState) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var ds = dragState;
+      dragState = null;
+
+      if (!ds.moved) {
+        copyElementSpec(ds.el);
+      } else {
+        var dx = Math.round((e.clientX - ds.startX) / ds.k);
+        var dy = Math.round((e.clientY - ds.startY) / ds.k);
+        var nx = ds.startRect.x + dx;
+        var ny = ds.startRect.y + dy;
+        lastDragged = { el: ds.el, origTransform: ds.origInlineTransform };
+        var fmtDx = (dx >= 0 ? '+' : '') + dx + 'px';
+        var fmtDy = (dy >= 0 ? '+' : '') + dy + 'px';
+        var outDrag = 'dx: ' + fmtDx + ', dy: ' + fmtDy + ' (new x=' + nx + ', y=' + ny + ')';
+        copyText(outDrag);
+        showToast('이동 델타 복사됨 (' + outDrag + ', Esc 원복)');
+      }
+    },
+    true
+  );
+
+  document.addEventListener(
+    'click',
+    function (e) {
+      if (e.altKey) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    },
+    true
+  );
+
+  // Overflow Detector (O)
+  var overflowActive = false;
+  var overflowLayer = document.createElement('div');
+  overflowLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
+  stageOverlay.appendChild(overflowLayer);
+
+  function hasDirectTextNode(el) {
+    for (var i = 0; i < el.childNodes.length; i++) {
+      if (el.childNodes[i].nodeType === 3 && el.childNodes[i].nodeValue.trim()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function renderOverflowMarkers() {
+    overflowLayer.innerHTML = '';
+    if (!overflowActive) return;
+    syncOverlayTransform();
+    var info = getActiveSlideInfo();
+    if (!info.sec) return;
+    var isBleed = info.sec.getAttribute('data-layout') === 'bleed';
+    var children = info.sec.querySelectorAll('*');
+    for (var i = 0; i < children.length; i++) {
+      var el = children[i];
+      if (el.closest && el.closest('svg')) continue;
+      var cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.opacity === '0') continue;
+
+      var r = toStageRect(el.getBoundingClientRect());
+      if (r.w === 0 && r.h === 0) continue;
+
+      var msgs = [];
+      var skipBoundary =
+        el.hasAttribute('data-allow-overflow') ||
+        (isBleed && (el.tagName === 'IMG' || el.tagName === 'VIDEO'));
+
+      if (!skipBoundary) {
+        if (r.x < 0) msgs.push(r.x + 'px left');
+        if (r.y < 0) msgs.push(r.y + 'px top');
+        if (r.x + r.w > 1920) msgs.push('+' + (r.x + r.w - 1920) + 'px right');
+        if (r.y + r.h > 1080) msgs.push('+' + (r.y + r.h - 1080) + 'px bottom');
+      }
+
+      if (hasDirectTextNode(el) && cs.overflow !== 'visible') {
+        if (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) {
+          msgs.push('clipped');
+        }
+      }
+
+      if (msgs.length > 0) {
+        var box = document.createElement('div');
+        box.style.cssText =
+          'position:absolute;left:' +
+          r.x +
+          'px;top:' +
+          r.y +
+          'px;width:' +
+          r.w +
+          'px;height:' +
+          r.h +
+          'px;border:2px dashed #EF4444;box-sizing:border-box;';
+        var badge = document.createElement('span');
+        badge.style.cssText =
+          'position:absolute;top:-22px;left:0;background:#DC2626;color:#FFF;' +
+          'font-size:12px;font-family:monospace;padding:2px 6px;border-radius:4px;white-space:nowrap;';
+        badge.textContent = msgs.join(', ');
+        box.appendChild(badge);
+        overflowLayer.appendChild(box);
+      }
+    }
+  }
+
+  // SVG Path Picker (K or ?pick)
+  var pickerActive = false;
+  var pickerPoints = [];
+  var pickerSvg = null;
+  var pickerLayer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  pickerLayer.setAttribute('viewBox', '0 0 1920 1080');
+  pickerLayer.style.cssText = 'position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none;display:none;';
+  stageOverlay.appendChild(pickerLayer);
+
+  function renderPickerPreview() {
+    pickerLayer.innerHTML = '';
+    if (!pickerActive || pickerPoints.length === 0) return;
+    var pts = pickerPoints.map(function (p) { return p.stageX + ',' + p.stageY; }).join(' ');
+    var poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    poly.setAttribute('points', pts);
+    poly.setAttribute('fill', 'none');
+    poly.setAttribute('stroke', '#38BDF8');
+    poly.setAttribute('stroke-width', '3');
+    pickerLayer.appendChild(poly);
+    for (var i = 0; i < pickerPoints.length; i++) {
+      var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', String(pickerPoints[i].stageX));
+      c.setAttribute('cy', String(pickerPoints[i].stageY));
+      c.setAttribute('r', '5');
+      c.setAttribute('fill', '#FACC15');
+      pickerLayer.appendChild(c);
+    }
+  }
+
+  function setPickerActive(on) {
+    pickerActive = on;
+    pickerPoints = [];
+    pickerSvg = null;
+    pickerLayer.style.display = on ? 'block' : 'none';
+    renderPickerPreview();
+    updateModeBadge();
+  }
+
+  // Comment Mode
+  var commentMode = false;
+  var commentsData = [];
+  var pinsLayer = document.createElement('div');
+  pinsLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
+  stageOverlay.appendChild(pinsLayer);
+
+  var commentPopup = null;
+  function closeCommentPopup() {
+    if (commentPopup && commentPopup.parentNode) {
+      commentPopup.parentNode.removeChild(commentPopup);
+    }
+    commentPopup = null;
+  }
+
+  function openCommentPopup(clientX, clientY, targetInfo) {
+    closeCommentPopup();
+    var pop = document.createElement('div');
+    pop.style.cssText =
+      'position:fixed;z-index:9960;width:320px;background:#0F172A;color:#F8FAFC;' +
+      'border:1px solid #38BDF8;border-radius:10px;padding:12px;box-shadow:0 16px 36px rgba(0,0,0,0.5);' +
+      'font-size:13px;';
+    var left = Math.min(window.innerWidth - 340, Math.max(12, clientX + 8));
+    var top = Math.min(window.innerHeight - 200, Math.max(60, clientY + 8));
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+    pop.innerHTML =
+      '<div style="color:#38BDF8;font-weight:700;margin-bottom:6px;">새 코멘트 (' +
+      targetInfo.selector.replace(/</g, '&lt;') +
+      ')</div>' +
+      '<textarea id="deck-comment-input" rows="3" placeholder="수정 요청 내용을 입력하세요..." ' +
+      'style="width:100%;box-sizing:border-box;background:#1E293B;color:#F8FAFC;border:1px solid #475569;border-radius:6px;padding:8px;font-size:13px;resize:vertical;"></textarea>' +
+      '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">' +
+      '  <button type="button" id="deck-comment-cancel" style="background:#334155;color:#E2E8F0;border:none;border-radius:6px;padding:5px 10px;cursor:pointer;">취소</button>' +
+      '  <button type="button" id="deck-comment-save" style="background:#1D4FBF;color:#FFFFFF;border:none;border-radius:6px;padding:5px 12px;font-weight:700;cursor:pointer;">저장</button>' +
+      '</div>';
+    rootUi.appendChild(pop);
+    commentPopup = pop;
+    var input = document.getElementById('deck-comment-input');
+    input.focus();
+
+    document.getElementById('deck-comment-cancel').addEventListener('click', closeCommentPopup);
+    document.getElementById('deck-comment-save').addEventListener('click', function () {
+      var note = input.value.trim();
+      if (!note) return;
+      fetch('/__api/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slideId: targetInfo.slideId,
+          file: targetInfo.file,
+          step: targetInfo.step,
+          selector: targetInfo.selector,
+          rect: targetInfo.rect,
+          text: targetInfo.text,
+          note: note,
+        }),
+      })
+        .then(function (r) { return r.json(); })
+        .then(function () {
+          closeCommentPopup();
+          showToast('코멘트 저장됨');
+          return fetchComments();
+        })
+        .catch(function () {
+          showToast('코멘트 저장 실패');
+        });
+    });
+  }
+
+  function renderCommentPinsAndList() {
+    syncOverlayTransform();
+    pinsLayer.innerHTML = '';
+    var info = getActiveSlideInfo();
+    var openCount = commentsData.filter(function (c) { return c.status === 'open'; }).length;
+    btnCopyPrompt.textContent = openCount > 0 ? '수정 지시 복사 (' + openCount + ')' : '수정 지시 복사';
+
+    var slideOpen = commentsData.filter(function (c) {
+      return c.slideId === info.slideId && c.status === 'open';
+    });
+
+    for (var i = 0; i < slideOpen.length; i++) {
+      (function (c, num) {
+        var pin = document.createElement('button');
+        pin.type = 'button';
+        pin.textContent = String(num);
+        pin.title = c.note;
+        pin.style.cssText =
+          'position:absolute;left:' +
+          ((c.rect && c.rect.x) || 20) +
+          'px;top:' +
+          ((c.rect && c.rect.y) || 20) +
+          'px;width:28px;height:28px;border-radius:50%;background:#E8590C;color:#FFF;' +
+          'border:2px solid #FFF;font-weight:700;font-size:14px;cursor:pointer;pointer-events:auto;' +
+          'transform:translate(-50%,-50%);box-shadow:0 4px 10px rgba(0,0,0,0.4);';
+        pin.addEventListener('click', function (e) {
+          e.stopPropagation();
+          toggleCommentsPanel(true, c.id);
+        });
+        pinsLayer.appendChild(pin);
+      })(slideOpen[i], i + 1);
+    }
+
+    if (commentsPanelOpen) {
+      cpList.innerHTML = '';
+      if (commentsData.length === 0) {
+        cpList.textContent = '등록된 코멘트가 없습니다.';
+        return;
+      }
+      for (var j = 0; j < commentsData.length; j++) {
+        (function (c) {
+          var item = document.createElement('div');
+          item.dataset.commentId = c.id;
+          item.style.cssText =
+            'background:#1E293B;border:1px solid ' +
+            (c.status === 'open' ? '#38BDF8' : '#334155') +
+            ';border-radius:8px;padding:10px;opacity:' +
+            (c.status === 'resolved' ? '0.6' : '1') +
+            ';';
+          var head = document.createElement('div');
+          head.style.cssText = 'display:flex;justify-content:space-between;font-size:12px;color:#94A3B8;margin-bottom:4px;';
+          head.textContent = c.id + ' · ' + c.slideId + ' (step ' + c.step + ') · ' + c.status;
+
+          var body = document.createElement('div');
+          body.style.cssText = 'color:#F8FAFC;margin-bottom:8px;white-space:pre-wrap;';
+          body.textContent = c.note;
+
+          var actions = document.createElement('div');
+          actions.style.cssText = 'display:flex;gap:8px;';
+
+          var goBtn = document.createElement('button');
+          goBtn.type = 'button';
+          goBtn.textContent = '이동';
+          goBtn.style.cssText = 'background:#334155;color:#E2E8F0;border:none;border-radius:5px;padding:4px 8px;cursor:pointer;font-size:12px;';
+          goBtn.addEventListener('click', function () {
+            var meta = window.Deck && window.Deck.meta ? window.Deck.meta() : { slides: [] };
+            var idx = -1;
+            for (var k = 0; k < meta.slides.length; k++) {
+              if (meta.slides[k].id === c.slideId) idx = k;
+            }
+            if (idx !== -1 && window.Deck) window.Deck.go(idx, c.step || 0, { animate: false });
+          });
+
+          var toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.textContent = c.status === 'open' ? '해결' : '다시 열기';
+          toggleBtn.style.cssText = 'background:#1D4FBF;color:#FFF;border:none;border-radius:5px;padding:4px 8px;cursor:pointer;font-size:12px;';
+          toggleBtn.addEventListener('click', function () {
+            var nextStatus = c.status === 'open' ? 'resolved' : 'open';
+            fetch('/__api/comments', {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: c.id, status: nextStatus }),
+            }).then(fetchComments);
+          });
+
+          actions.appendChild(goBtn);
+          actions.appendChild(toggleBtn);
+          item.appendChild(head);
+          item.appendChild(body);
+          item.appendChild(actions);
+          cpList.appendChild(item);
+        })(commentsData[j]);
+      }
+    }
+  }
+
+  function fetchComments() {
+    return fetch('/__api/comments')
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        commentsData = Array.isArray(data.comments) ? data.comments : [];
+        renderCommentPinsAndList();
+      })
+      .catch(function () {});
+  }
+
+  function toggleCommentsPanel(force, highlightId) {
+    var nextOpen = typeof force === 'boolean' ? force : !commentsPanelOpen;
+    closeSidePanels();
+    commentsPanelOpen = nextOpen;
+    commentsPanel.style.display = commentsPanelOpen ? 'flex' : 'none';
+    if (commentsPanelOpen) {
+      renderCommentPinsAndList();
+      if (highlightId) {
+        var el = cpList.querySelector('[data-comment-id="' + highlightId + '"]');
+        if (el) el.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  }
+
+  function updateModeBadge() {
+    var labels = [];
+    if (commentMode) labels.push('코멘트 모드 · 요소를 클릭해 메모 남기기 (C 종료)');
+    if (pickerActive) labels.push('SVG 피커 (Enter 복사, Esc 취소)');
+    if (overflowActive) labels.push('오버플로 표시 중 (O 종료)');
+    if (labels.length > 0) {
+      modeBadge.textContent = labels.join(' · ');
+      modeBadge.style.display = 'block';
+    } else {
+      modeBadge.style.display = 'none';
+    }
+    setBtnActive(btnComment, commentMode);
+    document.body.style.cursor = commentMode || pickerActive ? 'crosshair' : '';
+  }
+
+  btnComment.addEventListener('click', function () {
+    commentMode = !commentMode;
+    if (!commentMode) closeCommentPopup();
+    updateModeBadge();
+  });
+
+  // Close More menu when clicking outside
+  document.addEventListener('click', function (e) {
+    if (moreOpen && !moreMenu.contains(e.target) && e.target !== btnMore) {
+      setMoreOpen(false);
+    }
+  });
+
+  // Capture clicks for Comment Mode & SVG Picker Mode
+  document.addEventListener(
+    'click',
+    function (e) {
+      if (e.altKey || e.button !== 0) return;
+      if (rootUi.contains(e.target)) return;
+
+      if (pickerActive) {
+        var el = pickTargetElement(e.clientX, e.clientY);
+        if (!el) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        var stPt = toStageCoords(e.clientX, e.clientY);
+        var svg = el.closest ? el.closest('svg') : null;
+        if (!pickerSvg && svg) pickerSvg = svg;
+
+        if (e.shiftKey && pickerPoints.length > 0) {
+          var prev = pickerPoints[pickerPoints.length - 1];
+          var dx = stPt.x - prev.stageX;
+          var dy = stPt.y - prev.stageY;
+          var ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+          var dist = Math.hypot(dx, dy);
+          stPt.stageX = Math.round(prev.stageX + Math.cos(ang) * dist);
+          stPt.stageY = Math.round(prev.stageY + Math.sin(ang) * dist);
+        } else {
+          stPt = { stageX: stPt.x, stageY: stPt.y };
+        }
+
+        var vx = stPt.stageX;
+        var vy = stPt.stageY;
+        var targetSvg = pickerSvg || svg;
+        if (targetSvg) {
+          var vb = targetSvg.viewBox && targetSvg.viewBox.baseVal;
+          var svgRect = targetSvg.getBoundingClientRect();
+          if (vb && vb.width > 0 && svgRect.width > 0) {
+            var sr = getScaleAndRect();
+            var screenX = sr.rect.left + stPt.stageX * sr.k;
+            var screenY = sr.rect.top + stPt.stageY * sr.k;
+            vx = Math.round(vb.x + ((screenX - svgRect.left) / svgRect.width) * vb.width);
+            vy = Math.round(vb.y + ((screenY - svgRect.top) / svgRect.height) * vb.height);
+          }
+        }
+        pickerPoints.push({ stageX: stPt.stageX, stageY: stPt.stageY, x: vx, y: vy });
+        renderPickerPreview();
+        return;
+      }
+
+      if (commentMode) {
+        var target = pickTargetElement(e.clientX, e.clientY);
+        if (!target) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        var info = getActiveSlideInfo();
+        var sel = buildSelector(target, info.sec);
+        var r = toStageRect(target.getBoundingClientRect());
+        var text = (target.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+        openCommentPopup(e.clientX, e.clientY, {
+          slideId: info.slideId,
+          file: info.file,
+          step: info.step,
+          selector: sel,
+          rect: r,
+          text: text,
+        });
+      }
+    },
+    true
+  );
+
+  // Capture keyboard shortcuts for Inspector
+  window.addEventListener(
+    'keydown',
+    function (e) {
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) {
+        if (e.key === 'Escape') {
+          if (commentPopup) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            closeCommentPopup();
+            return;
+          }
+          if (
+            window.DeckPromptStudio &&
+            window.DeckPromptStudio.isOpen &&
+            window.DeckPromptStudio.isOpen() &&
+            t.closest &&
+            t.closest('#ds-prompt-drawer')
+          ) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            window.DeckPromptStudio.close();
+            return;
+          }
+        }
+        return;
+      }
+
+      if (pickerActive) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          pickerPoints.pop();
+          renderPickerPreview();
+          return;
+        }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          var ptsAttr = 'points="' + pickerPoints.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"';
+          copyText(ptsAttr);
+          showToast('SVG 좌표 복사됨: ' + ptsAttr);
+          setPickerActive(false);
+          return;
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          setPickerActive(false);
+          return;
+        }
+      }
+
+      if (e.key === 'Escape') {
+        if (window.DeckPromptStudio && window.DeckPromptStudio.isOpen && window.DeckPromptStudio.isOpen()) {
+          window.DeckPromptStudio.close();
+          return;
+        }
+        if (moreOpen) {
+          setMoreOpen(false);
+          return;
+        }
+        if (lastDragged) {
+          lastDragged.el.style.transform = lastDragged.origTransform;
+          lastDragged = null;
+          showToast('임시 이동 원복됨');
+          return;
+        }
+        if (commentPopup) {
+          closeCommentPopup();
+          return;
+        }
+        if (commentMode) {
+          commentMode = false;
+          updateModeBadge();
+          return;
+        }
+        if (presentMode) {
+          setPresentPreview(false);
+          return;
+        }
+      }
+
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === 'o' || e.key === 'O') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        overflowActive = !overflowActive;
+        moreOverflowBtn.textContent = overflowActive ? '✓ 오버플로 표시 (O)' : '오버플로 표시 (O)';
+        updateModeBadge();
+        renderOverflowMarkers();
+      } else if (e.key === 'k' || e.key === 'K') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setPickerActive(!pickerActive);
+      } else if (e.key === 'C' && e.shiftKey) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        toggleCommentsPanel();
+      } else if ((e.key === 'c' || e.key === 'C') && !e.shiftKey) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        commentMode = !commentMode;
+        if (!commentMode) closeCommentPopup();
+        updateModeBadge();
+      }
+    },
+    true
+  );
+
+  window.addEventListener('resize', function () {
+    syncOverlayTransform();
+    renderOverflowMarkers();
+    renderCommentPinsAndList();
+  });
+  window.addEventListener('deck:fit', function () {
+    syncOverlayTransform();
+    renderOverflowMarkers();
+    renderCommentPinsAndList();
+  });
+  window.addEventListener('deck:statechange', function () {
+    updateRailSelection();
+    renderOverflowMarkers();
+    renderCommentPinsAndList();
+    if (window.DeckPromptStudio && window.DeckPromptStudio.syncContext) {
+      window.DeckPromptStudio.syncContext();
+    }
+  });
+  window.addEventListener('deck:comments-changed', function () {
+    fetchComments();
+    if (window.DeckPromptStudio && window.DeckPromptStudio.syncContext) {
+      window.DeckPromptStudio.syncContext();
+    }
+  });
+
+  if (window.DeckPromptStudio && window.DeckPromptStudio.mount) {
+    window.DeckPromptStudio.mount({
+      rootUi: rootUi,
+      studioCtx: studioCtx,
+      getActiveSlideInfo: getActiveSlideInfo,
+      getOpenComments: function () {
+        return commentsData.filter(function (c) {
+          return c.status === 'open';
+        });
+      },
+      copyText: copyText,
+      showToast: showToast,
+      onOpen: function () {
+        closeSidePanels(true);
+        if (!presentMode && window.Deck && window.Deck.setInsets) {
+          window.Deck.setInsets({ left: RAIL_WIDTH, top: BAR_HEIGHT, right: 476, bottom: 0 });
+        }
+      },
+      onClose: function () {
+        if (!presentMode && window.Deck && window.Deck.setInsets) {
+          window.Deck.setInsets({ left: RAIL_WIDTH, top: BAR_HEIGHT, right: 0, bottom: 0 });
+        }
+      },
+    });
+  }
+
+  if (params.has('pick')) {
+    setPickerActive(true);
+  }
+
+  // Wait until Deck boot finishes to populate thumbnails and apply studio layout insets
+  function initStudioLayout() {
+    if (document.documentElement.dataset.deckReady === '1') {
+      if (window.Deck && window.Deck.setInsets) {
+        window.Deck.setInsets({ left: RAIL_WIDTH, top: BAR_HEIGHT, right: 0, bottom: 0 });
+      }
+      renderRail();
+      syncOverlayTransform();
+      fetchComments();
+    } else {
+      setTimeout(initStudioLayout, 30);
+    }
+  }
+  initStudioLayout();
+})();

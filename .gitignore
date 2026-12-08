@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.deck-cache/
+decks/
+examples/**/dist/
