@@ -77,8 +77,14 @@
       </div>
 
       <svg style="width: 100%; height: 610px" viewBox="0 0 980 560">
+        <!-- Ambient continuous flow rails -->
+        <path id="wf-bg-loop" class="flow-dash" d="M300 130 H680" stroke="rgba(56, 189, 248, 0.35)" stroke-width="3" fill="none" />
+        <path class="flow-dash" d="M360 435 H170 V190" stroke="rgba(34, 197, 94, 0.45)" stroke-width="3" fill="none" />
+
         <rect x="40" y="70" width="260" height="120" rx="14" fill="#17253D" stroke="#38BDF8" stroke-width="2.5" />
-        <text x="170" y="122" text-anchor="middle" fill="#38BDF8" font-size="22" font-weight="700">1. 홈 &amp; 뷰어</text>
+        <circle class="pulse-ring" cx="72" cy="96" r="10" fill="none" stroke="#22C55E" stroke-width="2" />
+        <circle cx="72" cy="96" r="5" fill="#22C55E" />
+        <text x="176" y="122" text-anchor="middle" fill="#38BDF8" font-size="22" font-weight="700">1. 홈 &amp; 뷰어</text>
         <text x="170" y="156" text-anchor="middle" fill="#E2E8F0" font-size="20">테마 조합 · 수정 지시 복사</text>
 
         <rect x="680" y="70" width="260" height="120" rx="14" fill="#17253D" stroke="#60A5FA" stroke-width="2.5" />
@@ -89,10 +95,19 @@
         <text x="500" y="424" text-anchor="middle" fill="#FDE047" font-size="22" font-weight="700">3. 실시간 반영 &amp; 빌드</text>
         <text x="500" y="460" text-anchor="middle" fill="#F8FAFC" font-size="20">SSE 리로드 → dist/deck.html</text>
 
+        <!-- Moving live telemetry packet on loop rail -->
+        <g class="mvg">
+          <circle r="7" fill="#38BDF8">
+            <animateMotion data-go="0" begin="indefinite" dur="2.6s" repeatCount="indefinite">
+              <mpath href="#wf-bg-loop" />
+            </animateMotion>
+          </circle>
+        </g>
+
         <!-- Step 1 route -->
         <path class="fi" data-s="1" d="M300 130 H656" stroke="#FFFFFF" stroke-width="14" fill="none" />
         <path id="wf-route-1" class="dr" data-s="1" pathLength="1" d="M300 130 H656" stroke="#1D4FBF" stroke-width="8" fill="none" />
-        <path class="cm" data-for-dr="wf-route-1" data-s="1" pathLength="1" d="M300 130 H656" stroke="#38BDF8" stroke-width="8" fill="none" />
+        <path class="cm-loop" data-for-dr="wf-route-1" data-s="1" pathLength="1" d="M300 130 H656" stroke="#38BDF8" stroke-width="8" fill="none" />
         <polygon class="arr" data-for-dr="wf-route-1" data-s="1" points="656,116 680,130 656,144" fill="#38BDF8" />
         <g class="after-dr" data-after-dr="wf-route-1" data-s="1">
           <rect x="380" y="54" width="220" height="44" rx="8" fill="#1D4FBF" />
@@ -102,12 +117,14 @@
         <!-- Step 2 route -->
         <path class="fi" data-s="2" d="M810 190 V435 H664" stroke="#FFFFFF" stroke-width="13" fill="none" />
         <path id="wf-route-2" class="dr" data-s="2" pathLength="1" d="M810 190 V435 H664" stroke="#E8590C" stroke-width="7" fill="none" />
-        <path class="cm" data-for-dr="wf-route-2" data-s="2" pathLength="1" d="M810 190 V435 H664" stroke="#FDBA74" stroke-width="7" fill="none" />
+        <path class="cm-loop" data-for-dr="wf-route-2" data-s="2" pathLength="1" d="M810 190 V435 H664" stroke="#FDBA74" stroke-width="7" fill="none" />
         <polygon class="arr" data-for-dr="wf-route-2" data-s="2" points="664,421 640,435 664,449" fill="#FDBA74" />
         <g class="after-dr" data-after-dr="wf-route-2" data-s="2">
           <rect x="706" y="292" width="208" height="44" rx="8" fill="#B45309" />
           <text x="810" y="321" text-anchor="middle" fill="#FFFFFF" font-size="19" font-weight="700">현재 슬라이드 보존 리로드</text>
         </g>
+
+        <text x="190" y="320" fill="#4ADE80" font-size="18" font-weight="700">0.2초 프리뷰 갱신 루프</text>
       </svg>
     </div>
 

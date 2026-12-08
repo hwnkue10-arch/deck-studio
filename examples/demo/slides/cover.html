@@ -15,20 +15,37 @@
     flex-direction: column;
     justify-content: space-between;
   }
+  .cover-bg-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
   .cover-top {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
   .badge {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     padding: 8px 20px;
     border-radius: 999px;
-    background: rgba(56, 189, 248, 0.16);
+    background: rgba(56, 189, 248, 0.14);
     border: 1px solid rgba(56, 189, 248, 0.45);
     color: #38BDF8;
     font-size: 20px;
     font-weight: 700;
+  }
+  .badge-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #22C55E;
   }
   .cover-logo {
     background: rgba(248, 250, 252, 0.95);
@@ -41,8 +58,16 @@
     height: 36px;
     width: auto;
   }
+  .cover-hero {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 48px;
+    align-items: center;
+  }
   .cover-main h1 {
-    font-size: 78px;
+    font-size: 74px;
     line-height: 1.16;
     margin: 0 0 24px;
     font-weight: 800;
@@ -53,13 +78,53 @@
     color: #38BDF8;
   }
   .cover-main p {
-    font-size: 28px;
+    font-size: 26px;
     color: #CBD5E1;
     line-height: 1.5;
     margin: 0;
-    max-width: 1320px;
   }
+  .hero-hud {
+    position: relative;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 28px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+  }
+  .hero-hud-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 19px;
+    font-weight: 700;
+    color: #38BDF8;
+  }
+  .hud-metric {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: rgba(30, 41, 59, 0.72);
+    border: 1px solid #243B5A;
+  }
+  .hud-metric span {
+    font-size: 20px;
+    color: #CBD5E1;
+  }
+  .hud-metric strong {
+    font-size: 26px;
+    font-family: var(--mono);
+    color: #F8FAFC;
+  }
+  .hud-metric strong.ok { color: #4ADE80; }
+  .hud-metric strong.warn { color: #FACC15; }
   .hint-row {
+    position: relative;
+    z-index: 2;
     display: flex;
     gap: 18px;
     flex-wrap: wrap;
@@ -88,23 +153,52 @@
 
 <section data-layout="bleed" data-footer="off" data-steps="0">
   <div class="cover-wrap">
+    <svg class="cover-bg-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+      <path class="flow-dash" d="M 1180 0 V 320 H 1920" stroke="rgba(56, 189, 248, 0.28)" stroke-width="2" fill="none" />
+      <path id="cov-signal" class="dr" data-s="0" pathLength="1" d="M 96 900 H 980 L 1140 760 H 1824" stroke="rgba(56, 189, 248, 0.26)" stroke-width="3" fill="none" />
+      <path class="cm-loop" data-for-dr="cov-signal" data-s="0" pathLength="1" d="M 96 900 H 980 L 1140 760 H 1824" stroke="#38BDF8" stroke-width="4" fill="none" />
+      <circle class="pulse-ring" cx="1140" cy="760" r="14" fill="none" stroke="#38BDF8" stroke-width="2.5" />
+      <circle cx="1140" cy="760" r="5" fill="#38BDF8" />
+    </svg>
+
     <div class="cover-top fu" data-s="0">
-      <span class="badge">deck-studio · 인터랙티브 사용 설명서</span>
+      <span class="badge"><i class="badge-dot pulse-ring"></i>deck-studio · HTML 키네틱 사용 설명서</span>
       <div class="cover-logo">
         <img src="assets/images/logo.svg" alt="deck-studio" />
       </div>
     </div>
 
-    <div class="cover-main fu" data-s="0" style="--d: 90ms">
-      <h1><em>AI 협업</em>과 <em>단일 HTML</em>을 잇는<br />deck-studio 완전 가이드</h1>
-      <p>코드는 AI 에이전트가 안전하게 편집하고, 사람은 브라우저에서 테마 조합·수정 지시·시각 검증·오프라인 배포를 한 번에 처리합니다.</p>
+    <div class="cover-hero">
+      <div class="cover-main fu" data-s="0" style="--d: 90ms">
+        <h1><em>AI 협업</em>과 <em>단일 HTML</em>을 잇는<br />deck-studio 완전 가이드</h1>
+        <p>정적인 PPT에서 불가능한 SVG 경로 주행·지속 모션·인터랙티브 차트를 AI가 코드로 제작하고, 사람은 브라우저에서 팔레트·코멘트·149종 스튜디오로 즉시 제어합니다.</p>
+      </div>
+
+      <aside class="hero-hud shimmer float-y fu" data-s="0" style="--d: 160ms">
+        <div class="hero-hud-title">
+          <span>LIVE HTML ENGINE</span>
+          <span style="color:#4ADE80">60 FPS SVG/CSS</span>
+        </div>
+        <div class="hud-metric">
+          <span>수정 지시 카드</span>
+          <strong class="num" data-count="149">149</strong>
+        </div>
+        <div class="hud-metric">
+          <span>HTML 지속 모션</span>
+          <strong class="ok">6종 내장</strong>
+        </div>
+        <div class="hud-metric">
+          <span>커서 확대 돋보기</span>
+          <strong class="warn">Z (2× Zoom)</strong>
+        </div>
+      </aside>
     </div>
 
-    <div class="hint-row fu" data-s="0" style="--d: 180ms">
+    <div class="hint-row fu" data-s="0" style="--d: 200ms">
       <div class="hint-pill"><span class="hint-key">Space / →</span> 다음 스텝·페이지</div>
-      <div class="hint-pill"><span class="hint-key">N</span> 발표자 대본 열기</div>
-      <div class="hint-pill"><span class="hint-key">G</span> 전체 장표 한눈에 보기</div>
-      <div class="hint-pill"><span class="hint-key">수정 지시 복사</span> 상단 버튼으로 130종 스튜디오 실행</div>
+      <div class="hint-pill"><span class="hint-key">Z</span> 커서 2× 돋보기 줌</div>
+      <div class="hint-pill"><span class="hint-key">N / G</span> 노트 · 전체 그리드</div>
+      <div class="hint-pill"><span class="hint-key">수정 지시 복사</span> 상단 버튼으로 149종 스튜디오 실행</div>
     </div>
   </div>
 </section>

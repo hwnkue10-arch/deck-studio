@@ -206,7 +206,7 @@
   var railList = document.createElement('div');
   railList.id = 'ds-rail-list';
   railList.style.cssText =
-    'flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px;';
+    'flex:1;overflow-y:auto;overflow-x:hidden;box-sizing:border-box;padding:10px;display:flex;flex-direction:column;gap:10px;';
 
   var railFoot = document.createElement('div');
   railFoot.style.cssText = 'padding:10px;border-top:1px solid #1E293B;background:#0F172A;';
@@ -255,6 +255,17 @@
       });
   });
 
+  function fitRailThumbs() {
+    var boxes = railList.querySelectorAll('.ds-rail-thumb-box');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var clone = box.querySelector('.ds-rail-thumb-clone');
+      if (!clone) continue;
+      var w = box.clientWidth || 168;
+      clone.style.transform = 'scale(' + (w / 1920).toFixed(6) + ')';
+    }
+  }
+
   function renderRail() {
     var meta = window.Deck && window.Deck.meta ? window.Deck.meta() : { title: '', slides: [] };
     deckTitleEl.textContent = meta.title || document.title || 'deck-studio';
@@ -270,22 +281,24 @@
       card.className = 'ds-rail-card';
       card.dataset.slideIndex = String(idx);
       card.style.cssText =
-        'position:relative;background:' +
+        'position:relative;width:100%;box-sizing:border-box;overflow:hidden;background:' +
         (isCurrent ? '#172554' : '#111827') +
         ';border:2px solid ' +
         (isCurrent ? '#38BDF8' : '#1E293B') +
         ';border-radius:8px;padding:6px;cursor:pointer;transition:border-color .15s ease;';
 
       var thumbBox = document.createElement('div');
+      thumbBox.className = 'ds-rail-thumb-box';
       thumbBox.style.cssText =
-        'position:relative;width:180px;height:101px;overflow:hidden;border-radius:4px;' +
+        'position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:4px;' +
         'background:var(--canvas);margin:0 auto;';
 
       var thumbClone = window.Deck && window.Deck.cloneSlideThumb ? window.Deck.cloneSlideThumb(idx) : null;
       if (thumbClone) {
+        thumbClone.classList.add('ds-rail-thumb-clone');
         thumbClone.style.cssText =
           'position:absolute;left:0;top:0;width:1920px;height:1080px;' +
-          'transform:scale(0.09375);transform-origin:0 0;opacity:1;visibility:visible;pointer-events:none;' +
+          'transform:scale(0.0875);transform-origin:0 0;opacity:1;visibility:visible;pointer-events:none;' +
           'background:var(--canvas);color:var(--ink);font-family:var(--font);';
         thumbBox.appendChild(thumbClone);
       }
@@ -409,6 +422,7 @@
       card.appendChild(moveBox);
       railList.appendChild(card);
     });
+    requestAnimationFrame(fitRailThumbs);
   }
 
   function updateRailSelection() {
@@ -604,7 +618,13 @@
     }
     copyAgentPrompt();
   });
-  document.getElementById('deck-cp-prompt').addEventListener('click', copyAgentPrompt);
+  document.getElementById('deck-cp-prompt').addEventListener('click', function () {
+    if (window.DeckPromptStudio && window.DeckPromptStudio.openWithComment) {
+      window.DeckPromptStudio.openWithComment(null);
+      return;
+    }
+    copyAgentPrompt();
+  });
 
   btnBuild.addEventListener('click', function () {
     showToast('HTML 빌드 중...');
@@ -1138,7 +1158,7 @@
           body.textContent = c.note;
 
           var actions = document.createElement('div');
-          actions.style.cssText = 'display:flex;gap:8px;';
+          actions.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
 
           var goBtn = document.createElement('button');
           goBtn.type = 'button';
@@ -1151,6 +1171,22 @@
               if (meta.slides[k].id === c.slideId) idx = k;
             }
             if (idx !== -1 && window.Deck) window.Deck.go(idx, c.step || 0, { animate: false });
+          });
+
+          var studioBtn = document.createElement('button');
+          studioBtn.type = 'button';
+          studioBtn.textContent = '스튜디오 지시';
+          studioBtn.style.cssText = 'background:#0F2942;color:#38BDF8;border:1px solid #0284C7;border-radius:5px;padding:4px 8px;cursor:pointer;font-size:12px;font-weight:700;';
+          studioBtn.addEventListener('click', function () {
+            var meta = window.Deck && window.Deck.meta ? window.Deck.meta() : { slides: [] };
+            var idx = -1;
+            for (var k = 0; k < meta.slides.length; k++) {
+              if (meta.slides[k].id === c.slideId) idx = k;
+            }
+            if (idx !== -1 && window.Deck) window.Deck.go(idx, c.step || 0, { animate: false });
+            if (window.DeckPromptStudio && window.DeckPromptStudio.openWithComment) {
+              window.DeckPromptStudio.openWithComment(c);
+            }
           });
 
           var toggleBtn = document.createElement('button');
@@ -1167,6 +1203,7 @@
           });
 
           actions.appendChild(goBtn);
+          actions.appendChild(studioBtn);
           actions.appendChild(toggleBtn);
           item.appendChild(head);
           item.appendChild(body);
@@ -1183,6 +1220,9 @@
       .then(function (data) {
         commentsData = Array.isArray(data.comments) ? data.comments : [];
         renderCommentPinsAndList();
+        if (window.DeckPromptStudio && window.DeckPromptStudio.syncContext) {
+          window.DeckPromptStudio.syncContext();
+        }
       })
       .catch(function () {});
   }
@@ -1411,6 +1451,7 @@
   );
 
   window.addEventListener('resize', function () {
+    fitRailThumbs();
     syncOverlayTransform();
     renderOverflowMarkers();
     renderCommentPinsAndList();
@@ -1440,6 +1481,23 @@
       rootUi: rootUi,
       studioCtx: studioCtx,
       getActiveSlideInfo: getActiveSlideInfo,
+      getSlides: function () {
+        var meta = window.Deck && window.Deck.meta ? window.Deck.meta() : { slides: [] };
+        return meta.slides || [];
+      },
+      goToSlide: function (idx, step) {
+        if (window.Deck && window.Deck.go) {
+          window.Deck.go(idx, step || 0, { animate: false });
+        }
+      },
+      setCommentMode: function (on) {
+        commentMode = Boolean(on);
+        if (!commentMode) closeCommentPopup();
+        updateModeBadge();
+      },
+      isCommentMode: function () {
+        return commentMode;
+      },
       getOpenComments: function () {
         return commentsData.filter(function (c) {
           return c.status === 'open';

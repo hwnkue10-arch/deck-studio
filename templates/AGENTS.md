@@ -3,14 +3,15 @@
 상세한 시각 디자인·레이아웃·모션·슬롯 규약은 [SLIDE_DESIGN_GUIDE.md](SLIDE_DESIGN_GUIDE.md)를 따릅니다.
 
 ## 1. 수정 반경 및 금지 사항
-- 사용자가 지정한 슬라이드 파일(`slides/<slug>.html`)만 읽고 수정합니다.
+- 사용자가 지정한 슬라이드 파일(`slides/<slug>.html`)만 읽고 수정합니다. (지시문에 `[수정 대상 범위 — 전체 덱]`이 명시된 경우에만 전체 슬라이드 및 `deck.json`을 다룹니다.)
 - `runtime/`, `cli/`, `dist/`, 다른 슬라이드 파일은 요청 없이 수정하지 않습니다.
 - 슬라이드 내부에 `<script>`, `on*=` 인라인 핸들러, `data:image/`·`data:font/` Base64 문자열, `<section>`의 `display: none`을 넣지 않습니다.
 - `runtime/plugins/` 파일은 사용자의 명시적 요청 없이 생성·수정하지 않습니다.
 
-## 2. 에셋 및 슬라이드 구조
+## 2. 에셋, 색상 리듬 및 HTML 전용 모션
 - 이미지·폰트·영상은 `assets/images/`, `assets/fonts/`에 두고 `assets/images/파일명` 경로로만 참조합니다.
-- 색상은 하드코딩 대신 `deck.json`에서 주입되는 CSS 변수(`var(--canvas)`, `var(--surface)`, `var(--ink)`, `var(--muted)`, `var(--line)`, `var(--accent)`, `var(--accent-2)`)를 우선 사용해 커스텀/다크 팔레트 일관성을 유지합니다.
+- **60-30-10 + 의미 4색 원칙:** 메인 색만 반복하지 말고 `var(--canvas)`, `var(--surface)`, `var(--ink)`, `var(--muted)`, `var(--line)`과 포인트 `var(--accent)`, `var(--accent-2)`, 의미 4색(`var(--ok)`, `var(--warn)`, `var(--hot)`, `var(--bad)`)을 역할에 맞게 배분합니다.
+- **PPT 불가 HTML 모션 적극 활용:** 단순 사각 카드 나열 대신 `.dr`, `.cm-loop`, `.flow-dash`, `.pulse-ring`, `.scan-beam`, `.float-y`, `data-count`, `<animateMotion data-go="K" begin="indefinite">` 중 장표 목적에 맞는 모션을 1~2종 적용합니다(`.dr`/`.cm`/`.cm-loop`에는 `pathLength="1"` 필수).
 - `standard` 레이아웃 장표에는 `<h1 slot="title">`과 `<p slot="source">`를 작성해 공통 헤더·푸터가 자동 조립되게 합니다.
 - 발표자 노트는 `<template class="slide-note">`에 일반 텍스트로 작성합니다.
 

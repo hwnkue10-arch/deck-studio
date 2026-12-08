@@ -356,7 +356,7 @@ export async function validateDeck(root) {
       const classTokens = classAttr ? classAttr.value.trim().split(/\s+/).filter(Boolean) : [];
 
       // E12_MISSING_PATH_LENGTH
-      if (classTokens.includes('dr') || classTokens.includes('cm')) {
+      if (classTokens.includes('dr') || classTokens.includes('cm') || classTokens.includes('cm-loop')) {
         const plAttr = attrMap.get('pathlength');
         if (!plAttr || plAttr.value.trim() !== '1') {
           const { line, col } = toLineCol(baseOffset + tag.start);

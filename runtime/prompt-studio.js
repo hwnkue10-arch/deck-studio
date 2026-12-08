@@ -374,6 +374,45 @@
       prompt: '앞뒤 슬라이드를 함께 확인해서 이전 장표와 레이아웃·열 분할이 연속 중복되지 않게 차별화하고, 발표 서사가 매끄럽게 이어지도록 도입·결론 문구를 조정해줘.',
     },
     {
+      id: 'intent-html-motion',
+      category: 'lay',
+      title: 'HTML 전용 지속 모션 주입',
+      tag: 'HTML Motion',
+      desc: 'PPT 불가 모션(.flow-dash·.cm-loop·.pulse-ring·SMIL·스캔빔) 적용',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-draw" viewBox="0 0 120 64">' +
+        '  <path class="ps-dr-bg" d="M12 44 C42 44, 42 18, 72 18 L108 18"/>' +
+        '  <path class="ps-hm-flow" d="M12 44 C42 44, 42 18, 72 18 L108 18"/>' +
+        '  <circle class="ps-hm-pulse" cx="104" cy="18" r="5"/>' +
+        '</svg>',
+      prompt: '정적 PPT처럼 보이지 않도록 HTML/SVG 전용 모션(.flow-dash 흐름 점선, .dr+.cm-loop 광선 코멧, .pulse-ring 비콘, .scan-beam, .float-y, <animateMotion data-go="K" begin="indefinite"> 등) 중 장표 성격에 맞는 움직임을 1~2종 효과적으로 삽입해줘.',
+    },
+    {
+      id: 'intent-color-rhythm',
+      category: 'lay',
+      title: '보조 · 의미 색상 확장',
+      tag: 'Color Rhythm',
+      desc: '단색 도배를 깨는 60-30-10 보조 포인트 & 의미 4색(--ok/warn/hot/bad) 배치',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-sem4">' +
+        '  <i class="s-ok"></i><i class="s-warn"></i><i class="s-hot"></i><i class="s-bad"></i>' +
+        '</div>',
+      prompt: '메인 액센트 한 색만 반복되는 단조로움을 깨고, 60-30-10 배색 원칙에 따라 보조색(--accent-2)·다크 포인트 서피스·의미 4색(--ok 정상, --warn 주의, --hot 경고, --bad 위험)을 적재적소에 분배해 시각 리듬을 살려줘(WCAG 대비 4.5:1+ 준수).',
+    },
+    {
+      id: 'intent-art-direction',
+      category: 'edit',
+      title: '스위스 에디토리얼 · 창의성 강화',
+      tag: 'Art Direction',
+      desc: '균등 3열 카드 나열 탈피, 과감한 타이포·그리드·시각 증거 중심 재구성',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-edit">' +
+        '  <div class="ps-ed-line"></div><div class="ps-ed-title"></div>' +
+        '  <div class="ps-ed-cols"><div class="ps-bx"></div><div class="ps-bx"></div></div>' +
+        '</div>',
+      prompt: '무난한 3열/4열 요약 카드 나열을 피하고, 과감한 디스플레이 타이포 대비·헤어라인 그리드·비대칭 여백·도면/차트 오버레이 등 스위스 에디토리얼 아트 디렉션으로 디자인 완성도와 창의성을 한 단계 끌어올려줘.',
+    },
+    {
       id: 'intent-concrete-case',
       category: 'story',
       title: '구체 사례 · 시나리오 추가',
@@ -1534,6 +1573,84 @@
         '</div>',
       prompt: '목록 항목들이 스텝에 따라 차례로 펼쳐지고 접히는 아코디언 형태로 화면 공간을 효율적으로 쓰면서 단계별 설명을 보여줘.',
     },
+    {
+      id: 'flow-dash-loop',
+      category: 'motion',
+      title: '지속 흐름선 (Flow Dash)',
+      tag: '.flow-dash',
+      desc: '데이터 파이프라인·통신망 선 위로 점선 흐름이 끊임없이 이동',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-draw" viewBox="0 0 120 64">' +
+        '  <path class="ps-hm-flow" d="M12 32 L108 32"/>' +
+        '  <circle class="ps-ar-n hi" cx="18" cy="32" r="5"/><circle class="ps-ar-n hi" cx="102" cy="32" r="5"/>' +
+        '</svg>',
+      prompt: '연결 파이프라인·버스 선(SVG path/line)에 .flow-dash(또는 반대 방향 .flow-dash-rev) 클래스를 적용해 데이터가 실시간 흐르는 듯한 지속 애니메이션을 넣어줘.',
+    },
+    {
+      id: 'comet-loop',
+      category: 'motion',
+      title: '반복 코멧 광선 (.cm-loop)',
+      tag: '.cm-loop',
+      desc: '본선(.dr) 위를 밝은 빛 꼬리가 주기적으로 순환하며 신호 방향 강조',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-draw" viewBox="0 0 120 64">' +
+        '  <path class="ps-dr-bg" d="M14 44 L54 20 L106 20"/>' +
+        '  <path class="ps-dr-fg" pathLength="1" d="M14 44 L54 20 L106 20"/>' +
+        '</svg>',
+      prompt: '핵심 경로(<path class="dr" id="route-1" pathLength="1">) 위에 <path class="cm-loop" pathLength="1" data-for-dr="route-1" ...>를 겹쳐 신호가 경로를 따라 주기적으로 순환하도록 연출해줘.',
+    },
+    {
+      id: 'smil-move-packet',
+      category: 'motion',
+      title: '경로 이동 패킷 (SMIL)',
+      tag: 'animateMotion',
+      desc: '스텝 진입 시 <animateMotion data-go>로 패킷·차량·커서가 궤도 주행',
+      thumbHtml:
+        '<svg class="ps-scn ps-svg-arch" viewBox="0 0 120 64">' +
+        '  <line class="ps-ar-l" x1="16" y1="32" x2="104" y2="32"/>' +
+        '  <rect class="ps-ar-n hi" x="10" y="20" width="22" height="24" rx="4"/>' +
+        '  <rect class="ps-ar-n" x="88" y="20" width="22" height="24" rx="4"/>' +
+        '  <circle class="ps-ar-pkt" cx="34" cy="32" r="3.5"/>' +
+        '</svg>',
+      prompt: 'SVG 내부에 <mpath href="#경로id"/>와 <animateMotion data-go="0" begin="indefinite" dur="2.4s" repeatCount="indefinite"/>를 적용해 패킷·제품·신호점이 실제 궤적을 따라 움직이게 해줘(E05 규칙: begin="indefinite" 필수).',
+    },
+    {
+      id: 'beacon-pulse-ring',
+      category: 'motion',
+      title: '비콘 · 레이더 펄스 링',
+      tag: '.pulse-ring',
+      desc: '라이브 거점·병목 지점·경보 포인트에 동심원 맥박 링 추가',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-pulsebeacon">' +
+        '  <span class="ps-pb-ring"></span><span class="ps-pb-core"></span>' +
+        '</div>',
+      prompt: '주목해야 할 상태 점·지도 핀·경고 마커에 .pulse-ring 클래스를 적용해 잔잔한 동심원 맥박 효과가 살아 숨쉬듯 표시되게 해줘.',
+    },
+    {
+      id: 'scan-beam-hud',
+      category: 'motion',
+      title: '스캔 빔 · 라이브 HUD',
+      tag: '.scan-beam',
+      desc: '화면 목업·도면·코드 패널 위를 은은한 스캔 광선이 훑고 지나감',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-scan">' +
+        '  <div class="ps-bx ps-sn-box"><div class="ps-sn-beam"></div></div>' +
+        '</div>',
+      prompt: '어두운 시스템 모니터·HMI·코드 프레임 내부에 <div class="scan-beam"></div> 또는 .shimmer 광택을 얹어 정적인 캡처가 아니라 살아있는 관제 화면처럼 연출해줘.',
+    },
+    {
+      id: 'halo-route-pins',
+      category: 'motion',
+      title: '할로 화살표 + 번호 핀',
+      tag: '.dr-halo',
+      desc: '복잡한 캡처·사진 위에 .dr-halo 밑선과 번호 배지(.mk-pin)로 동선 주석',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-callout">' +
+        '  <div class="ps-bx ps-co-img"></div>' +
+        '  <div class="ps-co-pin p1">1</div><div class="ps-co-pin p2">2</div>' +
+        '</div>',
+      prompt: '스크린샷·도면·사진 위 경로 선 아래에 .dr-halo(배경 분리 밑선)를 깔고, 각 거점에 .mk-pin 1·2·3 원형 번호 핀과 .after-dr 설명 라벨을 연동해줘.',
+    },
 
     // 7. visual (12)
     {
@@ -1785,10 +1902,61 @@
         '</div>',
       prompt: '장표 내 모든 수치에 .num 고정폭 클래스를 적용하고 소수점 자릿수·단위 표기·기준 시점과 하단 <p slot="source">를 일관되게 통일해줘.',
     },
+    {
+      id: 'semantic-4color',
+      category: 'polish',
+      title: '의미 4색 상태 배색',
+      tag: 'Semantic',
+      desc: '정상(--ok)·주의(--warn)·경고(--hot)·위험(--bad) 4색으로 상태 구분',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-sem4">' +
+        '  <i class="s-ok"></i><i class="s-warn"></i><i class="s-hot"></i><i class="s-bad"></i>' +
+        '</div>',
+      prompt: '모든 카드를 같은 브랜드 색으로 칠하지 말고 정상(--ok)·주의(--warn)·경고(--hot)·오류/병목(--bad) 4가지 의미 색상을 배지와 경계선·차트에 반영해 상태를 즉각 판독하게 해줘.',
+    },
+    {
+      id: 'secondary-accent-split',
+      category: 'polish',
+      title: '60-30-10 보조 포인트 확장',
+      tag: 'Palette',
+      desc: '중립 60 · 서피스 30 · 포인트 10(+--accent-2) 배분으로 단색 편중 해소',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-palette631">' +
+        '  <div class="p6"></div><div class="p3"></div><div class="p1"></div>' +
+        '</div>',
+      prompt: '단일 액센트 색만 쓰느라 단조로워지지 않도록 배경/중립 60% · 카드/패널 서피스(--surface) 30% · --accent 및 --accent-2 포인트 10% 비율로 색상 위계를 재분배해줘.',
+    },
+    {
+      id: 'dark-rhythm-break',
+      category: 'polish',
+      title: '다크 히어로 리듬 브레이크',
+      tag: 'Contrast',
+      desc: '밝은 장표 사이에 다크 서피스/풀블리드 전환을 배치해 시각 환기',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-invert">' +
+        '  <div class="ps-iv-l"></div><div class="ps-iv-r"></div>' +
+        '</div>',
+      prompt: '앞뒤 밝은 장표 흐름 속에서 청중 집중도를 환기할 수 있도록 이 슬라이드(또는 핵심 좌측 패널)를 딥 다크(#0B1222 / --header-bg) 서피스와 고대비 시안·화이트 타이포로 대비 전환해줘.',
+    },
+    {
+      id: 'chapter-color-coding',
+      category: 'polish',
+      title: '챕터별 서브 컬러 분화',
+      tag: 'Hue Shift',
+      desc: '도입·구조·구현·결과 등 챕터 맥락마다 상단 악센트 바·배지 온도감 변주',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-fourcol">' +
+        '  <div class="ps-bx fc1"></div><div class="ps-bx fc2"></div><div class="ps-bx fc3"></div><div class="ps-bx fc4"></div>' +
+        '</div>',
+      prompt: '현재 슬라이드가 속한 챕터(배경/설계/검증/결론) 성격이 색감으로도 직관 구분되도록 헤더 구분선·배지·차트 강조색에 테마와 조화되는 서브 컬러 변주(var(--accent-2), var(--ok), var(--warn) 등)를 적용해줘.',
+    },
   ];
 
   var drawerEl = null;
-  var activeScope = 'slide';
+  var activeScope = 'slide'; // 'slide' | 'select' | 'deck'
+  var selectedSlideIds = [];
+  var commentScopeFilter = 'scoped'; // 'scoped' | 'all'
+  var excludedCommentIds = [];
   var activeMode = 'intents';
   var activeCategory = 'all';
   var searchQuery = '';
@@ -1835,14 +2003,28 @@
       '.ps-slide-badge{font-size:11px;color:#CBD5E1;background:#1E293B;border:1px solid #334155;border-radius:999px;padding:2px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px;font-family:ui-monospace,Consolas,monospace;}',
       '.ps-close{background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:4px 9px;font-size:12px;cursor:pointer;}',
       '.ps-ctx{padding:8px 14px;background:#0B1325;border-bottom:1px solid #1E293B;display:flex;flex-direction:column;gap:6px;font-size:11px;color:#94A3B8;}',
-      '.ps-scope-bar{display:grid;grid-template-columns:1fr 1fr;gap:5px;}',
-      '.ps-scope-btn{background:#111C33;color:#94A3B8;border:1px solid #24324D;border-radius:7px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;text-align:center;}',
+      '.ps-scope-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}',
+      '.ps-scope-btn{background:#111C33;color:#94A3B8;border:1px solid #24324D;border-radius:7px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer;text-align:center;white-space:nowrap;}',
       '.ps-scope-btn.active{background:#0F2942;color:#38BDF8;border-color:#38BDF8;}',
-      '.ps-ctx-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}',
+      '.ps-page-picker{display:flex;gap:4px;flex-wrap:wrap;max-height:64px;overflow-y:auto;padding-top:2px;}',
+      '.ps-page-pill{background:#111C33;color:#CBD5E1;border:1px solid #24324D;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;max-width:165px;}',
+      '.ps-page-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      '.ps-page-pill.active{background:#1D4FBF;color:#FFFFFF;border-color:#38BDF8;}',
+      '.ps-page-pill.cur{box-shadow:0 0 0 1px rgba(56,189,248,0.5) inset;}',
+      '.ps-ctx-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between;}',
+      '.ps-ctx-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;flex:1;}',
       '.ps-ctx-path{font-family:ui-monospace,Consolas,monospace;color:#CBD5E1;overflow-wrap:anywhere;word-break:normal;}',
       '.ps-ctx-pill{display:inline-flex;align-items:center;gap:5px;background:#172554;border:1px solid #38BDF8;color:#E0F2FE;padding:2px 7px;border-radius:999px;font-size:11px;}',
       '.ps-ctx-pill button{background:none;border:none;color:#93C5FD;cursor:pointer;padding:0;font-size:12px;line-height:1;}',
       '.ps-ctx-chk{display:inline-flex;align-items:center;gap:5px;color:#FDE68A;cursor:pointer;font-size:11px;}',
+      '.ps-pin-btn{background:#1E293B;color:#38BDF8;border:1px solid #334155;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;}',
+      '.ps-pin-btn:hover{border-color:#38BDF8;background:#0F2942;}',
+      '.ps-cmt-flt{background:#111C33;color:#94A3B8;border:1px solid #24324D;border-radius:5px;padding:1px 6px;font-size:10px;cursor:pointer;}',
+      '.ps-cmt-flt.active{background:#0F2942;color:#FDE68A;border-color:#F59E0B;}',
+      '.ps-cmt-list{display:flex;flex-direction:column;gap:4px;max-height:84px;overflow-y:auto;background:#09101E;border:1px solid #1E293B;border-radius:7px;padding:5px 7px;}',
+      '.ps-cmt-row{display:flex;align-items:flex-start;gap:6px;font-size:10px;color:#E2E8F0;cursor:pointer;}',
+      '.ps-cmt-row input{margin-top:2px;flex-shrink:0;}',
+      '.ps-cmt-meta{color:#38BDF8;font-family:ui-monospace,Consolas,monospace;margin-right:4px;}',
       '.ps-controls{padding:10px 14px 8px;border-bottom:1px solid #1E293B;display:flex;flex-direction:column;gap:8px;}',
       '.ps-mode-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#09101E;padding:4px;border-radius:9px;border:1px solid #1E293B;}',
       '.ps-mode-btn{background:transparent;color:#94A3B8;border:none;border-radius:6px;padding:6px 6px;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s ease,color .15s ease;white-space:nowrap;}',
@@ -2504,6 +2686,35 @@
       '.ps-card:hover .ps-anim-draft .ps-bx,.ps-card.selected .ps-anim-draft .ps-bx{animation:dsPsFadeUp 1.5s ease infinite;border-color:#38BDF8;}',
       '.ps-card:hover .ps-anim-draft .dr2{animation-delay:.18s}.ps-card:hover .ps-anim-draft .dr3{animation-delay:.36s}.ps-card:hover .ps-anim-draft .dr4{animation-delay:.54s}',
 
+      '.ps-hm-flow{fill:none;stroke:#38BDF8;stroke-width:2.6;stroke-dasharray:8 6;}',
+      '.ps-card:hover .ps-hm-flow,.ps-card.selected .ps-hm-flow{animation:dsPsFlowDash 1.2s linear infinite;}',
+      '.ps-hm-pulse{fill:#FACC15;}',
+      '.ps-card:hover .ps-hm-pulse,.ps-card.selected .ps-hm-pulse{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-pulsebeacon{position:relative;}',
+      '.ps-pb-core{width:14px;height:14px;border-radius:50%;background:#38BDF8;position:relative;z-index:2;}',
+      '.ps-pb-ring{position:absolute;width:28px;height:28px;border-radius:50%;border:2px solid #38BDF8;opacity:.65;}',
+      '.ps-card:hover .ps-pb-ring,.ps-card.selected .ps-pb-ring{animation:dsPsPop 1.1s ease infinite alternate;}',
+
+      '.ps-anim-scan{padding:10px 18px;}',
+      '.ps-sn-box{width:100%;height:100%;position:relative;overflow:hidden;}',
+      '.ps-sn-beam{position:absolute;left:0;right:0;top:0;height:12px;background:linear-gradient(180deg,transparent,rgba(56,189,248,0.45),transparent);}',
+      '.ps-card:hover .ps-sn-beam,.ps-card.selected .ps-sn-beam{animation:dsPsCodeScan 1.4s ease-in-out infinite alternate;}',
+
+      '.ps-anim-sem4{gap:8px;}',
+      '.ps-anim-sem4 i{display:block;width:18px;height:28px;border-radius:5px;}',
+      '.s-ok{background:#15803D}.s-warn{background:#D99A06}.s-hot{background:#E8590C}.s-bad{background:#D62828}',
+      '.ps-card:hover .ps-anim-sem4 i,.ps-card.selected .ps-anim-sem4 i{animation:dsPsLift 1.1s ease infinite alternate;}',
+      '.ps-card:hover .ps-anim-sem4 .s-warn{animation-delay:.12s}.ps-card:hover .ps-anim-sem4 .s-hot{animation-delay:.24s}.ps-card:hover .ps-anim-sem4 .s-bad{animation-delay:.36s}',
+
+      '.ps-anim-palette631{gap:4px;padding:12px 16px;align-items:stretch;}',
+      '.ps-anim-palette631 .p6{flex:6;background:#334155;border-radius:4px;}',
+      '.ps-anim-palette631 .p3{flex:3;background:#0F2942;border:1px solid #38BDF8;border-radius:4px;}',
+      '.ps-anim-palette631 .p1{flex:1;background:#FACC15;border-radius:4px;}',
+      '.ps-card:hover .ps-anim-palette631 .p1,.ps-card.selected .ps-anim-palette631 .p1{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '@keyframes dsPsFlowDash{from{stroke-dashoffset:28}to{stroke-dashoffset:0}}',
+
       /* Keyframes */
       '@keyframes dsPsPop{from{transform:scale(0.96)}to{transform:scale(1.05)}}',
       '@keyframes dsPsLift{from{transform:translateY(3px);opacity:.75}to{transform:translateY(-2px);opacity:1}}',
@@ -2784,13 +2995,89 @@
     });
   }
 
+  function getTargetSlidesInfo() {
+    var allSlides = optsRef && optsRef.getSlides ? optsRef.getSlides() : [];
+    var info = optsRef && optsRef.getActiveSlideInfo ? optsRef.getActiveSlideInfo() : {};
+    var curId = info.slideId || (allSlides[0] && allSlides[0].id) || '';
+    if (activeScope === 'select') {
+      var picked = [];
+      for (var i = 0; i < allSlides.length; i++) {
+        if (selectedSlideIds.indexOf(allSlides[i].id) !== -1) {
+          picked.push({
+            no: i + 1,
+            id: allSlides[i].id,
+            title: allSlides[i].title || allSlides[i].id,
+            file: allSlides[i].file || 'slides/' + allSlides[i].id + '.html',
+          });
+        }
+      }
+      if (picked.length === 0 && curId) {
+        return {
+          allSlides: allSlides,
+          targets: [
+            {
+              no: info.no || 1,
+              id: curId,
+              title: (allSlides[(info.no || 1) - 1] && allSlides[(info.no || 1) - 1].title) || curId,
+              file: info.file || 'slides/' + curId + '.html',
+            },
+          ],
+        };
+      }
+      return { allSlides: allSlides, targets: picked };
+    }
+    var curSlideMeta = null;
+    for (var j = 0; j < allSlides.length; j++) {
+      if (allSlides[j].id === curId) {
+        curSlideMeta = allSlides[j];
+        break;
+      }
+    }
+    return {
+      allSlides: allSlides,
+      targets: [
+        {
+          no: info.no || 1,
+          id: curId,
+          title: (curSlideMeta && curSlideMeta.title) || curId || '현재 슬라이드',
+          file: info.file || (curSlideMeta && curSlideMeta.file) || 'slides/',
+          step: info.step || 0,
+        },
+      ],
+    };
+  }
+
+  function getFilteredOpenComments() {
+    var openComments = optsRef && optsRef.getOpenComments ? optsRef.getOpenComments() : [];
+    var useAll = activeScope === 'deck' || commentScopeFilter === 'all';
+    if (useAll) {
+      return { all: openComments, matching: openComments.slice() };
+    }
+    var targetInfo = getTargetSlidesInfo();
+    var targetIdSet = {};
+    targetInfo.targets.forEach(function (t) {
+      if (t.id) targetIdSet[t.id] = true;
+    });
+    var matching = openComments.filter(function (c) {
+      return Boolean(targetIdSet[c.slideId]);
+    });
+    return { all: openComments, matching: matching };
+  }
+
   function syncContext() {
     if (!drawerEl || !optsRef) return;
     var info = optsRef.getActiveSlideInfo ? optsRef.getActiveSlideInfo() : {};
     var slideNo = info.no || 1;
     var slideFile = info.file || 'slides/';
-    drawerEl.querySelector('#ds-ps-slide-badge').textContent =
-      activeScope === 'deck' ? '전체 덱 구성' : '#' + slideNo + ' · ' + slideFile;
+    var targetData = getTargetSlidesInfo();
+
+    var badgeText = '#' + slideNo + ' · ' + slideFile;
+    if (activeScope === 'deck') {
+      badgeText = '전체 덱 (' + (targetData.allSlides.length || 0) + '장)';
+    } else if (activeScope === 'select') {
+      badgeText = '선택 페이지 (' + targetData.targets.length + '장)';
+    }
+    drawerEl.querySelector('#ds-ps-slide-badge').textContent = badgeText;
 
     var ctxEl = drawerEl.querySelector('#ds-ps-context');
     ctxEl.innerHTML = '';
@@ -2800,6 +3087,7 @@
     scopeBar.className = 'ps-scope-bar';
     [
       { id: 'slide', label: '현재 페이지' },
+      { id: 'select', label: '페이지 선택' },
       { id: 'deck', label: '전체 덱 구성' },
     ].forEach(function (sc) {
       var btn = document.createElement('button');
@@ -2810,6 +3098,9 @@
       btn.addEventListener('click', function () {
         if (activeScope === sc.id) return;
         activeScope = sc.id;
+        if (activeScope === 'select' && selectedSlideIds.length === 0 && info.slideId) {
+          selectedSlideIds = [info.slideId];
+        }
         syncContext();
         renderModes();
         renderTabs();
@@ -2819,25 +3110,84 @@
     });
     ctxEl.appendChild(scopeBar);
 
+    if (activeScope === 'select') {
+      var pickerEl = document.createElement('div');
+      pickerEl.id = 'ds-ps-page-picker';
+      pickerEl.className = 'ps-page-picker';
+      targetData.allSlides.forEach(function (s, idx) {
+        var pill = document.createElement('button');
+        pill.type = 'button';
+        var isPicked = selectedSlideIds.indexOf(s.id) !== -1;
+        var isCur = s.id === info.slideId;
+        pill.className = 'ps-page-pill' + (isPicked ? ' active' : '') + (isCur ? ' cur' : '');
+        pill.dataset.slideId = s.id;
+        pill.title = '#' + (idx + 1) + ' ' + (s.title || s.id) + ' (' + s.file + ')';
+        var span = document.createElement('span');
+        span.textContent = '#' + (idx + 1) + ' ' + (s.title || s.id);
+        pill.appendChild(span);
+        pill.addEventListener('click', function () {
+          var pIdx = selectedSlideIds.indexOf(s.id);
+          if (pIdx === -1) selectedSlideIds.push(s.id);
+          else if (selectedSlideIds.length > 1) selectedSlideIds.splice(pIdx, 1);
+          if (optsRef.goToSlide) optsRef.goToSlide(idx, 0);
+          syncContext();
+        });
+        pickerEl.appendChild(pill);
+      });
+      ctxEl.appendChild(pickerEl);
+    }
+
     var rootRow = document.createElement('div');
     rootRow.className = 'ps-ctx-row';
+    var rootLeft = document.createElement('div');
+    rootLeft.className = 'ps-ctx-left';
     var rootLbl = document.createElement('span');
     rootLbl.textContent = '대상:';
     var rootVal = document.createElement('span');
     rootVal.className = 'ps-ctx-path';
     var rootPath = optsRef.studioCtx && optsRef.studioCtx.root ? optsRef.studioCtx.root + ' · ' : '';
-    rootVal.textContent =
-      activeScope === 'deck'
-        ? rootPath + '전체 덱 (deck.json + slides/*.html)'
-        : rootPath + slideFile + ' (#' + slideNo + ' · step ' + (info.step || 0) + ')';
-    rootRow.appendChild(rootLbl);
-    rootRow.appendChild(rootVal);
+    if (activeScope === 'deck') {
+      rootVal.textContent = rootPath + '전체 덱 (' + (targetData.allSlides.length || 0) + '장 · deck.json + slides/*.html)';
+    } else if (activeScope === 'select') {
+      rootVal.textContent =
+        rootPath +
+        targetData.targets
+          .map(function (t) {
+            return '#' + t.no + ' ' + t.file;
+          })
+          .join(', ');
+    } else {
+      rootVal.textContent = rootPath + '#' + slideNo + ' ' + slideFile + ' (step ' + (info.step || 0) + ')';
+    }
+    rootLeft.appendChild(rootLbl);
+    rootLeft.appendChild(rootVal);
+    rootRow.appendChild(rootLeft);
+
+    if (optsRef.setCommentMode) {
+      var pinBtn = document.createElement('button');
+      pinBtn.type = 'button';
+      pinBtn.id = 'ds-ps-pin-btn';
+      pinBtn.className = 'ps-pin-btn';
+      var isCmtOn = optsRef.isCommentMode && optsRef.isCommentMode();
+      pinBtn.textContent = isCmtOn ? '핀 찍기 켜짐 (C)' : '+ 핀 코멘트 찍기';
+      pinBtn.addEventListener('click', function () {
+        var nextOn = !(optsRef.isCommentMode && optsRef.isCommentMode());
+        optsRef.setCommentMode(nextOn);
+        if (nextOn && optsRef.showToast) {
+          optsRef.showToast('화면 위 수정할 요소를 클릭해 핀 코멘트를 남기세요');
+        }
+        syncContext();
+      });
+      rootRow.appendChild(pinBtn);
+    }
     ctxEl.appendChild(rootRow);
 
-    var openComments = optsRef.getOpenComments ? optsRef.getOpenComments() : [];
-    if ((activeScope === 'slide' && pickedElementSpec) || openComments.length > 0) {
+    var commentData = getFilteredOpenComments();
+    if ((activeScope === 'slide' && pickedElementSpec) || commentData.all.length > 0) {
       var extraRow = document.createElement('div');
       extraRow.className = 'ps-ctx-row';
+      var extraLeft = document.createElement('div');
+      extraLeft.className = 'ps-ctx-left';
 
       if (activeScope === 'slide' && pickedElementSpec) {
         var elPill = document.createElement('span');
@@ -2854,27 +3204,78 @@
         });
         elPill.appendChild(elTxt);
         elPill.appendChild(elClear);
-        extraRow.appendChild(elPill);
+        extraLeft.appendChild(elPill);
       }
 
-      if (openComments.length > 0) {
+      if (commentData.all.length > 0) {
         var chkLabel = document.createElement('label');
         chkLabel.className = 'ps-ctx-chk';
         var chk = document.createElement('input');
         chk.type = 'checkbox';
+        chk.id = 'ds-ps-inc-comments';
         chk.checked = includeComments;
         chk.addEventListener('change', function () {
           includeComments = chk.checked;
-          updatePreview();
+          syncContext();
         });
         var chkTxt = document.createElement('span');
-        chkTxt.textContent = '미해결 코멘트 ' + openComments.length + '건 포함';
+        chkTxt.textContent = '미해결 코멘트 (' + commentData.matching.length + '건)';
         chkLabel.appendChild(chk);
         chkLabel.appendChild(chkTxt);
-        extraRow.appendChild(chkLabel);
+        extraLeft.appendChild(chkLabel);
+
+        if (activeScope !== 'deck') {
+          var fltWrap = document.createElement('span');
+          fltWrap.style.cssText = 'display:inline-flex;gap:4px;';
+          [
+            { id: 'scoped', label: '대상 페이지만' },
+            { id: 'all', label: '전체 (' + commentData.all.length + ')' },
+          ].forEach(function (f) {
+            var fb = document.createElement('button');
+            fb.type = 'button';
+            fb.className = 'ps-cmt-flt' + (commentScopeFilter === f.id ? ' active' : '');
+            fb.textContent = f.label;
+            fb.addEventListener('click', function () {
+              commentScopeFilter = f.id;
+              syncContext();
+            });
+            fltWrap.appendChild(fb);
+          });
+          extraLeft.appendChild(fltWrap);
+        }
       }
 
+      extraRow.appendChild(extraLeft);
       ctxEl.appendChild(extraRow);
+    }
+
+    if (includeComments && commentData.matching.length > 0) {
+      var cmtListEl = document.createElement('div');
+      cmtListEl.id = 'ds-ps-comment-list';
+      cmtListEl.className = 'ps-cmt-list';
+      commentData.matching.forEach(function (c) {
+        var row = document.createElement('label');
+        row.className = 'ps-cmt-row';
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = excludedCommentIds.indexOf(c.id) === -1;
+        cb.addEventListener('change', function () {
+          var exIdx = excludedCommentIds.indexOf(c.id);
+          if (cb.checked && exIdx !== -1) excludedCommentIds.splice(exIdx, 1);
+          else if (!cb.checked && exIdx === -1) excludedCommentIds.push(c.id);
+          updatePreview();
+        });
+        var body = document.createElement('span');
+        var metaSpan = document.createElement('span');
+        metaSpan.className = 'ps-cmt-meta';
+        metaSpan.textContent = '[' + (c.file || c.slideId) + ' · s' + (c.step || 0) + ']';
+        body.appendChild(metaSpan);
+        body.appendChild(document.createTextNode(c.note || ''));
+        row.appendChild(cb);
+        row.appendChild(body);
+        cmtListEl.appendChild(row);
+      });
+      ctxEl.appendChild(cmtListEl);
     }
 
     updatePreview();
@@ -2882,34 +3283,51 @@
 
   function buildPromptText() {
     var info = optsRef && optsRef.getActiveSlideInfo ? optsRef.getActiveSlideInfo() : {};
-    var slideNo = info.no || 1;
-    var slideFile = info.file || 'slides/';
     var rootDir = optsRef && optsRef.studioCtx && optsRef.studioCtx.root ? optsRef.studioCtx.root : '';
-    var openComments = optsRef && optsRef.getOpenComments ? optsRef.getOpenComments() : [];
+    var targetData = getTargetSlidesInfo();
+    var commentData = getFilteredOpenComments();
+    var activeComments = includeComments
+      ? commentData.matching.filter(function (c) {
+          return excludedCommentIds.indexOf(c.id) === -1;
+        })
+      : [];
     var customText = drawerEl ? drawerEl.querySelector('#ds-ps-custom').value.trim() : '';
-
-    var hasSelected = selectedIds.length > 0;
-    var hasCustom = Boolean(customText);
-    var hasComments = includeComments && openComments.length > 0;
-    var hasPicked = activeScope === 'slide' && Boolean(pickedElementSpec);
-
-    if (!hasSelected && !hasCustom && !hasPicked && !hasComments) {
-      if (activeScope === 'deck') {
-        var deckBase =
-          (rootDir ? '발표자료 폴더: ' + rootDir + '\n' : '') +
-          '대상 범위: 전체 덱 (deck.json + slides/*.html 전체 구성/수정)\n이 발표자료의 전체 구성을 기획·수정해줘: ';
-        return { text: deckBase, count: 0 };
-      }
-      var base = (rootDir ? '발표자료 폴더: ' + rootDir + '\n' : '') + slideFile + ' (#' + slideNo + ') 이 페이지를 수정해줘: ';
-      return { text: base, count: 0 };
-    }
 
     var lines = [];
     if (rootDir) lines.push('발표자료 폴더: ' + rootDir);
+
     if (activeScope === 'deck') {
-      lines.push('대상 범위: 전체 덱 (deck.json + slides/*.html 전체 구성/수정)');
+      lines.push('[수정 대상 범위 — 전체 덱 (총 ' + (targetData.allSlides.length || 0) + '장)]');
+      lines.push('대상 파일: deck.json 및 slides/*.html 전체 구성/수정');
+    } else if (activeScope === 'select') {
+      lines.push('[수정 대상 페이지 (' + targetData.targets.length + '장) — 아래 지정 파일만 수정, 그 외 슬라이드 변경 금지]');
+      targetData.targets.forEach(function (t) {
+        lines.push('- #' + t.no + ' "' + t.title + '" -> ' + t.file);
+      });
     } else {
-      lines.push('대상 슬라이드: #' + slideNo + ' (' + slideFile + ', step ' + (info.step || 0) + ')');
+      var cur = targetData.targets[0] || {
+        no: info.no || 1,
+        title: '현재 슬라이드',
+        file: info.file || 'slides/',
+        step: info.step || 0,
+      };
+      lines.push('[수정 대상 페이지 — 아래 지정 파일만 수정, 다른 슬라이드 변경 금지]');
+      lines.push('- #' + cur.no + ' "' + cur.title + '" -> ' + cur.file + ' (현재 step ' + (cur.step || 0) + ')');
+    }
+
+    var hasSelected = selectedIds.length > 0;
+    var hasCustom = Boolean(customText);
+    var hasComments = activeComments.length > 0;
+    var hasPicked = activeScope === 'slide' && Boolean(pickedElementSpec);
+
+    if (!hasSelected && !hasCustom && !hasPicked && !hasComments) {
+      lines.push('');
+      lines.push(
+        activeScope === 'deck'
+          ? '위 발표자료 전체 구성을 기획·수정해 주세요: '
+          : '위 지정 페이지(파일)만 수정해 주세요: '
+      );
+      return { text: lines.join('\n'), count: 0 };
     }
 
     if (hasPicked) {
@@ -2946,8 +3364,8 @@
 
     if (hasComments) {
       lines.push('');
-      lines.push('[미해결 브라우저 코멘트 (' + openComments.length + '건)]');
-      openComments.forEach(function (c) {
+      lines.push('[연동된 미해결 코멘트 (' + activeComments.length + '건)]');
+      activeComments.forEach(function (c) {
         var cr = c.rect || { x: 0, y: 0, w: 0, h: 0 };
         lines.push(
           '- [' +
@@ -2973,7 +3391,9 @@
     }
 
     lines.push('');
-    lines.push('위 내용을 반영한 뒤 validate 및 시각 확인까지 진행해 주세요.');
+    lines.push(
+      '공통 기준: deck.json 테마 CSS 변수(--canvas, --surface, --ink, --accent, --ok, --warn, --hot)를 유지하고, 정적 PPT 카드 나열 대신 HTML/SVG 선언형 모션(.dr, .cm-loop, .flow-dash, .pulse-ring, data-count 등)과 명확한 시각 위계를 적용한 뒤 node cli/deck.mjs validate로 오류 0건을 확인해 주세요.'
+    );
     return { text: lines.join('\n'), count: selectedIds.length };
   }
 
@@ -3046,6 +3466,7 @@
     drawerEl.querySelector('#ds-ps-clear').addEventListener('click', function () {
       selectedIds = [];
       pickedElementSpec = null;
+      excludedCommentIds = [];
       drawerEl.querySelector('#ds-ps-custom').value = '';
       renderGrid();
       renderSelectedPills();
@@ -3086,12 +3507,30 @@
     syncContext();
   }
 
+  function openWithComment(comment) {
+    includeComments = true;
+    if (comment && comment.id) {
+      activeScope = 'slide';
+      commentScopeFilter = 'scoped';
+      var idx = excludedCommentIds.indexOf(comment.id);
+      if (idx !== -1) excludedCommentIds.splice(idx, 1);
+    } else {
+      commentScopeFilter = 'all';
+    }
+    previewOpen = true;
+    open();
+    renderModes();
+    renderTabs();
+    renderGrid();
+  }
+
   window.DeckPromptStudio = {
     mount: function (opts) {
       if (drawerEl) return;
       createDrawer(opts || {});
     },
     open: open,
+    openWithComment: openWithComment,
     close: close,
     toggle: toggle,
     isOpen: isOpen,

@@ -93,6 +93,29 @@
     color: #F8FAFC;
     border-color: #334155;
   }
+  .rhythm-bar {
+    height: 18px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    border: 1px solid var(--line);
+  }
+  .r-60 { width: 60%; background: #CBD5E1; }
+  .r-30 { width: 30%; background: #1E293B; }
+  .r-10 { width: 10%; background: var(--accent); }
+  .sem4-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .sem-chip {
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+    text-align: center;
+  }
 </style>
 
 <section data-steps="2">
@@ -100,7 +123,7 @@
   <p slot="source">Studio Hub (http://127.0.0.1:3000/) · cli/lib/palette.mjs 로컬 색상 매핑 엔진</p>
 
   <div class="safe bento-theme">
-    <article class="b-card accent fu" data-s="0">
+    <article class="b-card accent shimmer fu" data-s="0">
       <div>
         <span class="b-kicker">01 · URL · HEX · CSS 그대로 붙여넣기</span>
         <h2>Color Hunt / Coolors 링크 지원</h2>
@@ -138,11 +161,19 @@
 
     <article class="b-card fu" data-s="2">
       <div>
-        <span class="b-kicker">04 · 가독성 안전장치 &amp; 즉시 적용</span>
-        <h2>WCAG 4.5:1 대비 보정 + 기존 덱 덮어쓰기</h2>
-        <p>파스텔이나 어두운 색을 넣어도 본문·헤더 글씨가 깨지지 않게 자동 보정되며, 기존 덱에도 즉시 적용됩니다.</p>
+        <span class="b-kicker">04 · 60-30-10 + 의미 4색 확장 규칙</span>
+        <h2>단색 도배 없이 WCAG 대비 + 보조색 확장</h2>
+        <p>메인 색(--accent)만 반복하지 않고 60-30-10 비율과 의미 4색을 자동 분배해 가독성과 리듬을 동시에 지킵니다.</p>
       </div>
-      <div class="code-pill">--canvas · --surface · --header-bg · --accent</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="rhythm-bar sx" data-s="2"><span class="r-60"></span><span class="r-30"></span><span class="r-10"></span></div>
+        <div class="sem4-row">
+          <span class="sem-chip" style="background:var(--ok)">정상 --ok</span>
+          <span class="sem-chip" style="background:var(--warn);color:#1B1400">주의 --warn</span>
+          <span class="sem-chip" style="background:var(--hot)">경고 --hot</span>
+          <span class="sem-chip" style="background:var(--bad)">위험 --bad</span>
+        </div>
+      </div>
     </article>
   </div>
 </section>

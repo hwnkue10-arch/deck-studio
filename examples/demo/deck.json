@@ -31,7 +31,7 @@
     { "id": "cover", "file": "slides/cover.html", "chapter": "도입", "title": "사용 설명서 표지" },
     { "id": "workflow", "file": "slides/workflow.html", "chapter": "핵심 원리", "title": "단방향 작업 흐름" },
     { "id": "theme-hub", "file": "slides/theme-hub.html", "chapter": "1단계 · 홈", "title": "외부 팔레트·테마 어댑터" },
-    { "id": "prompt-studio", "file": "slides/prompt-studio.html", "chapter": "2단계 · AI 지시", "title": "전체 덱 & 130종 수정 스튜디오" },
+    { "id": "prompt-studio", "file": "slides/prompt-studio.html", "chapter": "2단계 · AI 지시", "title": "페이지 지정 · 코멘트 & 149종 스튜디오" },
     { "id": "inspector-tools", "file": "slides/inspector-tools.html", "chapter": "3단계 · 정밀 편집", "title": "스포트라이트 · Alt+클릭 · 코멘트" },
     { "id": "visual-power", "file": "slides/visual-power.html", "chapter": "4단계 · 시각화", "title": "차트 & 플러그인 활용" },
     { "id": "shortcuts-build", "file": "slides/shortcuts-build.html", "chapter": "5단계 · 발표/빌드", "title": "단축키 & 단일 HTML 저장" },

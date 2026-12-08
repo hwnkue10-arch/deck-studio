@@ -353,6 +353,185 @@ svg tspan {
   }
 }
 
+/* HTML-Native Continuous Motion Primitives */
+.cm-loop {
+  stroke-dasharray: 0.16 3;
+  stroke-dashoffset: 0.2;
+  opacity: 0;
+}
+
+.cm-loop.in {
+  animation: deck-cm-loop var(--cm-ms, 2.2s) linear var(--d, 0ms) infinite;
+}
+
+@keyframes deck-cm-loop {
+  0% {
+    opacity: 0.95;
+    stroke-dashoffset: 0.2;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -1.05;
+  }
+}
+
+.flow-dash {
+  stroke-dasharray: var(--flow-dash, 10 8);
+  animation: deck-flow-dash var(--flow-ms, 1.8s) linear infinite;
+}
+
+.flow-dash-rev {
+  stroke-dasharray: var(--flow-dash, 10 8);
+  animation: deck-flow-dash var(--flow-ms, 1.8s) linear infinite reverse;
+}
+
+@keyframes deck-flow-dash {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: deck-pulse-ring var(--pulse-ms, 2.2s) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+@keyframes deck-pulse-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.breathe {
+  animation: deck-breathe var(--breathe-ms, 3s) ease-in-out infinite alternate;
+}
+
+@keyframes deck-breathe {
+  from {
+    opacity: 0.65;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+}
+
+.float-y {
+  animation: deck-float-y var(--float-ms, 3.6s) ease-in-out infinite alternate;
+}
+
+@keyframes deck-float-y {
+  from {
+    transform: translateY(-5px);
+  }
+  to {
+    transform: translateY(5px);
+  }
+}
+
+.scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 44px;
+  background: linear-gradient(180deg, transparent 0%, rgba(56, 189, 248, 0.16) 50%, transparent 100%);
+  pointer-events: none;
+  animation: deck-scan-beam var(--scan-ms, 3.4s) ease-in-out infinite;
+}
+
+@keyframes deck-scan-beam {
+  0% {
+    top: -12%;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 102%;
+    opacity: 0;
+  }
+}
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.14) 50%, transparent 75%);
+  transform: translateX(-110%);
+  pointer-events: none;
+  animation: deck-shimmer var(--shimmer-ms, 4.2s) ease-in-out infinite;
+}
+
+@keyframes deck-shimmer {
+  0%,
+  35% {
+    transform: translateX(-110%);
+  }
+  75%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+.dr-halo {
+  stroke: var(--surface, #FFFFFF);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.mk-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface, #FFFFFF);
+  border: 3px solid var(--accent, #1D4FBF);
+  color: var(--accent, #1D4FBF);
+  font-family: var(--mono);
+  font-size: 19px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(15, 27, 51, 0.16);
+}
+
+.mv,
+.mvg {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.mv.run,
+.mvg.run {
+  opacity: 1;
+}
+
 .arr {
   opacity: 0;
   transition: opacity 0.25s ease calc(var(--d, 0ms) + var(--arr-ms, 600ms));
@@ -394,15 +573,40 @@ html.still * {
   animation: none !important;
 }
 
-html.still .cm {
+html.still .cm,
+html.still .cm-loop,
+html.still .scan-beam,
+html.still .pulse-ring {
   visibility: hidden;
 }
 
+html.still .shimmer::after,
+html.no-anim .shimmer::after {
+  display: none !important;
+  animation: none !important;
+}
+
+html.still .float-y,
+html.still .breathe,
+html.still .flow-dash,
+html.still .flow-dash-rev {
+  animation: none !important;
+  transform: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .cm {
+  .cm,
+  .cm-loop,
+  .scan-beam,
+  .pulse-ring {
     visibility: hidden;
   }
-  * {
+  .shimmer::after {
+    display: none !important;
+  }
+  *,
+  *::after {
+    animation: none !important;
     transition-duration: 0s !important;
   }
 }
@@ -839,8 +1043,21 @@ html.presenter-mode #deck-notes {
   }
 
   .cm,
+  .cm-loop,
+  .scan-beam,
+  .pulse-ring,
   [data-deck-ui],
   .spot {
+    display: none !important;
+  }
+  .float-y,
+  .breathe,
+  .flow-dash,
+  .flow-dash-rev {
+    animation: none !important;
+    transform: none !important;
+  }
+  .shimmer::after {
     display: none !important;
   }
 
