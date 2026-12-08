@@ -356,6 +356,140 @@ export function deleteSlide(root, targetId) {
   return { deletedId: targetId, remaining: deck.slides.length };
 }
 
+function buildPluginPresetSource(plugName, preset) {
+  const safeName = JSON.stringify(plugName);
+  if (preset === 'roi-slider') {
+    return (
+      `window.DeckPlugins = window.DeckPlugins || {};\n` +
+      `window.DeckPlugins[${safeName}] = {\n` +
+      `  mount(sec) {\n` +
+      `    const range = sec.querySelector('[data-roi-input]');\n` +
+      `    const out = sec.querySelector('[data-roi-out]');\n` +
+      `    if (!range) return;\n` +
+      `    const update = () => {\n` +
+      `      const v = Number(range.value || 0);\n` +
+      `      if (out) out.textContent = String(Math.round(v * 2.4));\n` +
+      `    };\n` +
+      `    update();\n` +
+      `    range.addEventListener('input', update);\n` +
+      `    sec.__deckPluginCleanups = [() => range.removeEventListener('input', update)];\n` +
+      `  },\n` +
+      `  unmount(sec) {\n` +
+      `    (sec.__deckPluginCleanups || []).forEach((fn) => fn());\n` +
+      `    sec.__deckPluginCleanups = [];\n` +
+      `  },\n` +
+      `};\n`
+    );
+  }
+  if (preset === 'before-after') {
+    return (
+      `window.DeckPlugins = window.DeckPlugins || {};\n` +
+      `window.DeckPlugins[${safeName}] = {\n` +
+      `  mount(sec) {\n` +
+      `    const range = sec.querySelector('[data-ba-range]');\n` +
+      `    const over = sec.querySelector('[data-ba-overlay]');\n` +
+      `    const handle = sec.querySelector('[data-ba-handle]');\n` +
+      `    if (!range) return;\n` +
+      `    const update = () => {\n` +
+      `      const v = Math.max(0, Math.min(100, Number(range.value || 50)));\n` +
+      `      if (over) over.style.clipPath = 'inset(0 ' + (100 - v) + '% 0 0)';\n` +
+      `      if (handle) handle.style.left = v + '%';\n` +
+      `    };\n` +
+      `    update();\n` +
+      `    range.addEventListener('input', update);\n` +
+      `    sec.__deckPluginCleanups = [() => range.removeEventListener('input', update)];\n` +
+      `  },\n` +
+      `  unmount(sec) {\n` +
+      `    (sec.__deckPluginCleanups || []).forEach((fn) => fn());\n` +
+      `    sec.__deckPluginCleanups = [];\n` +
+      `  },\n` +
+      `};\n`
+    );
+  }
+  // default: 'tabs-chart'
+  return (
+    `window.DeckPlugins = window.DeckPlugins || {};\n` +
+    `window.DeckPlugins[${safeName}] = {\n` +
+    `  mount(sec) {\n` +
+    `    const btns = Array.from(sec.querySelectorAll('[data-tab]'));\n` +
+    `    const panels = Array.from(sec.querySelectorAll('[data-tab-panel]'));\n` +
+    `    if (btns.length === 0) return;\n` +
+    `    const selectTab = (key) => {\n` +
+    `      btns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === key));\n` +
+    `      panels.forEach((p) => {\n` +
+    `        const match = p.getAttribute('data-tab-panel') === key;\n` +
+    `        p.style.display = match ? '' : 'none';\n` +
+    `      });\n` +
+    `    };\n` +
+    `    const cleanups = btns.map((b) => {\n` +
+    `      const fn = () => selectTab(b.getAttribute('data-tab'));\n` +
+    `      b.addEventListener('click', fn);\n` +
+    `      return () => b.removeEventListener('click', fn);\n` +
+    `    });\n` +
+    `    selectTab(btns[0].getAttribute('data-tab'));\n` +
+    `    sec.__deckPluginCleanups = cleanups;\n` +
+    `  },\n` +
+    `  unmount(sec) {\n` +
+    `    (sec.__deckPluginCleanups || []).forEach((fn) => fn());\n` +
+    `    sec.__deckPluginCleanups = [];\n` +
+    `  },\n` +
+    `};\n`
+  );
+}
+
+/**
+ * Scaffold a new interactive plugin under runtime/plugins/<name>.js and register it in deck.json.
+ */
+export function scaffoldPlugin(root, { name = '', preset = 'tabs-chart' } = {}) {
+  const deckJsonPath = path.join(root, 'deck.json');
+  if (!fs.existsSync(deckJsonPath)) {
+    throw new Error(`deck.json을 찾을 수 없습니다: ${deckJsonPath}`);
+  }
+  const deck = readJson(deckJsonPath);
+  const pluginsDir = path.join(root, 'runtime', 'plugins');
+  fs.mkdirSync(pluginsDir, { recursive: true });
+
+  const used = new Set(Array.isArray(deck.plugins) ? deck.plugins.map((p) => String(p).trim()) : []);
+  for (const ent of fs.readdirSync(pluginsDir, { withFileTypes: true })) {
+    if (ent.isFile() && ent.name.endsWith('.js')) {
+      used.add(ent.name.slice(0, -3));
+    }
+  }
+
+  let base = String(name || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  if (!/^[a-z]/.test(base)) base = base ? `widget-${base}` : '';
+  let plugName = base && SLUG_RE.test(base) && !used.has(base) ? base : '';
+  if (!plugName) {
+    const prefix = base || 'widget';
+    let n = 1;
+    while (used.has(`${prefix}-${n}`)) n += 1;
+    plugName = `${prefix}-${n}`;
+  }
+
+  const safePreset = ['tabs-chart', 'roi-slider', 'before-after'].includes(preset)
+    ? preset
+    : 'tabs-chart';
+  const relFile = `runtime/plugins/${plugName}.js`;
+  const absFile = path.join(root, relFile);
+  fs.writeFileSync(absFile, buildPluginPresetSource(plugName, safePreset), 'utf8');
+
+  if (!Array.isArray(deck.plugins)) deck.plugins = [];
+  if (!deck.plugins.includes(plugName)) {
+    deck.plugins.push(plugName);
+  }
+  fs.writeFileSync(deckJsonPath, JSON.stringify(deck, null, 2) + '\n', 'utf8');
+
+  return {
+    name: plugName,
+    file: relFile,
+    preset: safePreset,
+    snippet: `<section data-steps="0" data-plugin="${plugName}">`,
+  };
+}
+
 function readToolVersion(toolDir) {
   const versionFile = path.join(toolDir, 'cli', 'version.mjs');
   if (!fs.existsSync(versionFile)) {

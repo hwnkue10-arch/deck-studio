@@ -10,8 +10,9 @@
 
 ## 2. 에셋, 색상 리듬 및 HTML 전용 모션
 - 이미지·폰트·영상은 `assets/images/`, `assets/fonts/`에 두고 `assets/images/파일명` 경로로만 참조합니다.
-- **60-30-10 + 의미 4색 원칙:** 메인 색만 반복하지 말고 `var(--canvas)`, `var(--surface)`, `var(--ink)`, `var(--muted)`, `var(--line)`과 포인트 `var(--accent)`, `var(--accent-2)`, 의미 4색(`var(--ok)`, `var(--warn)`, `var(--hot)`, `var(--bad)`)을 역할에 맞게 배분합니다.
-- **PPT 불가 HTML 모션 적극 활용:** 단순 사각 카드 나열 대신 `.dr`, `.cm-loop`, `.flow-dash`, `.pulse-ring`, `.scan-beam`, `.float-y`, `data-count`, `<animateMotion data-go="K" begin="indefinite">` 중 장표 목적에 맞는 모션을 1~2종 적용합니다(`.dr`/`.cm`/`.cm-loop`에는 `pathLength="1"` 필수).
+- **60-30-10 + 파생 테마 & 의미 4색 원칙:** 고정 `#HEX` 남용(`W16`)을 피하고 `var(--canvas)`, `var(--surface)`, `var(--surface-dark)`, `var(--surface-dark-2)`, `var(--surface-tint)`, `var(--accent-soft)`, `var(--ink)`, `var(--ink-on-dark)`, `var(--accent)`, `var(--accent-2)`, 의미 4색(`var(--ok)`, `var(--warn)`, `var(--hot)`, `var(--bad)`)을 역할에 맞게 배분합니다.
+- **PPT 불가 HTML 모션 · 입체 레이어 · SVG 라벨 보호:** 단순 목록 나열(`W17`/`W18`) 대신 `.dr`, `.cm-loop`, `.flow-dash`, `.pulse-ring`, `.scan-beam`, `.hero-wedge`, `.float-callout`, `.morph-card`, `<animateMotion data-go="K" begin="indefinite">` 중 목적에 맞는 연출을 적용합니다. SVG 차트 수치 `<text>`는 항상 선/곡선보다 나중에 그리고(`.svg-label` — 런타임 자동 배경·두께 헤일로 계산 + 24px 이상 이격) 선에 가리지 않게 유지합니다(`W19`). 인터랙션 제어 요소에는 `data-interactive`를 붙이고, 필요 시 `data-transition="fade|slide|lift|zoom|wipe|blur|none"`(또는 `deck.json` `transition`)으로 스토리 리듬에 맞는 페이지 전환을 배치합니다.
+- **여백 균형 *(권장)*:** 카드·패널 내부가 텍스트 요약으로 과도하게 비어 보일 때는 문장을 늘리기보다 맥락에 맞는 기하학 인포그래픽·미니 도식·단색 SVG 아이콘 등으로 자연스럽게 보완하는 것을 권장합니다(단, 의도적 여백이 효과적인 표지·미니멀 장표에서는 자유롭게 판단).
 - `standard` 레이아웃 장표에는 `<h1 slot="title">`과 `<p slot="source">`를 작성해 공통 헤더·푸터가 자동 조립되게 합니다.
 - 발표자 노트는 `<template class="slide-note">`에 일반 텍스트로 작성합니다.
 

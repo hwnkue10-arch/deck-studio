@@ -6,9 +6,12 @@ import { stripBom, toPosix } from './util.mjs';
 export const DEFAULT_FONT_STACK =
   '"Pretendard", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
 
+const VALID_TRANSITIONS = new Set(['fade', 'slide', 'lift', 'zoom', 'wipe', 'blur', 'none']);
+
 const DEFAULT_CONFIG = {
   title: 'Untitled Deck',
   lang: 'ko',
+  transition: 'fade',
   viewport: { width: 1920, height: 1080 },
   theme: {
     visualLanguage: 'executive-cool-corporate',
@@ -98,6 +101,10 @@ export function loadManifest(root) {
   const config = {
     title: typeof raw.title === 'string' && raw.title.trim() ? raw.title : DEFAULT_CONFIG.title,
     lang: typeof raw.lang === 'string' && raw.lang.trim() ? raw.lang : DEFAULT_CONFIG.lang,
+    transition:
+      typeof raw.transition === 'string' && VALID_TRANSITIONS.has(raw.transition)
+        ? raw.transition
+        : DEFAULT_CONFIG.transition,
     viewport: { ...DEFAULT_CONFIG.viewport, ...(raw.viewport || {}) },
     theme: { ...DEFAULT_CONFIG.theme, ...userTheme },
     userTheme,
@@ -185,6 +192,8 @@ export function loadManifest(root) {
       absFile,
       chapter: typeof entry.chapter === 'string' ? entry.chapter : '',
       title: typeof entry.title === 'string' ? entry.title : id,
+      transition:
+        typeof entry.transition === 'string' && VALID_TRANSITIONS.has(entry.transition) ? entry.transition : '',
       manifestError: slideError,
     });
   }

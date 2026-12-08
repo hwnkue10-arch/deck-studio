@@ -640,3 +640,32 @@ export function sanitizeThemePatch(raw) {
 
   return clean;
 }
+
+/**
+ * Derive harmonious dark/tinted/soft CSS tokens from any theme so dark hero panels
+ * and subtle tints stay aligned when the user switches palettes.
+ */
+export function deriveExtendedTokens(theme = {}) {
+  const baseBg = normalizeHex(theme.headerBg) || normalizeHex(theme.accent) || '#0B1D4A';
+  const accentHex = normalizeHex(theme.accent) || '#1D4FBF';
+  const canvasHex = normalizeHex(theme.canvasBg) || '#EDF1F6';
+  const bgRgb = hexToRgb(baseBg);
+  const bgHsl = rgbToHsl(bgRgb.r, bgRgb.g, bgRgb.b);
+  const accRgb = hexToRgb(accentHex);
+  const accHsl = rgbToHsl(accRgb.r, accRgb.g, accRgb.b);
+  const hue = bgHsl.s >= 8 ? bgHsl.h : accHsl.h;
+  const darkSat = bgHsl.s < 8 && accHsl.s < 8 ? 6 : clamp(Math.max(bgHsl.s, accHsl.s * 0.65), 14, 42);
+  const canvasLum = relativeLuminance(canvasHex);
+
+  return {
+    surfaceDark: hslToHex(hue, darkSat, 11),
+    surfaceDark2: hslToHex(hue, clamp(darkSat - 2, 4, 38), 17),
+    lineDark: hslToHex(hue, clamp(darkSat - 6, 4, 30), 28),
+    inkOnDark: '#F8FAFC',
+    mutedOnDark: '#CBD5E1',
+    surfaceTint: canvasLum > 0.5
+      ? hslToHex(accHsl.h, accHsl.s < 8 ? 6 : clamp(accHsl.s * 0.45, 16, 36), 95)
+      : hslToHex(hue, clamp(darkSat, 6, 34), 15),
+    accentSoft: `rgba(${accRgb.r}, ${accRgb.g}, ${accRgb.b}, 0.14)`,
+  };
+}

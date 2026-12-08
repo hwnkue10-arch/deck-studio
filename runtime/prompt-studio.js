@@ -102,7 +102,7 @@
         '  <svg class="ps-sc-line" viewBox="0 0 40 28"><path d="M4 22 L15 12 L26 16 L36 6"/></svg>' +
         '  <div class="ps-sc-ring"></div>' +
         '</div>',
-      prompt: '이 페이지의 데이터와 비교 목적에 가장 적합한 차트(막대·라인·도넛·레이더·산점도·히트맵·생키·워터폴·콤보 등, 필요 시 runtime/plugins/ Chart.js 연동 포함)를 직접 선정해 SVG/차트로 시각화하고 수치 라벨(.num)을 명확히 표시해줘.',
+      prompt: '이 페이지의 데이터와 비교 목적에 가장 적합한 차트(막대·라인·도넛·레이더·산점도·히트맵·생키·워터폴·콤보 등, 필요 시 runtime/plugins/ Chart.js 연동 포함)를 직접 선정해 SVG/차트로 시각화해줘. SVG 차트에서 선·곡선이 수치 라벨을 가리지 않도록 <text class="svg-label">을 선보다 뒤에 그리고 24px 이상 띄워 배치해줘.',
     },
     {
       id: 'intent-smart-diagram',
@@ -119,6 +119,19 @@
         '  <path class="ps-sd-p" pathLength="1" d="M34 32 L48 19 M34 32 L48 45 M72 19 L86 32"/>' +
         '</svg>',
       prompt: '이 페이지의 개념/시스템/프로세스를 글 대신 가장 이해하기 쉬운 도식(아키텍처·플로우차트·시퀀스·타임라인·의사결정 트리·피라미드·벤다이어그램 등)으로 직접 구조화해줘.',
+    },
+    {
+      id: 'intent-geo-infographic',
+      category: 'vis',
+      title: '맞춤형 기하학 인포그래픽',
+      tag: 'Auto Infographic',
+      desc: '게이지·아이소타입·비례 도형·단색 아이콘 등 스위스 기하학 인포그래픽으로 시각화',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-geo">' +
+        '  <svg class="ps-geo-arc" viewBox="0 0 44 28"><path class="bg" d="M6 24 A16 16 0 0 1 38 24"/><path class="fg" pathLength="1" d="M6 24 A16 16 0 0 1 34 11"/></svg>' +
+        '  <div class="ps-geo-dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>' +
+        '</div>',
+      prompt: '이 페이지의 핵심 수치·비율·단계·구성을 기하학 인포그래픽(반원 게이지·아이소타입 도트 그리드·비례 원/바·단색 벡터 아이콘·와플 차트 등)으로 직접 설계·시각화해줘. 복잡한 손그림·만화형 일러스트 SVG는 금지하고, 2~3개 테마 토큰(--accent·--ok·--warn·--hot)과 얇은 1.5px~2px 선 기반의 깔끔한 스위스 스타일 기하학 도형으로만 구성하고, SVG 내 수치 라벨(<text class="svg-label">)은 선보다 뒤에 배치해 가림을 방지해줘.',
     },
     {
       id: 'intent-smart-compare',
@@ -173,6 +186,19 @@
         '</div>',
       prompt: '정적 HTML만으로 부족할 경우 runtime/plugins/에 mount(sectionEl)/unmount() 플러그인을 등록해 클릭 탭 전환, 파라미터 슬라이더, Chart.js 기반 동적 차트 등 인터랙티브 위젯을 구현해줘(슬라이드 <script> 금지 규칙 준수).',
     },
+    {
+      id: 'intent-live-simulator',
+      category: 'vis',
+      title: '슬라이드 내 인터랙션 도구 제작',
+      tag: 'Interactive',
+      desc: '청중이 직접 만지는 계산기·필터 표·시나리오 비교 도구(data-plugin)',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-slider">' +
+        '  <div class="ps-sl-trk"><div class="ps-sl-fil"></div><div class="ps-sl-knb"></div></div>' +
+        '  <div class="ps-sl-res"></div>' +
+        '</div>',
+      prompt: '발표 슬라이드 안에서 청중이 직접 조작할 수 있는 인터랙션 도구를 만들어줘: runtime/plugins/<slug>.js를 생성(mount/unmount 포함)해 deck.json plugins[]와 <section data-plugin="...">에 연결하고, 클릭/입력 요소에는 data-interactive를 지정해 슬라이드가 넘어가지 않게 해줘.',
+    },
 
     // lay (6)
     {
@@ -199,6 +225,18 @@
         '  <div class="ps-bx rv1"></div><div class="ps-bx rv2"></div><div class="ps-bx rv3"></div>' +
         '</div>',
       prompt: '발표 호흡에 맞춰 data-steps="2~3" 범위로 논리적 클릭 스텝을 설계하고, data-s 순차 등장 · data-dim 이전 흐리게 · data-hi 강조 이동을 적절히 조합해줘.',
+    },
+    {
+      id: 'intent-smart-transition',
+      category: 'lay',
+      title: '스토리 맞춤 페이지 전환 설계',
+      tag: 'Auto Transition',
+      desc: '표지 진입·챕터 전환·결론 등 흐름에 맞춰 data-transition을 AI가 자동 설계',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-tr ps-anim-trauto">' +
+        '  <div class="ps-tr-a">01</div><div class="ps-tr-b">02</div>' +
+        '</div>',
+      prompt: '표지→본론 진입(zoom), 같은 챕터 내 전개(slide·lift), 챕터 전환·강조 반전(wipe), 결론·마무리(blur) 등 각 슬라이드의 스토리 역할에 맞춰 <section data-transition="fade|slide|lift|zoom|wipe|blur|none"> 또는 deck.json transition을 과하지 않고 리듬감 있게 설계해줘.',
     },
     {
       id: 'intent-swap-view',
@@ -446,9 +484,10 @@
     { id: 'diagram', label: '구조·도식·UML' },
     { id: 'framework', label: '전략·프레임워크' },
     { id: 'layout', label: '레이아웃' },
-    { id: 'motion', label: '모션·인터랙션' },
+    { id: 'motion', label: '모션·지속연출' },
+    { id: 'interactive', label: '인터랙션 도구' },
     { id: 'visual', label: '비주얼·컴포넌트' },
-    { id: 'polish', label: '편집·보정' },
+    { id: 'polish', label: '편집·배색·보정' },
   ];
 
   var CATALOG = [
@@ -1501,7 +1540,7 @@
     },
     {
       id: 'interactive-tabs',
-      category: 'motion',
+      category: 'interactive',
       title: '클릭 인터랙티브 탭 전환',
       tag: 'Plugin',
       desc: '장표 내 탭 버튼 클릭 시 콘텐츠·지표가 실시간 전환(플러그인)',
@@ -1514,7 +1553,7 @@
     },
     {
       id: 'before-after-toggle',
-      category: 'motion',
+      category: 'interactive',
       title: '전후 오버레이 비교 토글',
       tag: 'Plugin',
       desc: '동일 위치에서 개선 전/후 화면을 토글·슬라이드로 대조',
@@ -1526,7 +1565,7 @@
     },
     {
       id: 'live-slider-plugin',
-      category: 'motion',
+      category: 'interactive',
       title: '인터랙티브 수치 슬라이더',
       tag: 'Plugin',
       desc: '발표 중 슬라이더 조절에 따라 예상 성과·그래프 실시간 반응',
@@ -1539,7 +1578,7 @@
     },
     {
       id: 'hover-detail-popover',
-      category: 'motion',
+      category: 'interactive',
       title: '호버 · 클릭 상세 팝오버',
       tag: 'Plugin',
       desc: '노드나 지표에 마우스를 올리면 상세 설명·근거 카드가 팝업',
@@ -1650,6 +1689,168 @@
         '  <div class="ps-co-pin p1">1</div><div class="ps-co-pin p2">2</div>' +
         '</div>',
       prompt: '스크린샷·도면·사진 위 경로 선 아래에 .dr-halo(배경 분리 밑선)를 깔고, 각 거점에 .mk-pin 1·2·3 원형 번호 핀과 .after-dr 설명 라벨을 연동해줘.',
+    },
+    {
+      id: 'trans-slide',
+      category: 'motion',
+      title: '방향 슬라이드 전환',
+      tag: 'Transition',
+      desc: '앞/뒤 진행 방향에 연동해 다음 장표가 수평으로 부드럽게 미끄러져 진입',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-tr tr-slide">' +
+        '  <div class="ps-tr-a">A</div><div class="ps-tr-b">B</div>' +
+        '</div>',
+      prompt: '지정 슬라이드(<section data-transition="slide"> 또는 deck.json slides[].transition)에 앞·뒤 방향 연동 수평 슬라이드 전환을 적용해 연속된 전개 흐름을 자연스럽게 이어줘.',
+    },
+    {
+      id: 'trans-lift',
+      category: 'motion',
+      title: '수직 시트 상승 전환',
+      tag: 'Transition',
+      desc: '새 슬라이드가 아래에서 묵직한 종이 시트처럼 올라오며 교체됨',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-tr tr-lift">' +
+        '  <div class="ps-tr-a">A</div><div class="ps-tr-b">B</div>' +
+        '</div>',
+      prompt: '지정 슬라이드(<section data-transition="lift"> 또는 deck.json slides[].transition)에 위아래 방향으로 시트가 겹쳐 올라오는 상승 전환을 적용해줘.',
+    },
+    {
+      id: 'trans-zoom',
+      category: 'motion',
+      title: '심도 줌 인·아웃 전환',
+      tag: 'Transition',
+      desc: '핵심 문제 제기·실증 사례 장표로 깊이 있게 빨려 들어가듯 전환',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-tr tr-zoom">' +
+        '  <div class="ps-tr-a">A</div><div class="ps-tr-b">B</div>' +
+        '</div>',
+      prompt: '지정 슬라이드(<section data-transition="zoom"> 또는 deck.json slides[].transition)에 원근감 있는 심도 줌 전환을 적용해 장표 전환 몰입감을 높여줘.',
+    },
+    {
+      id: 'trans-wipe',
+      category: 'motion',
+      title: '스위스 커튼 와이프 전환',
+      tag: 'Transition',
+      desc: '이전 장표를 얇은 커튼처럼 가로지르며 새 장표가 극적으로 컷 전환',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-tr tr-wipe">' +
+        '  <div class="ps-tr-a">A</div><div class="ps-tr-b">B</div>' +
+        '</div>',
+      prompt: '챕터가 바뀌거나 시각적 반전이 필요한 지정 슬라이드(<section data-transition="wipe">)에 수평 커튼 와이프 전환을 적용해 스위스 에디토리얼 컷 감각을 살려줘.',
+    },
+    {
+      id: 'trans-blur',
+      category: 'motion',
+      title: '시네마틱 포커스 전환',
+      tag: 'Transition',
+      desc: '렌즈 아웃포커스와 함께 은은히 녹아들며 결론·비전 장표로 전환',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-tr tr-blur">' +
+        '  <div class="ps-tr-a">A</div><div class="ps-tr-b">B</div>' +
+        '</div>',
+      prompt: '지정 슬라이드(<section data-transition="blur"> 또는 deck.json slides[].transition)에 시네마틱 초점 전환을 적용해 오프닝·마무리 장표의 여운을 살려줘.',
+    },
+    // Interactive Widget Studio (8 additional + 4 moved above = 12)
+    {
+      id: 'interactive-roi-calc',
+      category: 'interactive',
+      title: '실시간 ROI · 비용 시뮬레이터',
+      tag: 'Calculator',
+      desc: '인원·단가·기간 슬라이더 조절 즉시 절감액·투자 회수 기간 계산',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-slider">' +
+        '  <div class="ps-sl-trk"><div class="ps-sl-fil"></div><div class="ps-sl-knb"></div></div>' +
+        '  <div class="ps-cnt-val">ROI +240%</div>' +
+        '</div>',
+      prompt: 'runtime/plugins/ 플러그인과 range 입력(data-interactive)을 사용해 슬라이더 값에 따라 비용·절감액·ROI와 막대 그래프 높이가 실시간 계산되는 시뮬레이터를 구현해줘.',
+    },
+    {
+      id: 'interactive-scenario-tabs',
+      category: 'interactive',
+      title: '클릭 시나리오 탭 스위처',
+      tag: 'Scenario',
+      desc: '옵션 A / B / C 버튼을 클릭해 차트·수치·결론 카드를 즉시 전환',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-widget">' +
+        '  <div class="ps-wg-tabs"><i class="on"></i><i></i><i></i></div>' +
+        '  <div class="ps-bx ps-wg-body"><div class="ps-ln"></div></div>' +
+        '</div>',
+      prompt: '상단 시나리오 버튼(data-interactive)을 클릭하면 동일 슬라이드 내 SVG 차트·핵심 수치·해설이 즉시 바뀌는 runtime/plugins/ 시나리오 스위처를 넣어줘.',
+    },
+    {
+      id: 'interactive-ba-slider',
+      category: 'interactive',
+      title: '드래그 전/후 비교 슬라이더',
+      tag: 'Compare',
+      desc: '손잡이를 좌우로 밀어 개선 전 도면과 개선 후 결과를 겹쳐 비교',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-batoggle">' +
+        '  <div class="ps-bt-base"><div class="ps-bt-over"></div><div class="ps-bt-bar"></div></div>' +
+        '</div>',
+      prompt: '두 화면 또는 두 버전을 동일 좌표에 겹치고 드래그 슬라이더(clip-path 연동, data-interactive)로 경계선을 밀며 실시간 비교하는 플러그인 위젯을 구현해줘.',
+    },
+    {
+      id: 'interactive-filter-table',
+      category: 'interactive',
+      title: '필터 · 정렬 데이터 탐색기',
+      tag: 'Filter',
+      desc: '카테고리 필터 칩 클릭 시 표·카드 항목이 즉시 걸러지고 강조됨',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-action">' +
+        '  <div class="ps-ac-r"><i class="d"></i><span></span><i class="st on"></i></div>' +
+        '  <div class="ps-ac-r"><i class="d"></i><span></span><i class="st"></i></div>' +
+        '</div>',
+      prompt: '상태/카테고리 필터 버튼(data-interactive) 클릭으로 데이터 행을 즉시 필터링하거나 정렬할 수 있는 runtime/plugins/ 인터랙티브 테이블을 만들어줘.',
+    },
+    {
+      id: 'interactive-live-quiz',
+      category: 'interactive',
+      title: '청중 라이브 체크 · 진단 도구',
+      tag: 'Checklist',
+      desc: '발표 중 항목을 직접 체크하면 실시간 점수·등급 배지가 즉시 계산됨',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-check">' +
+        '  <div class="ps-ck-row"><i class="ok">✓</i><span></span></div>' +
+        '  <div class="ps-ck-row"><i class="warn">!</i><span></span></div>' +
+        '</div>',
+      prompt: '현장 점검이나 도입 적합도 체크박스(data-interactive)를 클릭할 때마다 총점과 권장 등급 배지가 실시간 업데이트되는 인터랙티브 진단 위젯을 만들어줘.',
+    },
+    {
+      id: 'interactive-step-timeline',
+      category: 'interactive',
+      title: '클릭 탐색형 타임라인 · 맵',
+      tag: 'Explore',
+      desc: '노드·마일스톤 점을 클릭할 때마다 우측 상세 패널이 자유 순서로 전환',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-time">' +
+        '  <div class="ps-tm-track"><div class="ps-tm-fill"></div></div>' +
+        '  <div class="ps-tm-dots"><i class="ps-td"></i><i class="ps-td"></i><i class="ps-td"></i></div>' +
+        '</div>',
+      prompt: '스텝 순서에 묶이지 않고 타임라인 거점이나 아키텍처 노드(data-interactive)를 자유롭게 클릭해 해당 노드의 상세 지표를 탐색하는 플러그인을 구현해줘.',
+    },
+    {
+      id: 'interactive-code-playground',
+      category: 'interactive',
+      title: '파라미터 토글 설정 비교기',
+      tag: 'Config',
+      desc: '플래그·옵션 스위치를 켜고 끄면 예상 지연시간과 설정 코드가 동시 갱신',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-code">' +
+        '  <div class="ps-cd-bar"></div><div class="ps-cd-ln"></div><div class="ps-cd-ln"></div><div class="ps-cd-ln"></div>' +
+        '</div>',
+      prompt: '주요 옵션 토글 버튼(data-interactive)을 전환할 때마다 설정 스니펫 하이라이트와 예상 성능 지표가 즉시 연동되는 인터랙티브 설정 비교기를 만들어줘.',
+    },
+    {
+      id: 'interactive-chart-switcher',
+      category: 'interactive',
+      title: '다중 지표 차트 스위처',
+      tag: 'Multi-Chart',
+      desc: '지표 버튼 전환 시 동일 SVG 차트 막대·추세선이 부드럽게 리스케일',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-bar">' +
+        '  <div class="ps-bar b1"></div><div class="ps-bar b2"></div><div class="ps-bar b3"></div><div class="ps-bar b4"></div>' +
+        '</div>',
+      prompt: '매출/비용/처리량 등 지표 선택 버튼(data-interactive)을 누르면 SVG 막대 높이와 추세선 path·라벨이 CSS transition으로 부드럽게 바뀌는 플러그인을 구현해줘.',
     },
 
     // 7. visual (12)
@@ -2034,6 +2235,12 @@
       '.ps-tabs{display:flex;gap:5px;flex-wrap:wrap;}',
       '.ps-tab{background:#1E293B;color:#94A3B8;border:1px solid #334155;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;}',
       '.ps-tab.active{background:#1D4FBF;color:#FFFFFF;border-color:#38BDF8;}',
+      '#ds-ps-plugin-bar{display:none;gap:5px;align-items:center;background:#09101E;border:1px solid #0284C7;border-radius:8px;padding:6px 8px;}',
+      '#ds-ps-plugin-preset,#ds-ps-plugin-name{background:#1E293B;color:#F8FAFC;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:11px;outline:none;}',
+      '#ds-ps-plugin-preset{width:136px;}',
+      '#ds-ps-plugin-name{flex:1;min-width:0;}',
+      '#ds-ps-plugin-create{background:#0284C7;color:#FFFFFF;border:none;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;}',
+      '#ds-ps-plugin-create:hover{background:#0EA5E9;}',
       '.ps-tip{font-size:11px;color:#94A3B8;line-height:1.35;}',
       '#ds-ps-grid{flex:1;overflow-y:auto;padding:10px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;}',
       '.ps-card{position:relative;background:#111C33;border:1px solid #24324D;border-radius:10px;padding:8px;text-align:left;color:#E2E8F0;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .15s ease,background .15s ease;outline:none;}',
@@ -2620,6 +2827,18 @@
       '.ps-ok-krs i{display:block;height:6px;border-radius:3px;background:#38BDF8;width:78%;}.ps-ok-krs i:last-child{width:54%;background:#22C55E;}',
       '.ps-card:hover .ps-ok-krs i,.ps-card.selected .ps-ok-krs i{animation:dsPsWidthSweep 1.4s ease infinite;}',
 
+      '.ps-anim-geo{gap:8px;padding:8px 14px;}',
+      '.ps-geo-arc{width:44px;height:28px;flex-shrink:0;}',
+      '.ps-geo-arc path{fill:none;stroke-width:4;stroke-linecap:round;}',
+      '.ps-geo-arc .bg{stroke:#1E293B;}',
+      '.ps-geo-arc .fg{stroke:#38BDF8;stroke-dasharray:1;stroke-dashoffset:0;}',
+      '.ps-card:hover .ps-geo-arc .fg,.ps-card.selected .ps-geo-arc .fg{animation:dsPsStrokeDraw 1.5s ease infinite;}',
+      '.ps-geo-dots{display:grid;grid-template-columns:repeat(4,7px);gap:3px;}',
+      '.ps-geo-dots i{width:7px;height:7px;border-radius:2px;background:#1E293B;}',
+      '.ps-geo-dots i.on{background:#38BDF8;}',
+      '.ps-geo-dots i.on:nth-child(4),.ps-geo-dots i.on:nth-child(5){background:#22C55E;}',
+      '.ps-card:hover .ps-geo-dots i.on,.ps-card.selected .ps-geo-dots i.on{animation:dsPsPop 1.2s ease infinite alternate;}',
+
       '.ps-anim-risk{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:12px 24px;}',
       '.ps-anim-risk i{display:block;height:16px;border-radius:3px;}',
       '.ps-anim-risk .g{background:#15803D}.ps-anim-risk .y{background:#D97706}.ps-anim-risk .r{background:#DC2626}',
@@ -2712,6 +2931,28 @@
       '.ps-anim-palette631 .p3{flex:3;background:#0F2942;border:1px solid #38BDF8;border-radius:4px;}',
       '.ps-anim-palette631 .p1{flex:1;background:#FACC15;border-radius:4px;}',
       '.ps-card:hover .ps-anim-palette631 .p1,.ps-card.selected .ps-anim-palette631 .p1{animation:dsPsPop 1s ease infinite alternate;}',
+
+      '.ps-anim-tr{position:relative;overflow:hidden;padding:8px 18px;}',
+      '.ps-tr-a,.ps-tr-b{position:absolute;inset:10px 20px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;}',
+      '.ps-tr-a{background:#17253D;border:1px solid #334155;color:#94A3B8;}',
+      '.ps-tr-b{background:#1B3459;border:1.5px solid #38BDF8;color:#38BDF8;}',
+      '.ps-anim-trauto .ps-tr-b{clip-path:inset(0 0 0 42%);}',
+      '.ps-card:hover .ps-anim-trauto .ps-tr-b,.ps-card.selected .ps-anim-trauto .ps-tr-b{animation:dsPsTrWipe 1.5s ease-in-out infinite alternate;}',
+      '.tr-slide .ps-tr-b{transform:translateX(22px);}',
+      '.ps-card:hover .tr-slide .ps-tr-b,.ps-card.selected .tr-slide .ps-tr-b{animation:dsPsTrSlide 1.4s ease-in-out infinite alternate;}',
+      '.tr-lift .ps-tr-b{transform:translateY(16px);}',
+      '.ps-card:hover .tr-lift .ps-tr-b,.ps-card.selected .tr-lift .ps-tr-b{animation:dsPsTrLift 1.4s ease-in-out infinite alternate;}',
+      '.tr-zoom .ps-tr-b{transform:scale(0.84);opacity:.85;}',
+      '.ps-card:hover .tr-zoom .ps-tr-b,.ps-card.selected .tr-zoom .ps-tr-b{animation:dsPsTrZoom 1.4s ease-in-out infinite alternate;}',
+      '.tr-wipe .ps-tr-b{clip-path:inset(0 0 0 48%);}',
+      '.ps-card:hover .tr-wipe .ps-tr-b,.ps-card.selected .tr-wipe .ps-tr-b{animation:dsPsTrWipe 1.4s ease-in-out infinite alternate;}',
+      '.tr-blur .ps-tr-b{filter:blur(2px);opacity:.7;}',
+      '.ps-card:hover .tr-blur .ps-tr-b,.ps-card.selected .tr-blur .ps-tr-b{animation:dsPsTrBlur 1.5s ease-in-out infinite alternate;}',
+      '@keyframes dsPsTrSlide{from{transform:translateX(36px);opacity:.25}to{transform:translateX(0);opacity:1}}',
+      '@keyframes dsPsTrLift{from{transform:translateY(26px);opacity:.25}to{transform:translateY(0);opacity:1}}',
+      '@keyframes dsPsTrZoom{from{transform:scale(0.75);opacity:.25}to{transform:scale(1);opacity:1}}',
+      '@keyframes dsPsTrWipe{from{clip-path:inset(0 0 0 92%)}to{clip-path:inset(0 0 0 0%)}}',
+      '@keyframes dsPsTrBlur{from{filter:blur(5px);opacity:.25}to{filter:blur(0);opacity:1}}',
 
       '@keyframes dsPsFlowDash{from{stroke-dashoffset:28}to{stroke-dashoffset:0}}',
 
@@ -2851,6 +3092,14 @@
     });
   }
 
+  function syncPluginBar() {
+    if (!drawerEl) return;
+    var bar = drawerEl.querySelector('#ds-ps-plugin-bar');
+    if (!bar) return;
+    var show = activeMode === 'catalog' && activeCategory === 'interactive' && optsRef && optsRef.scaffoldPlugin;
+    bar.style.display = show ? 'flex' : 'none';
+  }
+
   function renderTabs() {
     if (!drawerEl) return;
     var tabsEl = drawerEl.querySelector('#ds-ps-tabs');
@@ -2858,6 +3107,7 @@
     var ds = getCurrentDataset();
     if (activeMode === 'favorites') {
       tabsEl.style.display = 'none';
+      syncPluginBar();
       return;
     }
     tabsEl.style.display = 'flex';
@@ -2874,6 +3124,7 @@
       });
       tabsEl.appendChild(btn);
     });
+    syncPluginBar();
   }
 
   function updatePreview() {
@@ -3392,7 +3643,7 @@
 
     lines.push('');
     lines.push(
-      '공통 기준: deck.json 테마 CSS 변수(--canvas, --surface, --ink, --accent, --ok, --warn, --hot)를 유지하고, 정적 PPT 카드 나열 대신 HTML/SVG 선언형 모션(.dr, .cm-loop, .flow-dash, .pulse-ring, data-count 등)과 명확한 시각 위계를 적용한 뒤 node cli/deck.mjs validate로 오류 0건을 확인해 주세요.'
+      '공통 기준: deck.json 테마 CSS 변수(--canvas, --surface, --surface-dark, --ink, --accent, --ok, --warn, --hot)를 유지하고, 정적 PPT 나열 대신 HTML/SVG 모션(.dr, .cm-loop, .flow-dash, data-count)을 활용하되 SVG 수치 라벨(.svg-label)은 항상 선보다 뒤에 그려 가려지지 않게 배치한 뒤 validate로 오류 0건을 확인해 주세요. 카드·패널 내부에 과도한 빈 공간이 남을 때는 맥락에 맞는 기하학 인포그래픽·단색 SVG 아이콘으로 보완하는 것도 권장합니다(의도적 여백이 나은 경우 생략 가능).'
     );
     return { text: lines.join('\n'), count: selectedIds.length };
   }
@@ -3414,9 +3665,18 @@
       '<div id="ds-ps-context" class="ps-ctx"></div>' +
       '<div class="ps-controls">' +
       '  <div id="ds-ps-modes" class="ps-mode-bar"></div>' +
-      '  <input id="ds-ps-search" type="search" placeholder="표현 검색 (예: Chart.js, 폴라, 생키, SWOT, 스윔레인, 수식...)" />' +
+      '  <input id="ds-ps-search" type="search" placeholder="표현 검색 (예: Chart.js, 인터랙션, 슬라이더, SWOT, 수식...)" />' +
       '  <div id="ds-ps-tabs" class="ps-tabs"></div>' +
-      '  <div class="ps-tip">☆로 자주 쓰는 카드를 즐겨찾기하고, 전체 덱 구성 또는 현재 페이지 수정 지시를 조합할 수 있습니다.</div>' +
+      '  <div id="ds-ps-plugin-bar">' +
+      '    <select id="ds-ps-plugin-preset" title="플러그인 템플릿">' +
+      '      <option value="tabs-chart">시나리오 탭 위젯</option>' +
+      '      <option value="roi-slider">ROI 슬라이더 계산기</option>' +
+      '      <option value="before-after">전후 비교 슬라이더</option>' +
+      '    </select>' +
+      '    <input id="ds-ps-plugin-name" type="text" placeholder="플러그인명 (예: roi-calc)" />' +
+      '    <button type="button" id="ds-ps-plugin-create">+ 도구 생성</button>' +
+      '  </div>' +
+      '  <div class="ps-tip">☆로 자주 쓰는 카드를 즐겨찾기하고, 인터랙션 도구 탭에서 1클릭 플러그인도 생성할 수 있습니다.</div>' +
       '</div>' +
       '<div id="ds-ps-grid"></div>' +
       '<div class="ps-foot">' +
@@ -3448,6 +3708,37 @@
       previewOpen = !previewOpen;
       updatePreview();
     });
+
+    var createPluginBtn = drawerEl.querySelector('#ds-ps-plugin-create');
+    if (createPluginBtn) {
+      createPluginBtn.addEventListener('click', function () {
+        if (!optsRef || !optsRef.scaffoldPlugin) return;
+        var presetEl = drawerEl.querySelector('#ds-ps-plugin-preset');
+        var nameEl = drawerEl.querySelector('#ds-ps-plugin-name');
+        optsRef
+          .scaffoldPlugin({
+            preset: presetEl ? presetEl.value : 'tabs-chart',
+            name: nameEl ? nameEl.value.trim() : '',
+          })
+          .then(function (created) {
+            var customEl = drawerEl.querySelector('#ds-ps-custom');
+            var note =
+              '플러그인 파일("' +
+              created.file +
+              '")이 생성되어 deck.json plugins[]에 자동 등록되었습니다. 지정 슬라이드의 <section data-plugin="' +
+              created.name +
+              '">에 UI를 연결하고 주제에 맞게 데이터를 커스터마이즈해 주세요.';
+            customEl.value = customEl.value.trim() ? customEl.value.trim() + '\n' + note : note;
+            if (nameEl) nameEl.value = '';
+            previewOpen = true;
+            updatePreview();
+            if (optsRef.showToast) optsRef.showToast('플러그인 생성됨: ' + created.file);
+          })
+          .catch(function (err) {
+            if (optsRef.showToast) optsRef.showToast(err.message || '플러그인 생성 실패');
+          });
+      });
+    }
 
     drawerEl.querySelector('#ds-ps-copy').addEventListener('click', function () {
       var built = buildPromptText();

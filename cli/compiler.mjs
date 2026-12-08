@@ -9,6 +9,7 @@ import { namespaceIds } from './lib/ids.mjs';
 import { applySlots } from './lib/slots.mjs';
 import { AssetRegistry, resolvePath, rewriteCssAssets, rewriteHtmlAssets } from './lib/assets.mjs';
 import { DEFAULT_FONT_STACK, loadManifest } from './lib/manifest.mjs';
+import { BUILTIN_VISUAL_THEMES, deriveExtendedTokens } from './lib/palette.mjs';
 
 const THEME_VAR_MAP = {
   stageBg: '--stage-bg',
@@ -206,6 +207,16 @@ export async function compileDeck(root, { mode = 'dev', externalAssets = false }
   }
 
   const total = config.slides.length;
+  const standardChapters = [];
+  for (const s of config.slides) {
+    const ch = String(s.chapter || '').trim();
+    if (!ch || standardChapters.includes(ch)) continue;
+    if (!s.manifestError && s.absFile && fs.existsSync(s.absFile)) {
+      const raw = fs.readFileSync(s.absFile, 'utf8');
+      if (/data-layout\s*=\s*["']bleed["']/i.test(raw)) continue;
+    }
+    standardChapters.push(ch);
+  }
   const compiledSections = [];
   const slideCssChunks = [];
   const hoistedKeyframes = [];
@@ -253,6 +264,7 @@ export async function compileDeck(root, { mode = 'dev', externalAssets = false }
     let dataFooterOff = false;
     let eyebrow = slide.chapter;
     let steps = 0;
+    let hasDataTransition = false;
     const preservedAttrs = [];
 
     for (const a of secAttrs) {
@@ -277,6 +289,7 @@ export async function compileDeck(root, { mode = 'dev', externalAssets = false }
       else if (a.name === 'data-footer' && a.value.trim() === 'off') dataFooterOff = true;
       else if (a.name === 'data-eyebrow') eyebrow = a.value;
       else if (a.name === 'data-steps') steps = Math.max(0, parseInt(a.value, 10) || 0);
+      else if (a.name === 'data-transition') hasDataTransition = true;
       else if (a.name === 'data-plugin') {
         const pName = a.value.trim();
         if (pName && !registeredPlugins.has(pName)) {
@@ -296,6 +309,11 @@ export async function compileDeck(root, { mode = 'dev', externalAssets = false }
 
       if (a.valueStart === -1) preservedAttrs.push(a.name);
       else preservedAttrs.push(`${a.name}="${escapeAttr(a.value)}"`);
+    }
+
+    if (!hasDataTransition) {
+      const effTr = slide.transition || (config.transition && config.transition !== 'fade' ? config.transition : '');
+      if (effTr) preservedAttrs.push(`data-transition="${escapeAttr(effTr)}"`);
     }
 
     let inner = src.slice(sec.innerStart, sec.innerEnd);
@@ -412,6 +430,8 @@ export async function compileDeck(root, { mode = 'dev', externalAssets = false }
       footerOn,
       dataFooterOff,
       eyebrow,
+      chapters: standardChapters,
+      activeChapter: slide.chapter,
       no,
       total,
       chrome: config.chrome,
@@ -512,13 +532,27 @@ function assembleDocument({
   const promptStudioJs = mode === 'dev' ? escapeScriptContent(readRuntimeFile(root, 'prompt-studio.js')) : '';
   const devInspectorJs = mode === 'dev' ? escapeScriptContent(readRuntimeFile(root, 'dev-inspector.js')) : '';
 
-  // Theme overrides
+  // Theme overrides + harmonized derived dark/tint tokens
   const overrideDecls = [];
   for (const [key, cssVar] of Object.entries(THEME_VAR_MAP)) {
     if (key in config.userTheme && config.userTheme[key] != null) {
       overrideDecls.push(`${cssVar}: ${config.userTheme[key]};`);
     }
   }
+  const baseVisual =
+    BUILTIN_VISUAL_THEMES[config.theme.visualLanguage] ||
+    BUILTIN_VISUAL_THEMES['executive-cool-corporate'];
+  const effectiveTheme = { ...baseVisual, ...config.theme, ...config.userTheme };
+  const ext = deriveExtendedTokens(effectiveTheme);
+  overrideDecls.push(
+    `--surface-dark: ${ext.surfaceDark};`,
+    `--surface-dark-2: ${ext.surfaceDark2};`,
+    `--line-dark: ${ext.lineDark};`,
+    `--ink-on-dark: ${ext.inkOnDark};`,
+    `--muted-on-dark: ${ext.mutedOnDark};`,
+    `--surface-tint: ${ext.surfaceTint};`,
+    `--accent-soft: ${ext.accentSoft};`
+  );
   if (config.fonts.length > 0 && !('font' in config.userTheme)) {
     const firstFamily = config.fonts[0].family;
     overrideDecls.push(`--font: "${firstFamily}", ${DEFAULT_FONT_STACK};`);

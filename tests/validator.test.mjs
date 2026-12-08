@@ -106,3 +106,67 @@ test('validator detects W01, W02, W04, W06, W07, W11, W12, W13, W14, W15 warning
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('validator detects W16_HARDCODED_COLORS, W17_TEXT_HEAVY_SLIDE, and W18_COPY_BUDGET', async () => {
+  const longProse = '핵심 아키텍처 설명 텍스트입니다. '.repeat(35);
+  const dir = makeTempDeck(
+    {
+      title: 'Design Audit Test',
+      slides: [{ id: 's1', file: 'slides/s1.html', chapter: 'C', title: 'S1' }],
+    },
+    {
+      'slides/s1.html': `<!-- LAYOUT: audit test -->
+<style>
+  .a { color: #112233; background: #223344; border-color: #334455; }
+  .b { color: #445566; background: #556677; border-color: #667788; }
+  .c { color: #778899; background: #8899AA; border-color: #99AABB; }
+</style>
+<section data-steps="0">
+  <h1 slot="title">디자인 감사 테스트</h1>
+  <p slot="source">기준</p>
+  <ul class="a">
+    <li>1</li><li>2</li><li>3</li><li>4</li><li>5</li><li>6</li><li>7</li><li>8</li>
+  </ul>
+  <p class="b">${longProse}</p>
+</section>`,
+    }
+  );
+  try {
+    const res = await validateDeck(dir);
+    assert.equal(res.errors.length, 0);
+    const wCodes = new Set(res.warnings.map((w) => w.code));
+    assert.ok(wCodes.has('W16_HARDCODED_COLORS'));
+    assert.ok(wCodes.has('W17_TEXT_HEAVY_SLIDE'));
+    assert.ok(wCodes.has('W18_COPY_BUDGET'));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('validator detects W19_SVG_LABEL_OCCLUSION when stroked path is drawn over SVG text', async () => {
+  const dir = makeTempDeck(
+    {
+      title: 'SVG Occlusion Test',
+      slides: [{ id: 's1', file: 'slides/s1.html', chapter: 'C', title: 'S1' }],
+    },
+    {
+      'slides/s1.html': `<!-- LAYOUT: svg occlusion -->
+<section data-steps="0">
+  <h1 slot="title">차트 라벨 가림 검사</h1>
+  <p slot="source">기준</p>
+  <svg viewBox="0 0 400 200">
+    <text x="160" y="100" font-size="20">78%</text>
+    <path d="M 80 120 L 160 95 L 260 60" stroke="var(--warn)" stroke-width="5" fill="none" />
+  </svg>
+</section>`,
+    }
+  );
+  try {
+    const res = await validateDeck(dir);
+    assert.equal(res.errors.length, 0);
+    const wCodes = new Set(res.warnings.map((w) => w.code));
+    assert.ok(wCodes.has('W19_SVG_LABEL_OCCLUSION'));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

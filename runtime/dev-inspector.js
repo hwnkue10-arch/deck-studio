@@ -203,6 +203,15 @@
     'background:#0B1222;border-right:1px solid #1E293B;display:flex;flex-direction:column;' +
     'font-family:"Pretendard","Noto Sans KR",sans-serif;box-sizing:border-box;';
 
+  var railHead = document.createElement('div');
+  railHead.id = 'ds-rail-head';
+  railHead.style.cssText =
+    'padding:8px 12px;border-bottom:1px solid #1E293B;background:#0F172A;' +
+    'display:flex;align-items:center;justify-content:space-between;font-size:12px;';
+  railHead.innerHTML =
+    '<span style="color:#94A3B8;font-weight:700;">슬라이드</span>' +
+    '<span id="ds-rail-counter" style="background:#1E293B;color:#38BDF8;border:1px solid #334155;border-radius:999px;padding:1px 9px;font-family:ui-monospace,Consolas,monospace;font-weight:700;">1 / 1</span>';
+
   var railList = document.createElement('div');
   railList.id = 'ds-rail-list';
   railList.style.cssText =
@@ -220,9 +229,11 @@
     '  </div>' +
     '</form>';
 
+  slideRail.appendChild(railHead);
   slideRail.appendChild(railList);
   slideRail.appendChild(railFoot);
   rootUi.appendChild(slideRail);
+  var railCounterEl = document.getElementById('ds-rail-counter');
 
   var btnAddSlide = document.getElementById('ds-btn-add-slide');
   var addSlideForm = document.getElementById('ds-add-slide-form');
@@ -273,6 +284,9 @@
     var slides = meta.slides || [];
     var activeSlide = slides[st.index] || {};
     slideFilePill.textContent = activeSlide.file || '';
+    if (railCounterEl) {
+      railCounterEl.textContent = (slides.length ? st.index + 1 : 0) + ' / ' + slides.length;
+    }
 
     railList.innerHTML = '';
     slides.forEach(function (s, idx) {
@@ -302,6 +316,17 @@
           'background:var(--canvas);color:var(--ink);font-family:var(--font);';
         thumbBox.appendChild(thumbClone);
       }
+
+      var thumbBadge = document.createElement('span');
+      thumbBadge.className = 'ds-rail-badge';
+      thumbBadge.textContent = String(idx + 1);
+      thumbBadge.style.cssText =
+        'position:absolute;top:5px;left:5px;z-index:2;min-width:20px;height:20px;padding:0 6px;' +
+        'border-radius:999px;display:inline-flex;align-items:center;justify-content:center;' +
+        'font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:800;' +
+        'background:' + (isCurrent ? '#0284C7' : 'rgba(15,23,42,0.88)') +
+        ';color:#F8FAFC;border:1px solid ' + (isCurrent ? '#38BDF8' : '#475569') + ';';
+      thumbBox.appendChild(thumbBadge);
 
       var caption = document.createElement('div');
       caption.style.cssText =
@@ -430,11 +455,20 @@
     var st = window.Deck && window.Deck.state ? window.Deck.state() : { index: 0 };
     var activeSlide = (meta.slides && meta.slides[st.index]) || {};
     slideFilePill.textContent = activeSlide.file || '';
+    var total = (meta.slides && meta.slides.length) || 0;
+    if (railCounterEl) {
+      railCounterEl.textContent = (total ? st.index + 1 : 0) + ' / ' + total;
+    }
     var cards = railList.querySelectorAll('.ds-rail-card');
     for (var i = 0; i < cards.length; i++) {
       var isCur = i === st.index;
       cards[i].style.background = isCur ? '#172554' : '#111827';
       cards[i].style.borderColor = isCur ? '#38BDF8' : '#1E293B';
+      var badge = cards[i].querySelector('.ds-rail-badge');
+      if (badge) {
+        badge.style.background = isCur ? '#0284C7' : 'rgba(15,23,42,0.88)';
+        badge.style.borderColor = isCur ? '#38BDF8' : '#475569';
+      }
     }
   }
 
@@ -990,6 +1024,81 @@
         overflowLayer.appendChild(box);
       }
     }
+
+    // SVG label overlap & stroke-over-text check inside the same <svg>
+    var svgs = info.sec.querySelectorAll('svg');
+    for (var sIdx = 0; sIdx < svgs.length; sIdx++) {
+      var svgEl = svgs[sIdx];
+      var svgCss = getComputedStyle(svgEl);
+      if (svgCss.visibility === 'hidden' || svgCss.opacity === '0') continue;
+      var texts = svgEl.querySelectorAll('text');
+      var strokes = svgEl.querySelectorAll('path, line, polyline');
+      var textEntries = [];
+      for (var ti = 0; ti < texts.length; ti++) {
+        var tEl = texts[ti];
+        var tCs = getComputedStyle(tEl);
+        if (tCs.visibility === 'hidden' || tCs.opacity === '0') continue;
+        if (!(tEl.textContent || '').trim()) continue;
+        var tr = toStageRect(tEl.getBoundingClientRect());
+        if (tr.w <= 0 || tr.h <= 0) continue;
+        textEntries.push({ el: tEl, rect: tr });
+      }
+      for (var a = 0; a < textEntries.length; a++) {
+        var ta = textEntries[a];
+        var svgMsgs = [];
+        for (var b = a + 1; b < textEntries.length; b++) {
+          var tb = textEntries[b].rect;
+          if (
+            ta.rect.x < tb.x + tb.w - 4 &&
+            ta.rect.x + ta.rect.w > tb.x + 4 &&
+            ta.rect.y < tb.y + tb.h - 4 &&
+            ta.rect.y + ta.rect.h > tb.y + 4
+          ) {
+            svgMsgs.push('svg text overlap');
+            break;
+          }
+        }
+        for (var si = 0; si < strokes.length; si++) {
+          var stEl = strokes[si];
+          var sCs = getComputedStyle(stEl);
+          if (sCs.visibility === 'hidden' || sCs.opacity === '0' || sCs.stroke === 'none') continue;
+          // Stroked shape painted AFTER <text> in DOM covers the label
+          if (!(ta.el.compareDocumentPosition(stEl) & 4)) continue;
+          var sr = toStageRect(stEl.getBoundingClientRect());
+          if (sr.w <= 0 && sr.h <= 0) continue;
+          var pad = Math.max(2, parseFloat(sCs.strokeWidth || '2') / 2);
+          if (
+            ta.rect.x < sr.x + sr.w + pad &&
+            ta.rect.x + ta.rect.w > sr.x - pad &&
+            ta.rect.y < sr.y + sr.h + pad &&
+            ta.rect.y + ta.rect.h > sr.y - pad
+          ) {
+            svgMsgs.push('svg line covers text');
+            break;
+          }
+        }
+        if (svgMsgs.length > 0) {
+          var sbox = document.createElement('div');
+          sbox.style.cssText =
+            'position:absolute;left:' +
+            ta.rect.x +
+            'px;top:' +
+            ta.rect.y +
+            'px;width:' +
+            ta.rect.w +
+            'px;height:' +
+            ta.rect.h +
+            'px;border:2px dashed #F59E0B;box-sizing:border-box;';
+          var sbadge = document.createElement('span');
+          sbadge.style.cssText =
+            'position:absolute;top:-22px;left:0;background:#D97706;color:#FFF;' +
+            'font-size:12px;font-family:monospace;padding:2px 6px;border-radius:4px;white-space:nowrap;';
+          sbadge.textContent = svgMsgs.join(', ');
+          sbox.appendChild(sbadge);
+          overflowLayer.appendChild(sbox);
+        }
+      }
+    }
   }
 
   // SVG Path Picker (K or ?pick)
@@ -1505,6 +1614,18 @@
       },
       copyText: copyText,
       showToast: showToast,
+      scaffoldPlugin: function (payload) {
+        return fetch('/__api/plugins/scaffold', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload || {}),
+        }).then(function (r) {
+          return r.json().then(function (d) {
+            if (!r.ok) throw new Error(d.error || '플러그인 생성 실패');
+            return d;
+          });
+        });
+      },
       onOpen: function () {
         closeSidePanels(true);
         if (!presentMode && window.Deck && window.Deck.setInsets) {

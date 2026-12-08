@@ -157,6 +157,259 @@ function dedupeAndSort(diags) {
   return out;
 }
 
+function parsePathSegments(d) {
+  const tokens = String(d || '').match(/[a-zA-Z]|[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?/g) || [];
+  const segs = [];
+  const pts = [];
+  let cmd = '';
+  let i = 0;
+  let cx = 0;
+  let cy = 0;
+  let sx = 0;
+  let sy = 0;
+  const num = () => (i < tokens.length && !/^[a-zA-Z]$/.test(tokens[i]) ? parseFloat(tokens[i++]) : null);
+  while (i < tokens.length) {
+    if (/^[a-zA-Z]$/.test(tokens[i])) cmd = tokens[i++];
+    if (cmd === 'Z' || cmd === 'z') {
+      segs.push([cx, cy, sx, sy]);
+      cx = sx;
+      cy = sy;
+      cmd = '';
+      continue;
+    }
+    if (cmd === 'M' || cmd === 'L') {
+      const x = num();
+      const y = num();
+      if (x === null || y === null) break;
+      if (cmd === 'M') { sx = x; sy = y; cmd = 'L'; }
+      else segs.push([cx, cy, x, y]);
+      pts.push([x, y]);
+      cx = x;
+      cy = y;
+    } else if (cmd === 'm' || cmd === 'l') {
+      const dx = num();
+      const dy = num();
+      if (dx === null || dy === null) break;
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (cmd === 'm') { sx = nx; sy = ny; cmd = 'l'; }
+      else segs.push([cx, cy, nx, ny]);
+      pts.push([nx, ny]);
+      cx = nx;
+      cy = ny;
+    } else if (cmd === 'H' || cmd === 'h') {
+      const v = num();
+      if (v === null) break;
+      const nx = cmd === 'H' ? v : cx + v;
+      segs.push([cx, cy, nx, cy]);
+      pts.push([nx, cy]);
+      cx = nx;
+    } else if (cmd === 'V' || cmd === 'v') {
+      const v = num();
+      if (v === null) break;
+      const ny = cmd === 'V' ? v : cy + v;
+      segs.push([cx, cy, cx, ny]);
+      pts.push([cx, ny]);
+      cy = ny;
+    } else {
+      const v = num();
+      if (v === null) i++;
+    }
+  }
+  return { segs, pts };
+}
+
+function pointNearSegment(px, py, x1, y1, x2, y2, padX, padY) {
+  const minX = Math.min(x1, x2) - padX;
+  const maxX = Math.max(x1, x2) + padX;
+  const minY = Math.min(y1, y2) - padY;
+  const maxY = Math.max(y1, y2) + padY;
+  if (px < minX || px > maxX || py < minY || py > maxY) return false;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len2 = dx * dx + dy * dy;
+  if (len2 === 0) return Math.abs(px - x1) <= padX && Math.abs(py - y1) <= padY;
+  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+  const qx = x1 + t * dx;
+  const qy = y1 + t * dy;
+  return Math.abs(px - qx) <= padX && Math.abs(py - qy) <= padY;
+}
+
+function scanSvgLabelOcclusion(inner, baseOffset, slide, toLineCol, warnings) {
+  const svgRe = /<svg\b[^>]*>([\s\S]*?)<\/svg>/gi;
+  let sm;
+  while ((sm = svgRe.exec(inner)) !== null) {
+    const svgBody = sm[1];
+    const svgBodyStart = baseOffset + sm.index + sm[0].indexOf('>') + 1;
+    const texts = [];
+    const strokes = [];
+
+    for (const tag of iterateTags(svgBody)) {
+      if (tag.isEnd) continue;
+      const attrs = parseAttrs(svgBody, tag.attrsStart, tag.attrsEnd);
+      const map = new Map(attrs.map((a) => [a.name, a.value]));
+
+      if (tag.name === 'text') {
+        const x = parseFloat(map.get('x'));
+        const yRaw = parseFloat(map.get('y'));
+        if (Number.isNaN(x) || Number.isNaN(yRaw)) continue;
+        const style = map.get('style') || '';
+        const valYM = style.match(/--val-y\s*:\s*([-+]?\d+(?:\.\d+)?)px/i);
+        const y = valYM ? yRaw + parseFloat(valYM[1]) : yRaw;
+        texts.push({ x, y, offset: svgBodyStart + tag.start, tagStart: tag.start });
+      } else if (tag.name === 'path' || tag.name === 'polyline' || tag.name === 'line') {
+        const strokeAttr = map.get('stroke');
+        if (strokeAttr && strokeAttr.trim().toLowerCase() === 'none') continue;
+        const sw = parseFloat(map.get('stroke-width') || '2') || 2;
+        if (tag.name === 'line') {
+          const x1 = parseFloat(map.get('x1'));
+          const y1 = parseFloat(map.get('y1'));
+          const x2 = parseFloat(map.get('x2'));
+          const y2 = parseFloat(map.get('y2'));
+          if ([x1, y1, x2, y2].every((v) => !Number.isNaN(v))) {
+            strokes.push({
+              tagStart: tag.start,
+              sw,
+              isLine: true,
+              segs: [[x1, y1, x2, y2]],
+              pts: [[x1, y1], [x2, y2]],
+            });
+          }
+        } else if (tag.name === 'polyline') {
+          const nums = (map.get('points') || '').match(/[-+]?\d*\.?\d+/g) || [];
+          const pts = [];
+          const segs = [];
+          for (let i = 0; i + 1 < nums.length; i += 2) {
+            pts.push([parseFloat(nums[i]), parseFloat(nums[i + 1])]);
+            if (pts.length >= 2) {
+              const p0 = pts[pts.length - 2];
+              const p1 = pts[pts.length - 1];
+              segs.push([p0[0], p0[1], p1[0], p1[1]]);
+            }
+          }
+          if (pts.length > 0) strokes.push({ tagStart: tag.start, sw, isLine: false, segs, pts });
+        } else {
+          const parsedPath = parsePathSegments(map.get('d'));
+          if (parsedPath.pts.length > 0) {
+            strokes.push({ tagStart: tag.start, sw, isLine: false, segs: parsedPath.segs, pts: parsedPath.pts });
+          }
+        }
+      }
+    }
+
+    for (let i = 0; i < texts.length; i++) {
+      const t = texts[i];
+      const cy = t.y - 7;
+      let hitReason = '';
+
+      for (let j = i + 1; j < texts.length; j++) {
+        const t2 = texts[j];
+        if (Math.abs(t.x - t2.x) < 40 && Math.abs(t.y - t2.y) < 16) {
+          hitReason = '인접한 SVG <text> 라벨끼리 겹칠 수 있습니다.';
+          break;
+        }
+      }
+
+      if (!hitReason) {
+        for (const st of strokes) {
+          const paintedAfter = st.tagStart > t.tagStart;
+          if (paintedAfter) {
+            for (const s of st.segs) {
+              if (pointNearSegment(t.x, cy, s[0], s[1], s[2], s[3], 30, 12)) {
+                hitReason = 'SVG <text> 뒤에 그려진 선이 수치 라벨 위를 덮어 가립니다(그리기 순서 또는 여백 조정 권장).';
+                break;
+              }
+            }
+          } else if (!st.isLine && st.sw >= 3) {
+            for (const p of st.pts) {
+              if (Math.abs(t.x - p[0]) <= 24 && Math.abs(cy - p[1]) <= 12) {
+                hitReason = 'SVG 차트 선/꼭짓점이 수치 라벨과 너무 가깝습니다(24px 이상 이격 및 .svg-label 권장).';
+                break;
+              }
+            }
+          }
+          if (hitReason) break;
+        }
+      }
+
+      if (hitReason) {
+        const { line, col } = toLineCol(t.offset);
+        warnings.push(makeDiag('W19_SVG_LABEL_OCCLUSION', 'warning', slide.file, line, col, hitReason));
+      }
+    }
+  }
+}
+
+function auditSlideDesign(src, parsed, secAttrs, inner, baseOffset, slide, toLineCol, warnings) {
+  const layoutAttr = secAttrs.find((a) => a.name === 'data-layout');
+  const isBleed = layoutAttr && layoutAttr.value.trim() === 'bleed';
+
+  // W16_HARDCODED_COLORS: too many raw #HEX colors with scarce var(--...) tokens
+  const cssAndInline =
+    parsed.styles.map((s) => s.css).join('\n') +
+    '\n' +
+    inner;
+  const hexSet = new Set((cssAndInline.match(/#[0-9a-fA-F]{6}\b/g) || []).map((h) => h.toUpperCase()));
+  const varCount = (cssAndInline.match(/var\(--/g) || []).length;
+  if (hexSet.size > 8 && varCount < 3) {
+    warnings.push(
+      makeDiag(
+        'W16_HARDCODED_COLORS',
+        'warning',
+        slide.file,
+        1,
+        1,
+        `고정 HEX 색상(${hexSet.size}종) 비중이 높고 테마 변수(var(--surface-dark), var(--accent) 등)가 ${varCount}회만 사용되어 테마 전환 시 색감이 어긋날 수 있습니다.`
+      )
+    );
+  }
+
+  if (isBleed) return;
+
+  // W17_TEXT_HEAVY_SLIDE: dense bullet/table items without SVG, image, video, or interactive plugin
+  const listOrCellCount = (inner.match(/<(?:li|td)\b/gi) || []).length;
+  const hasPlugin = secAttrs.some((a) => a.name === 'data-plugin' && a.value.trim());
+  const hasVisualMedia = hasPlugin || /<(?:svg|img|video)\b/i.test(inner);
+  if (listOrCellCount >= 8 && !hasVisualMedia) {
+    warnings.push(
+      makeDiag(
+        'W17_TEXT_HEAVY_SLIDE',
+        'warning',
+        slide.file,
+        1,
+        1,
+        `목록/표 셀(${listOrCellCount}개)이 많고 시각 매체(SVG·이미지·플러그인)가 없어 정적 PPT처럼 보입니다. 도식·차트·위젯 결합을 권장합니다.`
+      )
+    );
+  }
+
+  // W18_COPY_BUDGET: visible slide body copy exceeds copy budget (520 chars)
+  const visibleProse = inner
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<template[\s\S]*?<\/template>/gi, ' ')
+    .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
+    .replace(/<(h1|p)\b[^>]*\bslot\s*=\s*["'](?:title|source)["'][^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (visibleProse.length > 520) {
+    warnings.push(
+      makeDiag(
+        'W18_COPY_BUDGET',
+        'warning',
+        slide.file,
+        1,
+        1,
+        `슬라이드 본문 글자 수(${visibleProse.length}자)가 권장 상한(520자)을 넘습니다. 핵심만 남기고 상세 설명은 <template class="slide-note">로 옮기세요.`
+      )
+    );
+  }
+
+  // W19_SVG_LABEL_OCCLUSION: stroked path/polyline covering SVG <text> labels
+  scanSvgLabelOcclusion(inner, baseOffset, slide, toLineCol, warnings);
+}
+
 /**
  * Run full static validation (E01~E13, W01~W15) against a deck root.
  */
@@ -539,6 +792,8 @@ export async function validateDeck(root) {
         );
       }
     }
+
+    auditSlideDesign(src, parsed, secAttrs, inner, baseOffset, slide, toLineCol, warnings);
   }
 
   return {

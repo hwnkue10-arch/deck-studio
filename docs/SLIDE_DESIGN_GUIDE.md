@@ -22,12 +22,12 @@
 ## 2. 비주얼 아트 디렉션
 
 ### 2.1 비주얼 언어 및 커스텀 팔레트 원칙 (60-30-10 + 의미 4색 리듬)
-`deck.json`의 `theme`에 정의된 **CSS 토큰(`--canvas`, `--surface`, `--ink`, `--muted`, `--line`, `--accent`, `--accent-2`, `--header-bg`, `--header-ink`, `--ok`, `--warn`, `--hot`, `--bad`)이 최우선 기준**입니다. 사용자가 외부 팔레트(Color Hunt·Coolors·HEX), 레퍼런스 이미지, 분위기 키워드를 제시하면 그 무드와 토큰을 그대로 반영해 제작하며, 카드·패널 배경에는 `#FFFFFF` 고정값 대신 `var(--surface)`를 사용합니다.
+`deck.json`의 `theme`에 정의된 **CSS 토큰(`--canvas`, `--surface`, `--ink`, `--muted`, `--line`, `--accent`, `--accent-2`, `--header-bg`, `--header-ink`, `--ok`, `--warn`, `--hot`, `--bad`)**과 컴파일러가 자동 파생해 주는 **확장 토큰(`--surface-dark`, `--surface-dark-2`, `--line-dark`, `--ink-on-dark`, `--muted-on-dark`, `--surface-tint`, `--accent-soft`)**이 최우선 기준입니다. 어두운 배경이나 연한 강조 카드에도 `#0B1222` 같은 고정 HEX 대신 파생 토큰을 사용해야 테마 전환 시 전체 덱이 일관되게 따라갑니다(`W16_HARDCODED_COLORS`).
 
 **단색 도배 방지(60-30-10 + 의미 4색) 규약:**
-- **비율 배분:** 중립 배경/여백(`--canvas`, `--line`) **60%** + 구조 카드/서피스(`--surface`, 다크 패널) **30%** + 포인트 컬러(`--accent` + `--accent-2`) **10%**.
+- **비율 배분:** 중립 배경/여백(`--canvas`, `--line`) **60%** + 구조 카드/서피스(`--surface`, `--surface-dark`, `--surface-tint`) **30%** + 포인트 컬러(`--accent` + `--accent-2`) **10%**.
 - **보조색 적극 분화:** 모든 강조 요소를 메인 `--accent` 하나로만 칠하지 말고, 흐름 보조에는 `--accent-2`, 정상·완료에는 `--ok`, 주의·지표 포인트에는 `--warn`, 병목·핫스팟에는 `--hot`, 오류·차단에는 `--bad`를 적극 배분합니다.
-- **리듬 브레이크:** 연속 4~5장의 밝은 장표 흐름에서는 핵심 전환 장표 1곳의 메인 서피스(또는 풀블리드 배경)를 딥 다크(`--header-bg` 또는 `#0B1222`)로 반전시켜 시각 집중도를 환기합니다.
+- **리듬 브레이크 & 입체 헬퍼:** 연속 4~5장의 밝은 장표 흐름에서는 핵심 전환 장표를 `var(--surface-dark)`로 반전시키거나, `.hero-wedge`(사선 표지), `.float-callout`(모서리 부유 카드), `.morph-card`(스텝 연동 카드 변형)를 활용해 평면적 박스 배치를 탈피합니다.
 
 아래 7종은 `theme.visualLanguage`에서 바로 시작할 수 있는 **참고용 출발점 예시**이며, 이 목록에 얽매이지 않고 커스텀 테마(`custom`)와 조합해 자유롭게 변주합니다.
 
@@ -45,7 +45,7 @@
 - **명도 대비:** 본문 텍스트와 UI 라벨은 WCAG AA **`4.5:1` 이상**, 대형 헤드라인(`36px+` 굵은 글씨)은 **`3:1` 이상**을 유지합니다. 밝은 노랑(`#F5B800`) 위에는 흰색 대신 짙은 네이비/다크 잉크(`#0B1D4A`, `#1B1400`)를 사용합니다.
 - **한국어 조판:** `word-break: keep-all`, `font-synthesis: none`을 유지합니다.
 - **수치 정렬:** KPI 숫자·표·타이머·계측값에는 `.num` 클래스(`font-variant-numeric: tabular-nums lining-nums`)와 모노스페이스(`var(--mono)`) 또는 디스플레이 폰트(`var(--disp)`)를 적용해 자릿수가 흔들리지 않게 합니다.
-- **SVG 한글 폰트 잠금:** `runtime/base.css`가 `svg, svg text, svg tspan { font-family: var(--font); }`로 기본 잠금을 제공합니다. SVG 내부 `<text>`, `<tspan>`에 임의의 시스템 폰트를 덮어쓰지 않도록 주의합니다(`W01_SVG_FONT`).
+- **SVG 한글 폰트 & 라벨 가림 방지:** `runtime/base.css`가 `svg, svg text, svg tspan { font-family: var(--font); }`로 기본 잠금을 제공합니다(`W01_SVG_FONT`). SVG 차트에서 선/곡선이 수치 `<text>` 위를 덮어 가리지 않도록 **배경 그리드 → 막대 → 추세선(`.dr`/`.cm-loop`) → 노드 → 수치 `<text class="svg-label">`** 순서(마지막에 그리기)와 **선과 최소 `24px` 이상 이격**을 반드시 지킵니다(`W19_SVG_LABEL_OCCLUSION`). `.svg-label`은 런타임(`initSvgLabels()`)이 실제 배경색·글자 크기 비례 두께(`2~3.5px`)·선 근접 여부를 자동 계산해 필요한 곳에만 헤일로를 씌웁니다(`data-halo="on"|"none"`으로 수동 제어 가능).
 
 ### 2.3 안티-슬롭(Anti-Slop) 금지 목록
 - **유니코드 이모지 금지:** 본문·배지·제목에 유니코드 이모지를 쓰지 않습니다(`W07_EMOJI_IN_SLIDE`). 아이콘이 필요하면 단색 인라인 SVG(`fill="none"`, `stroke="currentColor"`, `stroke-width="1.7~2.3"`)만 사용합니다.
@@ -90,6 +90,11 @@
   - 핵심 수치·헤드라인: `48~80px`로 명확한 시각 위계 확보
 - **카드 밀도:** 카드 1개당 제목 1줄 + 본문 2~3줄 이내로 제한합니다. 세부 설명·예외 조건·질문 대비 수치는 슬라이드 본문이 아니라 `<template class="slide-note">`로 내립니다.
 
+### 3.5 여백 균형과 빈 카드 보완 *(권장 · 강제 아님)*
+- 텍스트를 압축하다 보면 큰 카드·패널 가운데에 불균형한 빈 공간(Dead Space)이 휑하게 남을 수 있습니다.
+- 이때 본문 설명 문장을 억지로 늘리기보다는, 주제·맥락에 맞는 **가벼운 기하학 인포그래픽(미니 도식·게이지·좌표 다이어그램·아이소타입·비례 바)이나 단색 SVG 아이콘·보조 지표 칩** 등으로 자연스럽게 보완하는 것을 **권장**합니다.
+- **창의성·자율성 우선:** 이 지침은 강제 규칙이 아닙니다. 표지, 대형 인용구, 단일 차트 집중 장표처럼 **의도적 여백(Intentional Negative Space)**이 시각적으로 더 세련된 경우에는 억지로 요소를 채우지 않고 AI가 자유롭게 판단합니다.
+
 ---
 
 ## 4. 모션, 클릭-빌드 및 시각 포커스 규약
@@ -117,6 +122,7 @@ HTML 덱이 정적 PPT와 차별화되는 핵심 수단입니다. 장표당 **�
   - `.arr`: 본선 끝에 붙는 화살촉 등에 사용하며, `data-for-dr="<본선 id>"`를 지정하면 본선 그리기가 끝난 직후(`--arr-ms = drawMs`) 페이드인합니다.
   - `.after-dr`: 특정 경로가 완전히 그려진 뒤 등장해야 하는 라벨·콜아웃에 `data-after-dr="<본선 id>"`를 지정합니다(`E13_DANGLING_REF`). 뒤로가기 시에는 지연 없이 즉시 복귀합니다.
 - **라이브 돋보기 줌(`Z` 키):** 발표·프리뷰 중 어느 위치에서나 `Z` 키를 누르면 커서 좌표를 중심으로 슬라이드를 **2× 확대**해 세부 도면·코드를 설명할 수 있습니다.
+- **방향 연동 페이지 전환 (`data-transition`):** `<section data-transition="fade|slide|lift|zoom|wipe|blur|none">` 또는 `deck.json`의 `transition` / `slides[].transition`으로 앞·뒤 이동 방향에 맞는 7종 슬라이드 전환을 지정할 수 있습니다. 모든 장표를 하나의 전환으로 통일하기보다 **표지 진입(`zoom`), 전개(`slide`·`lift`), 챕터 전환(`wipe`), 결론(`blur`)**처럼 2~3종을 스토리 리듬에 맞춰 절제되게 조합하는 것을 권장합니다.
 
 ### 4.3 눈이 편한 포커스 4종
 강조를 위해 빠른 깜빡임(`blink`)이나 과도한 블러를 쓰지 않고 아래 4가지 패턴 중 하나를 선택합니다.
@@ -234,4 +240,5 @@ HTML 덱이 정적 PPT와 차별화되는 핵심 수단입니다. 장표당 **�
 - [ ] **가독성 및 여백:** `1920×1080` 캡처 PNG를 축소해 봤을 때 본문(`20px+`)이 뭉개지거나 경계(`96px` 좌우, `1010px` 하단)에 닿지 않는가? (`W12_SMALL_FONT_SIZE`, `capture` 감사 확인)
 - [ ] **인쇄 대표 상태:** `.only` 전환을 쓴 장표에 `data-print-show="1"`이 정확히 1개 지정되어 있는가? (`W13_PRINT_SHOW_COUNT`)
 - [ ] **출처·사실 구분:** 실측값·시뮬레이션 값·기준값이 혼동 없이 `<p slot="source">`와 `<template class="slide-note">`에 구분되어 있는가? (`W05_MISSING_SOURCE`)
-- [ ] **안티-슬롭 및 규약 준수:** 유니코드 이모지(`W07_EMOJI_IN_SLIDE`), 임의 `<script>`(`E02_FORBIDDEN_TAG`), 개발 소스 내 Base64 삽입(`W02_BASE64_IN_SRC`)이 0건인가?
+- [ ] **안티-슬롭 및 디자인 감사 규약 준수:** 유니코드 이모지(`W07`), 임의 `<script>`(`E02`), Base64 삽입(`W02`), 고정 HEX 과다 사용(`W16_HARDCODED_COLORS`), 시각 매체 없는 텍스트 과밀(`W17_TEXT_HEAVY_SLIDE`, `W18_COPY_BUDGET`)이 0건인가?
+- [ ] **인터랙션 제어 분리:** 슬라이드 플러그인(`runtime/plugins/`) 내부의 클릭/입력 요소에 `data-interactive`를 붙여 발표 중 페이지가 넘어가지 않도록 처리했는가?

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   buildThemeFromColors,
   contrastRatio,
+  deriveExtendedTokens,
   extractColorsFromPixels,
   generateHarmoniousPalette,
   parsePaletteInput,
@@ -110,4 +111,14 @@ test('sanitizeThemePatch rejects CSS injection strings and invalid keys', () => 
   assert.equal(dirty.accent, '#2A9D8F');
   assert.equal(dirty.surface, '#FFFFFF');
   assert.deepEqual(dirty.palette, ['#112233']);
+});
+
+test('deriveExtendedTokens synthesizes dark surfaces and tint tokens matching base theme', () => {
+  const darkTokens = deriveExtendedTokens({ headerBg: '#7C1D2E', accent: '#7C1D2E', canvasBg: '#F7F4EE' });
+  assert.match(darkTokens.surfaceDark, /^#[0-9A-F]{6}$/);
+  assert.match(darkTokens.surfaceDark2, /^#[0-9A-F]{6}$/);
+  assert.match(darkTokens.lineDark, /^#[0-9A-F]{6}$/);
+  assert.match(darkTokens.surfaceTint, /^#[0-9A-F]{6}$/);
+  assert.ok(darkTokens.accentSoft.startsWith('rgba('));
+  assert.equal(darkTokens.inkOnDark, '#F8FAFC');
 });

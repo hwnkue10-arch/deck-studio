@@ -93,6 +93,18 @@ test('Studio Hub creates deck with 열기.bat, starts pooled dev server, and shu
     assert.ok(deckHtml.includes('.pulse-ring'));
     assert.ok(deckHtml.includes('.scan-beam'));
     assert.ok(deckHtml.includes('toggleLoupeZoom'));
+    assert.ok(deckHtml.includes('ds-ps-plugin-create'));
+    assert.ok(deckHtml.includes('interactive-roi-calc'));
+    assert.ok(deckHtml.includes('intent-live-simulator'));
+    assert.ok(deckHtml.includes('intent-geo-infographic'));
+    assert.ok(deckHtml.includes('intent-smart-transition'));
+    assert.ok(deckHtml.includes('trans-wipe'));
+    assert.ok(deckHtml.includes('initSvgLabels'));
+    assert.ok(deckHtml.includes('data-transition'));
+    assert.ok(deckHtml.includes('--surface-dark:'));
+    assert.ok(deckHtml.includes('.hero-wedge'));
+    assert.ok(deckHtml.includes('data-interactive'));
+    assert.ok(deckHtml.includes('ds-rail-counter'));
     assert.ok(deckHtml.includes(hubBase));
     assert.ok(deckHtml.indexOf('window.__DECK_STUDIO__') < deckHtml.indexOf('deck-studio-bar'));
     assert.ok(deckHtml.includes('--surface: #19273D;'));
@@ -231,6 +243,18 @@ test('Dev Studio APIs support slide creation, reorder, validate, build, and down
     });
     assert.equal(resDelLast.status, 400);
 
+    // Scaffold interactive plugin API
+    const resPlug = await fetch(`${base}/__api/plugins/scaffold`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'roi-widget', preset: 'roi-slider' }),
+    });
+    assert.equal(resPlug.status, 201);
+    const plugJson = await resPlug.json();
+    assert.equal(plugJson.name, 'roi-widget');
+    assert.equal(plugJson.file, 'runtime/plugins/roi-widget.js');
+    assert.ok(fs.existsSync(path.join(dir, plugJson.file)));
+
     // Restore a second slide before build assertion
     const resAddAgain = await fetch(`${base}/__api/slides`, {
       method: 'POST',
@@ -257,6 +281,8 @@ test('Dev Studio APIs support slide creation, reorder, validate, build, and down
     assert.equal(builtHtml.includes('deck-studio-bar'), false);
     assert.equal(builtHtml.includes('EventSource'), false);
     assert.equal(builtHtml.includes('__DECK_STUDIO__'), false);
+    assert.ok(builtHtml.includes('roi-widget'));
+    assert.ok(builtHtml.includes('deck-chapters'));
 
     // Download build
     const resDl = await fetch(`${base}/__api/download-build`);

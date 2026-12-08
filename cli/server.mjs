@@ -7,7 +7,7 @@ import { formatDiag } from './lib/diagnostics.mjs';
 import { getMime } from './lib/assets.mjs';
 import { addComment, loadComments, updateCommentStatus } from './lib/comments.mjs';
 import { loadManifest } from './lib/manifest.mjs';
-import { deleteSlide, duplicateSlide, newSlide, reorderSlides, slugifyTitle } from './lib/scaffold.mjs';
+import { deleteSlide, duplicateSlide, newSlide, reorderSlides, scaffoldPlugin, slugifyTitle } from './lib/scaffold.mjs';
 import { openFolder } from './lib/open-browser.mjs';
 import { escapeHtml, stripBom, toPosix } from './lib/util.mjs';
 import { VERSION } from './version.mjs';
@@ -433,6 +433,27 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
             'Cache-Control': 'no-store',
           });
           res.end(JSON.stringify({ ok: true, ...deleted }));
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: err.message }));
+        }
+        return;
+      }
+
+      if (pathname === '/__api/plugins/scaffold' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        try {
+          const created = scaffoldPlugin(absRoot, {
+            name: String(body.name || '').trim(),
+            preset: String(body.preset || 'tabs-chart').trim(),
+          });
+          dirty = true;
+          broadcastReload(['deck.json', created.file]);
+          res.writeHead(201, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify(created));
         } catch (err) {
           res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
           res.end(JSON.stringify({ error: err.message }));

@@ -1,164 +1,228 @@
-<!-- LAYOUT: 좌측 콤보 차트 SVG + 우측 비교 표 | 인라인 SVG vs 플러그인 선택 기준 -->
+<!-- LAYOUT: 실전 라이브 플레이그라운드 (data-plugin="studio-playground") | 좌: 클릭 시나리오 탭 + 장수 슬라이더 연동 SVG 차트 / 우: 실시간 산출 지표 + 부유 콜아웃 -->
 <style>
-  .viz-grid {
+  .pg-grid {
     display: grid;
-    grid-template-columns: 1.05fr 1fr;
+    grid-template-columns: 1.15fr 0.85fr;
     gap: 36px;
   }
-  .chart-panel {
-    background: #0B1222;
-    border: 1px solid #1E3A5F;
+  .pg-stage {
+    position: relative;
+    background: var(--surface-dark);
+    border: 1.5px solid var(--line-dark);
     border-radius: 14px;
-    padding: 32px;
+    padding: 28px 32px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    color: #F8FAFC;
+    color: var(--ink-on-dark);
   }
-  .chart-head {
+  .pg-controls {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line-dark);
   }
-  .chart-head h2 {
-    margin: 0;
-    font-size: 28px;
-    color: #F8FAFC;
+  .pg-tabs {
+    display: flex;
+    gap: 8px;
   }
-  .chart-tag {
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: rgba(56, 189, 248, 0.16);
-    color: #38BDF8;
+  .pg-tab {
+    background: var(--surface-dark-2);
+    color: var(--muted-on-dark);
+    border: 1px solid var(--line-dark);
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 19px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pg-tab.is-on {
+    background: var(--accent);
+    border-color: var(--accent-2);
+    color: var(--ink-on-dark);
+  }
+  .pg-slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 19px;
+    color: var(--ink-on-dark);
+  }
+  .pg-slider-wrap input[type="range"] {
+    width: 150px;
+    accent-color: var(--accent-2);
+    cursor: pointer;
+  }
+  .pg-float {
+    position: absolute;
+    right: -18px;
+    top: 86px;
+    padding: 12px 18px;
     font-size: 18px;
     font-weight: 700;
+    color: var(--accent);
   }
-  .table-panel {
+  .pg-bar {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    transform: scaleY(0);
+    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms);
+  }
+  .pg-bar.in {
+    transform: scaleY(var(--bar-scale, 0.5));
+  }
+  .pg-bar-val {
+    opacity: 0;
+    transform: translateY(-40px);
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms), opacity 0.35s ease var(--d, 0ms);
+  }
+  .pg-bar-val.in {
+    opacity: 1;
+    transform: translateY(var(--val-y, -141px));
+  }
+  .pg-side {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 14px;
-    padding: 32px;
+    padding: 30px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 20px;
   }
-  .table-panel h2 {
+  .pg-side h2 {
     margin: 0;
     font-size: 28px;
     color: var(--ink);
   }
-  .viz-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 21px;
+  .pg-kpi-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
   }
-  .viz-table th {
-    text-align: left;
-    padding: 14px 16px;
-    background: var(--canvas);
-    color: var(--ink);
-    border-bottom: 2px solid var(--line);
-    font-size: 20px;
+  .pg-kpi {
+    background: var(--surface-tint);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px;
   }
-  .viz-table td {
-    padding: 16px;
-    border-bottom: 1px solid var(--line);
+  .pg-kpi span {
+    display: block;
+    font-size: 18px;
     color: var(--muted);
-    line-height: 1.45;
   }
-  .viz-table td strong {
-    color: var(--ink);
+  .pg-kpi strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 40px;
+    font-family: var(--mono);
+    color: var(--accent);
   }
-  .callout-note {
-    background: rgba(29, 79, 191, 0.08);
-    border-left: 5px solid var(--accent);
+  .pg-rec-box {
+    background: var(--surface-dark);
+    color: var(--ink-on-dark);
+    border: 1px solid var(--line-dark);
+    border-radius: 10px;
     padding: 18px 22px;
-    border-radius: 0 10px 10px 0;
-    font-size: 21px;
+    font-size: 19px;
     line-height: 1.5;
-    color: var(--ink);
+  }
+  .pg-rec-box span {
+    display: block;
+    color: var(--accent-2);
+    font-weight: 700;
+    margin-bottom: 6px;
   }
 </style>
 
-<section data-steps="1">
-  <h1 slot="title">데이터는 <em>선명한 SVG 차트</em>로, 동적 인터랙션은 <em>플러그인</em>으로 확장합니다</h1>
-  <p slot="source">Chart.js · D3 계열 32종 차트 지시 지원 · 인라인 SVG(빌드 무손실) 및 runtime/plugins/ 훅</p>
+<section data-steps="2" data-plugin="studio-playground">
+  <h1 slot="title">버튼·슬라이더가 <em>슬라이드 안에서 직접 작동</em>하는 실시간 위젯을 탑재합니다</h1>
+  <p slot="source">실제 작동 플러그인(studio-playground.js) 탑재 · 단일 HTML 빌드에서도 동작 100% 유지</p>
 
-  <div class="safe viz-grid">
-    <div class="chart-panel fu" data-s="0">
-      <div class="chart-head">
-        <h2>예시 · 키네틱 인라인 SVG 콤보 차트</h2>
-        <span class="chart-tag">116종 세부 도감 지원</span>
+  <div class="safe pg-grid">
+    <div class="pg-stage fu" data-s="0">
+      <div class="pg-controls" data-interactive="1">
+        <div class="pg-tabs">
+          <button type="button" class="pg-tab is-on" data-scenario="report" data-interactive="1">KPI 보고</button>
+          <button type="button" class="pg-tab" data-scenario="arch" data-interactive="1">아키텍처</button>
+          <button type="button" class="pg-tab" data-scenario="pitch" data-interactive="1">전략 피치</button>
+        </div>
+
+        <label class="pg-slider-wrap" data-interactive="1">
+          <span>장수</span>
+          <input type="range" data-slide-count min="4" max="24" value="8" data-interactive="1" />
+          <strong class="num" data-slide-count-val style="color:var(--accent-2)">8장</strong>
+        </label>
       </div>
 
-      <svg style="width: 100%; height: 500px" viewBox="0 0 820 460">
-        <!-- Grid lines -->
-        <line x1="70" y1="380" x2="770" y2="380" stroke="#334155" stroke-width="2" />
-        <line x1="70" y1="280" x2="770" y2="280" stroke="#1E293B" stroke-width="1.5" />
-        <line x1="70" y1="180" x2="770" y2="180" stroke="#1E293B" stroke-width="1.5" />
-        <line x1="70" y1="80" x2="770" y2="80" stroke="#1E293B" stroke-width="1.5" />
+      <div class="float-callout pg-float" data-interactive="1">직접 눌러보세요 (페이지 미이동)</div>
 
-        <!-- Semantic-rhythm Bars -->
-        <rect x="120" y="250" width="84" height="130" rx="8" fill="#334155" />
-        <rect x="290" y="200" width="84" height="180" rx="8" fill="#D99A06" />
-        <rect x="460" y="140" width="84" height="240" rx="8" fill="#1D4FBF" />
-        <rect x="630" y="96" width="84" height="284" rx="8" fill="#15803D" />
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+        <strong data-chart-title style="font-size:21px;color:var(--ink-on-dark)">실적·KPI 보고 (8장 시뮬레이션)</strong>
+        <span style="font-size:18px;color:var(--ok);font-weight:700">SVG 실시간 리스케일</span>
+      </div>
 
-        <!-- Labels -->
-        <text x="162" y="420" text-anchor="middle" fill="#94A3B8" font-size="22">Q1</text>
-        <text x="332" y="420" text-anchor="middle" fill="#94A3B8" font-size="22">Q2</text>
-        <text x="502" y="420" text-anchor="middle" fill="#94A3B8" font-size="22">Q3</text>
-        <text x="672" y="420" text-anchor="middle" fill="#4ADE80" font-size="22" font-weight="700">Q4</text>
+      <svg style="width: 100%; height: 470px" viewBox="0 0 820 440">
+        <!-- Layer 1: Background grid -->
+        <line x1="70" y1="380" x2="770" y2="380" stroke="var(--line-dark)" stroke-width="2" />
+        <line x1="70" y1="280" x2="770" y2="280" stroke="var(--line-dark)" stroke-opacity="0.45" stroke-width="1.5" />
+        <line x1="70" y1="180" x2="770" y2="180" stroke="var(--line-dark)" stroke-opacity="0.45" stroke-width="1.5" />
+        <line x1="70" y1="80" x2="770" y2="80" stroke="var(--line-dark)" stroke-opacity="0.45" stroke-width="1.5" />
 
-        <text x="162" y="236" text-anchor="middle" fill="#CBD5E1" font-size="20">38%</text>
-        <text x="332" y="186" text-anchor="middle" fill="#FDE047" font-size="20">54%</text>
-        <text x="502" y="126" text-anchor="middle" fill="#93C5FD" font-size="20">72%</text>
-        <text x="672" y="82" text-anchor="middle" fill="#4ADE80" font-size="22" font-weight="700">89%</text>
+        <!-- Layer 2: Animated bars -->
+        <rect class="pg-bar" data-s="0" data-bar-idx="0" x="120" y="130" width="84" height="250" rx="8" fill="var(--muted)" style="--d:40ms;--bar-scale:0.42" />
+        <rect class="pg-bar" data-s="0" data-bar-idx="1" x="290" y="130" width="84" height="250" rx="8" fill="var(--warn)" style="--d:100ms;--bar-scale:0.64" />
+        <rect class="pg-bar" data-s="0" data-bar-idx="2" x="460" y="130" width="84" height="250" rx="8" fill="var(--accent)" style="--d:160ms;--bar-scale:0.78" />
+        <rect class="pg-bar" data-s="0" data-bar-idx="3" x="630" y="130" width="84" height="250" rx="8" fill="var(--ok)" style="--d:220ms;--bar-scale:0.92" />
 
-        <!-- Trend line drawn on Step 1 with looping comet + pulsing Q4 target -->
-        <path id="viz-combo-line" class="dr" data-s="1" pathLength="1" d="M162 290 L332 220 L502 156 L672 90" stroke="#FACC15" stroke-width="5" fill="none" stroke-linecap="round" />
-        <path class="cm-loop" data-for-dr="viz-combo-line" data-s="1" pathLength="1" d="M162 290 L332 220 L502 156 L672 90" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round" />
-        <circle class="pulse-ring after-dr" data-after-dr="viz-combo-line" data-s="1" cx="672" cy="90" r="16" fill="none" stroke="#4ADE80" stroke-width="3" />
-        <circle class="after-dr" data-after-dr="viz-combo-line" data-s="1" cx="672" cy="90" r="9" fill="#4ADE80" />
+        <!-- Layer 3: Trend line + calm comet + point markers (below labels) -->
+        <path id="pg-trend" data-trend-line class="dr" data-s="0" pathLength="1" d="M162 265 L332 210 L502 175 L672 140" stroke="var(--warn)" stroke-width="4.5" fill="none" stroke-linecap="round" />
+        <path data-trend-line class="cm-loop" data-for-dr="pg-trend" data-s="0" pathLength="1" d="M162 265 L332 210 L502 175 L672 140" stroke="var(--accent-2)" stroke-width="4.5" stroke-opacity="0.78" fill="none" stroke-linecap="round" />
+        <circle data-trend-dot="0" cx="162" cy="265" r="5" fill="var(--warn)" />
+        <circle data-trend-dot="1" cx="332" cy="210" r="5" fill="var(--warn)" />
+        <circle data-trend-dot="2" cx="502" cy="175" r="5" fill="var(--warn)" />
+        <circle data-trend-dot="3" cx="672" cy="140" r="6" fill="var(--ok)" />
+
+        <!-- Layer 4: Axis labels & Halo value labels ALWAYS painted last -->
+        <text x="162" y="420" text-anchor="middle" fill="var(--muted-on-dark)" font-size="21">구조</text>
+        <text x="332" y="420" text-anchor="middle" fill="var(--muted-on-dark)" font-size="21">시각화</text>
+        <text x="502" y="420" text-anchor="middle" fill="var(--muted-on-dark)" font-size="21">모션</text>
+        <text x="672" y="420" text-anchor="middle" fill="var(--ok)" font-size="21" font-weight="700">전달력</text>
+
+        <text class="pg-bar-val svg-label" data-halo="on" data-s="0" data-bar-val="0" x="162" y="380" text-anchor="middle" fill="var(--ink-on-dark)" font-size="20" font-weight="700" style="--d:40ms;--val-y:-141px">42%</text>
+        <text class="pg-bar-val svg-label" data-halo="on" data-s="0" data-bar-val="1" x="332" y="380" text-anchor="middle" fill="var(--warn)" font-size="20" font-weight="700" style="--d:100ms;--val-y:-196px">64%</text>
+        <text class="pg-bar-val svg-label" data-halo="on" data-s="0" data-bar-val="2" x="502" y="380" text-anchor="middle" fill="var(--accent-2)" font-size="20" font-weight="700" style="--d:160ms;--val-y:-231px">78%</text>
+        <text class="pg-bar-val svg-label" data-halo="on" data-s="0" data-bar-val="3" x="672" y="380" text-anchor="middle" fill="var(--ok)" font-size="22" font-weight="700" style="--d:220ms;--val-y:-266px">92%</text>
       </svg>
-
-      <div style="font-size:19px;color:#94A3B8">외부 차트 라이브러리 없이도 단일 HTML 번들에서 선명하게 출력·모션 재생됩니다.</div>
     </div>
 
-    <div class="table-panel fu" data-s="0">
+    <div class="pg-side fu" data-s="0" style="--d: 100ms">
       <div>
-        <h2>어떤 시각화 방식을 선택할까요?</h2>
-        <table class="viz-table" style="margin-top:18px">
-          <thead>
-            <tr>
-              <th>방식</th>
-              <th>적합한 상황</th>
-              <th>특징</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>인라인 SVG 차트</strong></td>
-              <td>대부분의 발표 막대·라인·레이더·생키·도식</td>
-              <td>오프라인·PDF 인쇄 100% 보장, 초경량</td>
-            </tr>
-            <tr>
-              <td><strong>runtime/plugins/</strong></td>
-              <td>Chart.js 동적 툴팁, 탭 전환, 실시간 슬라이더</td>
-              <td>mount(sectionEl)/unmount()로 누수 없이 격리</td>
-            </tr>
-            <tr>
-              <td><strong>맞춤형 데이터 차트</strong></td>
-              <td>데이터에 맞는 그래프를 AI에게 맡길 때</td>
-              <td>스튜디오 '빠른 의도'에서 1클릭 지시</td>
-            </tr>
-          </tbody>
-        </table>
+        <span style="font-size:18px;font-weight:700;color:var(--accent)">실시간 시뮬레이션 결과</span>
+        <h2 style="margin-top:8px">단일 HTML에서도 그대로 동작</h2>
       </div>
 
-      <div class="callout-note fu" data-s="1">
-        <strong>팁 · 스튜디오 활용법:</strong> 수정 지시 스튜디오에서 <strong>[맞춤형 데이터 차트 추가]</strong>를 고르거나, 세부 도감의 <strong>Chart.js·고급데이터</strong>에서 콤보·폴라·히트맵·산점도 등을 직접 골라 조합해 보세요.
+      <div class="pg-kpi-pair">
+        <div class="pg-kpi">
+          <span>예상 제작 소요</span>
+          <strong class="num" data-kpi-time>12분</strong>
+        </div>
+        <div class="pg-kpi">
+          <span>예상 HTML 용량</span>
+          <strong class="num" data-kpi-kb style="color:var(--ok)">112 KB</strong>
+        </div>
+      </div>
+
+      <div class="pg-rec-box">
+        <span>추천 표현 조합 (자동 매칭)</span>
+        <div data-kpi-rec>.dr 추세선 + data-count 카운트업 + 의미 4색</div>
+      </div>
+
+      <div style="font-size:19px;line-height:1.5;color:var(--muted)">
+        스튜디오의 <strong>인터랙션 도구 탭</strong>에서 [시나리오 탭 / ROI 계산기 / 전후 슬라이더]를 1클릭으로 생성해 붙일 수 있습니다.
       </div>
     </div>
   </div>
@@ -166,8 +230,10 @@
 
 <template class="slide-note">
 말할 것
-deck-studio는 슬라이드 HTML 내부에 인라인 스크립트를 금지하는 대신, 정밀한 인라인 SVG 시각화나 필요 시 runtime/plugins/ 훅을 통해 동적 차트·슬라이더까지 안전하게 붙일 수 있게 설계되어 있습니다.
+이번 업그레이드에서 가장 달라진 점은 6장 자체가 실제 작동하는 플러그인(studio-playground.js)으로 구현되었다는 것입니다.
+상단 탭 버튼과 장수 슬라이더를 직접 움직여 보시면 페이지가 넘어가지 않고 왼쪽 SVG 차트와 오른쪽 수치가 즉시 연동되어 바뀝니다.
+HTML 저장으로 단일 파일을 뽑아도 이 위젯은 오프라인에서 똑같이 작동합니다.
 
 질문 대비
-SVG 내부의 text 요소는 runtime/base.css가 --font 변수로 잠가 주므로 임의 font-family 속성을 넣지 않아도 한글이 깔끔하게 렌더링됩니다.
+data-interactive 속성이 지정된 버튼·입력 요소는 runtime/engine.js가 슬라이드 다음 페이지 이동 클릭에서 자동으로 제외합니다.
 </template>

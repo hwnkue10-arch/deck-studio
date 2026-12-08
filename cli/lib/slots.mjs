@@ -1,6 +1,24 @@
 import { applyEdits, escapeAttr, escapeHtml } from './util.mjs';
 import { findMatchingEnd, iterateTags, parseAttrs } from './html-scanner.mjs';
 
+function buildChapterNavHtml(chapters, activeChapter) {
+  if (!Array.isArray(chapters) || chapters.length < 2) return '';
+  let list = chapters;
+  if (list.length > 6) {
+    const idx = Math.max(0, list.indexOf(activeChapter));
+    let start = Math.max(0, idx - 2);
+    if (start + 6 > list.length) start = Math.max(0, list.length - 6);
+    list = list.slice(start, start + 6);
+  }
+  const items = list
+    .map((ch) => {
+      const cls = ch === activeChapter ? 'ch-item is-active' : 'ch-item';
+      return `<span class="${cls}">${escapeHtml(ch)}</span>`;
+    })
+    .join('');
+  return `<nav class="deck-chapters" aria-label="챕터 진행">${items}</nav>`;
+}
+
 /**
  * Extract slot="title" / slot="source" in standard layout and assemble header/footer chrome.
  */
@@ -12,6 +30,8 @@ export function applySlots(
     footerOn = true,
     dataFooterOff = false,
     eyebrow = '',
+    chapters = [],
+    activeChapter = '',
     no = 1,
     total = 1,
     chrome = {},
@@ -78,10 +98,14 @@ export function applySlots(
       const logoHtml = chrome.logo
         ? `<img class="deck-logo" src="${escapeAttr(chrome.logo)}" alt="">`
         : '';
+      const chaptersHtml = chrome.logo ? '' : buildChapterNavHtml(chapters, activeChapter);
       prefix =
         `<header class="deck-header">` +
-        `<div class="eyebrow">${escapeHtml(eyebrow)}</div>` +
-        `<h1 class="hdt">${titleSlot.innerHtml}</h1>` +
+        `<div class="deck-header-top">` +
+        `<div class="eyebrow"><span class="eyebrow-bar wl" data-s="0"></span><span>${escapeHtml(eyebrow)}</span></div>` +
+        `${chaptersHtml}` +
+        `</div>` +
+        `<h1 class="hdt fu" data-s="0" style="--d:60ms">${titleSlot.innerHtml}</h1>` +
         `${logoHtml}</header>\n`;
     }
   }
@@ -100,11 +124,15 @@ export function applySlots(
     const leftHtml = chrome.footerLeft
       ? `<span class="left">${escapeHtml(chrome.footerLeft)}</span>`
       : '';
+    const pgHtml =
+      pageNumberTpl === '{no} / {total}'
+        ? `<span class="pg"><b>${String(no).padStart(2, '0')}</b> / ${String(total).padStart(2, '0')}</span>`
+        : `<span class="pg">${escapeHtml(pgText)}</span>`;
     suffix =
       `\n<footer class="deck-footer">` +
       `<span class="src">${srcInner}</span>` +
       `${leftHtml}` +
-      `<span class="pg">${escapeHtml(pgText)}</span>` +
+      `${pgHtml}` +
       `</footer>`;
   }
 

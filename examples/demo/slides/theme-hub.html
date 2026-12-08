@@ -1,52 +1,51 @@
-<!-- LAYOUT: 2x2 벤토 그리드 | 홈 화면 외부 팔레트·이미지 어댑터 4대 기능 소개 -->
+<!-- LAYOUT: 2단 테마 적응형 + 스텝 모핑 카드(.morph-card) | 외부 팔레트 추출에서 파생 토큰 자동 계산까지 -->
 <style>
-  .bento-theme {
+  .theme-grid {
     display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 28px;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 32px;
   }
-  .b-card {
+  .th-card {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 14px;
-    padding: 32px 36px;
+    padding: 30px 34px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 16px;
+    gap: 18px;
   }
-  .b-card.accent {
-    background: #0F172A;
-    color: #F8FAFC;
-    border-color: #1E3A5F;
+  .th-card.dark {
+    background: var(--surface-dark);
+    color: var(--ink-on-dark);
+    border-color: var(--line-dark);
   }
-  .b-kicker {
+  .th-kicker {
     font-size: 19px;
     font-weight: 700;
     color: var(--accent);
   }
-  .b-card.accent .b-kicker {
-    color: #38BDF8;
+  .th-card.dark .th-kicker {
+    color: var(--accent-2);
   }
-  .b-card h2 {
+  .th-card h2 {
     margin: 8px 0 10px;
     font-size: 30px;
     line-height: 1.25;
   }
-  .b-card p {
+  .th-card p {
     margin: 0;
-    font-size: 22px;
+    font-size: 21px;
     line-height: 1.5;
     color: var(--muted);
   }
-  .b-card.accent p {
-    color: #CBD5E1;
+  .th-card.dark p {
+    color: var(--muted-on-dark);
   }
   .swatch-bar {
     display: flex;
-    gap: 12px;
-    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
   }
   .sw-chip {
     display: inline-flex;
@@ -54,54 +53,215 @@
     gap: 8px;
     padding: 8px 14px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--surface-dark-2);
+    border: 1px solid var(--line-dark);
     font-family: var(--mono);
     font-size: 18px;
-    color: #F8FAFC;
+    color: var(--ink-on-dark);
   }
   .sw-dot {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-  }
-  .code-pill {
-    background: var(--canvas);
     border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 12px 18px;
-    font-family: var(--mono);
-    font-size: 19px;
-    color: var(--ink);
   }
-  .mode-pills {
+  /* Morph card driven by section[data-step] */
+  .morph-demo {
+    flex: 1;
+    min-height: 0;
     display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 14px;
   }
-  .m-pill {
-    padding: 10px 18px;
-    border-radius: 8px;
+  .morph-top-box {
+    background: var(--surface-tint);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+    overflow: hidden;
+    max-height: 310px;
+    transition: max-height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), padding 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.35s ease, border-color 0.35s ease;
+  }
+  section[data-step="1"] .morph-top-box {
+    max-height: 60px;
+    padding: 13px 20px;
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .morph-bar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .morph-bar-title {
     font-size: 20px;
     font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .morph-step-pill {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--accent);
+  }
+  section[data-step="1"] .morph-step-pill {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--ink-on-dark);
+  }
+  .morph-step-pill .st1 { display: none; }
+  section[data-step="1"] .morph-step-pill .st0 { display: none; }
+  section[data-step="1"] .morph-step-pill .st1 { display: inline; }
+  .morph-preview-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 14px;
+    max-height: 210px;
+    overflow: hidden;
+    transition: max-height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease, margin-top 0.45s ease;
+  }
+  section[data-step="1"] .morph-preview-body {
+    max-height: 0;
+    opacity: 0;
+    margin-top: 0;
+    pointer-events: none;
+  }
+  .mp-mini {
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mp-mini.bad-ex {
+    background: var(--canvas);
+    border: 1.5px dashed var(--bad);
+  }
+  .mp-mini.ok-ex {
+    background: var(--surface-dark);
+    color: var(--ink-on-dark);
+    border: 2px solid var(--accent-2);
+  }
+  .mp-mini-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .mp-tag {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .mp-tag.bad {
+    background: var(--bad);
+    color: var(--ink-on-dark);
+  }
+  .mp-tag.ok {
+    background: var(--ok);
+    color: var(--ink-on-dark);
+  }
+  .mp-bar-sample {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mp-bar-sample.bad {
+    background: var(--ink);
+    color: var(--muted-on-dark);
+    border: 1px solid var(--bad);
+  }
+  .mp-bar-sample.ok {
+    background: var(--surface-dark-2);
+    color: var(--ink-on-dark);
+    border: 1px solid var(--line-dark);
+  }
+  .mp-line {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--muted-on-dark);
+    opacity: 0.45;
+  }
+  .mp-line.hi {
+    width: 72%;
+    background: var(--accent-2);
+    opacity: 1;
+  }
+  .token-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    max-height: 76px;
+    overflow: hidden;
+    opacity: 0.55;
+    transform: translateY(6px);
+    transition: max-height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  section[data-step="1"] .token-grid {
+    max-height: 360px;
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .tok-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
     border: 1px solid var(--line);
     background: var(--canvas);
-    color: var(--ink);
+    min-width: 0;
   }
-  .m-pill.dark {
-    background: #0F172A;
-    color: #F8FAFC;
-    border-color: #334155;
+  .tok-card.hi-ok {
+    background: var(--surface-tint);
+    border-color: var(--ok);
+  }
+  .tok-swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .tok-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .tok-name {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .tok-role {
+    font-size: 18px;
+    color: var(--muted);
+    line-height: 1.2;
   }
   .rhythm-bar {
-    height: 18px;
+    height: 20px;
     border-radius: 999px;
     overflow: hidden;
     display: flex;
     border: 1px solid var(--line);
   }
-  .r-60 { width: 60%; background: #CBD5E1; }
-  .r-30 { width: 30%; background: #1E293B; }
+  .r-60 { width: 60%; background: var(--canvas); }
+  .r-30 { width: 30%; background: var(--surface-dark-2); }
   .r-10 { width: 10%; background: var(--accent); }
   .sem4-row {
     display: grid;
@@ -110,66 +270,103 @@
   }
   .sem-chip {
     border-radius: 8px;
-    padding: 8px 10px;
+    padding: 9px 10px;
     font-size: 18px;
     font-weight: 700;
-    color: #FFFFFF;
+    color: var(--ink-on-dark);
     text-align: center;
   }
 </style>
 
-<section data-steps="2">
-  <h1 slot="title">고정 프리셋 대신 <em>외부 URL·스크린샷</em>을 1초 만에 슬라이드 테마로 변환합니다</h1>
-  <p slot="source">Studio Hub (http://127.0.0.1:3000/) · cli/lib/palette.mjs 로컬 색상 매핑 엔진</p>
+<section data-steps="1">
+  <h1 slot="title">외부 팔레트로 <em>다크·틴트 파생 토큰</em>까지 자동 생성해 단색 도배를 막습니다</h1>
+  <p slot="source">Studio Hub (http://127.0.0.1:3000/) · deriveExtendedTokens() &amp; 60-30-10 + 의미 4색 엔진</p>
 
-  <div class="safe bento-theme">
-    <article class="b-card accent shimmer fu" data-s="0">
+  <div class="safe theme-grid">
+    <article class="th-card dark shimmer fu" data-s="0">
       <div>
-        <span class="b-kicker">01 · URL · HEX · CSS 그대로 붙여넣기</span>
-        <h2>Color Hunt / Coolors 링크 지원</h2>
-        <p>인기 팔레트 사이트 주소나 HEX·CSS 변수 덩어리를 홈 입력창에 붙여 넣으면 즉시 슬라이드 토큰으로 분해합니다.</p>
+        <span class="th-kicker">01 · URL · HEX · 캡처 추출</span>
+        <h2>외부 팔레트 입력 → 16:9 즉시 프리뷰</h2>
+        <p>링크나 레퍼런스 캡처를 넣으면 로컬 캔버스가 대표 색을 뽑고 WCAG 대비를 자동 보정합니다.</p>
       </div>
+
+      <svg style="width:100%;height:190px" viewBox="0 0 680 180">
+        <rect x="6" y="14" width="210" height="150" rx="10" fill="var(--surface-dark-2)" stroke="var(--line-dark)" stroke-width="2" />
+        <text x="111" y="56" text-anchor="middle" fill="var(--accent-2)" font-size="20" font-weight="700">입력 소스</text>
+        <text x="111" y="92" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">URL / HEX / PNG</text>
+        <text x="111" y="128" text-anchor="middle" fill="var(--muted-on-dark)" font-size="18">무한 변주 · 반전</text>
+
+        <path class="flow-dash" d="M222 90 H428" stroke="var(--accent-2)" stroke-width="3" fill="none" />
+        <polygon points="424,78 446,90 424,102" fill="var(--accent-2)" />
+
+        <rect x="454" y="14" width="220" height="150" rx="10" fill="var(--surface-dark-2)" stroke="var(--ok)" stroke-width="2" />
+        <text x="564" y="56" text-anchor="middle" fill="var(--ok)" font-size="20" font-weight="700">WCAG 자동 보정</text>
+        <text x="564" y="92" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">본문 4.5:1+ 보장</text>
+        <text x="564" y="128" text-anchor="middle" fill="var(--muted-on-dark)" font-size="18">기존 덱 즉시 적용</text>
+      </svg>
+
       <div class="swatch-bar">
-        <span class="sw-chip"><i class="sw-dot" style="background:#264653"></i>#264653</span>
-        <span class="sw-chip"><i class="sw-dot" style="background:#2A9D8F"></i>#2A9D8F</span>
-        <span class="sw-chip"><i class="sw-dot" style="background:#E9C46A"></i>#E9C46A</span>
-        <span class="sw-chip"><i class="sw-dot" style="background:#E76F51"></i>#E76F51</span>
+        <span class="sw-chip"><i class="sw-dot" style="background:var(--accent)"></i>--accent</span>
+        <span class="sw-chip"><i class="sw-dot" style="background:var(--accent-2)"></i>--accent-2</span>
+        <span class="sw-chip"><i class="sw-dot" style="background:var(--surface-dark)"></i>--surface-dark</span>
       </div>
     </article>
 
-    <article class="b-card fu" data-s="0">
+    <article class="th-card morph-card fu" data-s="0">
       <div>
-        <span class="b-kicker">02 · 이미지 드래그 &amp; 드롭</span>
-        <h2>레퍼런스 스크린샷 로컬 추출</h2>
-        <p>마음에 드는 웹사이트·포스터 캡처를 드롭하면 서버 전송 없이 브라우저 캔버스에서 대표 5색을 추출합니다.</p>
+        <span class="th-kicker">02 · 클릭 시 파생 토큰 펼침 (Morphing Card)</span>
+        <h2>하나의 색으로 7종 파생 토큰 자동 계산</h2>
       </div>
-      <div class="code-pill">배경 + 강조 + 보조 색감 96×96 로컬 분석</div>
-    </article>
 
-    <article class="b-card fu" data-s="1">
-      <div>
-        <span class="b-kicker">03 · 무한 변주 컨트롤</span>
-        <h2>무한 뽑기 · 라이트/다크 · 역할 섞기</h2>
-        <p>하나의 팔레트도 라이트·다크 반전과 헤더/강조색 역할 순환으로 다양한 16:9 분위기를 바로 비교합니다.</p>
-      </div>
-      <div class="mode-pills">
-        <span class="m-pill">무한 새 팔레트 뽑기</span>
-        <span class="m-pill dark">라이트 / 다크 반전</span>
-        <span class="m-pill">역할 섞기</span>
-      </div>
-    </article>
+      <div class="morph-demo">
+        <div class="morph-top-box morph-visual">
+          <div class="morph-bar-head">
+            <span class="morph-bar-title">다크 패널까지 새 색조 자동 연동</span>
+            <span class="morph-step-pill"><span class="st0">클릭 · 펼침</span><span class="st1">7종 토큰 활성</span></span>
+          </div>
 
-    <article class="b-card fu" data-s="2">
-      <div>
-        <span class="b-kicker">04 · 60-30-10 + 의미 4색 확장 규칙</span>
-        <h2>단색 도배 없이 WCAG 대비 + 보조색 확장</h2>
-        <p>메인 색(--accent)만 반복하지 않고 60-30-10 비율과 의미 4색을 자동 분배해 가독성과 리듬을 동시에 지킵니다.</p>
+          <div class="morph-preview-body">
+            <div class="mp-mini bad-ex">
+              <div class="mp-mini-top">
+                <span style="color:var(--ink)">고정 HEX 사용</span>
+                <span class="mp-tag bad">W16 경고</span>
+              </div>
+              <div class="mp-bar-sample bad">
+                <span>테마 변경 시 불일치</span>
+                <div class="mp-line"></div>
+              </div>
+            </div>
+
+            <div class="mp-mini ok-ex">
+              <div class="mp-mini-top">
+                <span style="color:var(--ink-on-dark)">파생 토큰 적용</span>
+                <span class="mp-tag ok">자동 동기화</span>
+              </div>
+              <div class="mp-bar-sample ok">
+                <div class="mp-line hi"></div>
+                <div class="mp-line"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="token-grid morph-detail">
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--surface-dark)"></span><div class="tok-meta"><span class="tok-name">--surface-dark</span><span class="tok-role">다크 배경</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--surface-dark-2)"></span><div class="tok-meta"><span class="tok-name">--surface-dark-2</span><span class="tok-role">다크 카드</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--line-dark)"></span><div class="tok-meta"><span class="tok-name">--line-dark</span><span class="tok-role">다크 선</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--ink-on-dark)"></span><div class="tok-meta"><span class="tok-name">--ink-on-dark</span><span class="tok-role">다크 본문</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--muted-on-dark)"></span><div class="tok-meta"><span class="tok-name">--muted-on-dark</span><span class="tok-role">다크 보조</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--surface-tint)"></span><div class="tok-meta"><span class="tok-name">--surface-tint</span><span class="tok-role">연한 서피스</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--accent-soft)"></span><div class="tok-meta"><span class="tok-name">--accent-soft</span><span class="tok-role">액센트 틴트</span></div></div>
+          <div class="tok-card hi-ok"><span class="tok-swatch" style="background:var(--ok);border-color:var(--ok)"></span><div class="tok-meta"><span class="tok-name">WCAG 4.5:1+</span><span class="tok-role">명도 자동 보정</span></div></div>
+        </div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:10px">
-        <div class="rhythm-bar sx" data-s="2"><span class="r-60"></span><span class="r-30"></span><span class="r-10"></span></div>
+
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="rhythm-bar sx" data-s="0"><span class="r-60"></span><span class="r-30"></span><span class="r-10"></span></div>
         <div class="sem4-row">
           <span class="sem-chip" style="background:var(--ok)">정상 --ok</span>
-          <span class="sem-chip" style="background:var(--warn);color:#1B1400">주의 --warn</span>
+          <span class="sem-chip" style="background:var(--warn);color:var(--ink)">주의 --warn</span>
           <span class="sem-chip" style="background:var(--hot)">경고 --hot</span>
           <span class="sem-chip" style="background:var(--bad)">위험 --bad</span>
         </div>
@@ -180,9 +377,10 @@
 
 <template class="slide-note">
 말할 것
-고정 프리셋 몇 개만 두면 금방 질리기 때문에, deck-studio 홈 화면은 외부 팔레트를 1초 만에 슬라이드용 토큰으로 번역하는 어댑터로 설계했습니다.
-좌측 상단의 ← 홈 버튼을 누르면 언제든 홈으로 나가 새 덱을 만들거나 기존 덱의 색상을 바꿀 수 있습니다.
+고정 HEX 색상을 슬라이드마다 박아 넣으면 테마를 바꿀 때 다크 카드 색상이 혼자 겉돌게 됩니다.
+그래서 컴파일러가 --surface-dark, --surface-tint, --accent-soft 같은 파생 토큰을 자동 계산해 주입하도록 업그레이드했습니다.
+오른쪽 카드는 클릭 스텝에 맞춰 상단 영역이 줄어들고 하단 토큰이 올라오는 모핑 카드(.morph-card) 예시입니다.
 
 질문 대비
-추출된 색상은 deck.json의 theme 필드에 저장되므로, AI가 슬라이드를 짤 때 var(--surface)나 var(--accent)만 참조하면 전체 톤이 일관되게 유지됩니다.
+deck validate가 고정 HEX 남발 시 W16_HARDCODED_COLORS 경고를 띄워 AI가 테마 변수를 일관되게 쓰도록 유도합니다.
 </template>

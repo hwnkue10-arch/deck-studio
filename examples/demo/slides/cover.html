@@ -1,43 +1,51 @@
-<!-- LAYOUT: 풀블리드 표지 | 우측 그리드 패턴 배경 + 좌측 안전선(96px) 타이틀·조작 힌트 -->
+<!-- LAYOUT: 스위스 사선 웨지 풀블리드 표지 | 좌: 이중 clip-path 웨지 타이포 / 우: 테마 적응형 키네틱 HUD + 신호 그리드 -->
 <style>
   .cover-wrap {
     position: relative;
     width: 100%;
     height: 100%;
-    background-color: #0B1222;
-    background-image:
-      radial-gradient(circle at 82% 24%, rgba(29, 79, 191, 0.42) 0%, rgba(11, 18, 34, 0.92) 60%),
-      url(assets/images/grid.svg);
-    background-size: cover, 48px 48px;
-    color: #F8FAFC;
-    padding: 120px 96px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    background-color: var(--surface-dark);
+    background-image: url(assets/images/grid.svg);
+    background-size: 48px 48px;
+    color: var(--ink-on-dark);
+    overflow: hidden;
   }
   .cover-bg-svg {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    left: 620px;
+    top: 0;
+    width: 1300px;
+    height: 1080px;
     pointer-events: none;
   }
-  .cover-top {
-    position: relative;
-    z-index: 2;
+  .cover-wedge-b {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1060px;
+    height: 1080px;
+  }
+  .cover-wedge-f {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1024px;
+    height: 1080px;
+    padding: 96px 190px 84px 96px;
     display: flex;
-    align-items: center;
+    flex-direction: column;
     justify-content: space-between;
   }
   .badge {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    align-self: flex-start;
     padding: 8px 20px;
     border-radius: 999px;
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.45);
-    color: #38BDF8;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-2);
+    color: var(--accent-2);
     font-size: 20px;
     font-weight: 700;
   }
@@ -45,169 +53,163 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: #22C55E;
-  }
-  .cover-logo {
-    background: rgba(248, 250, 252, 0.95);
-    padding: 10px 18px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-  }
-  .cover-logo img {
-    height: 36px;
-    width: auto;
-  }
-  .cover-hero {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: 1.25fr 0.75fr;
-    gap: 48px;
-    align-items: center;
+    background: var(--ok);
   }
   .cover-main h1 {
-    font-size: 74px;
-    line-height: 1.16;
-    margin: 0 0 24px;
+    font-size: 72px;
+    line-height: 1.15;
+    margin: 0 0 22px;
     font-weight: 800;
-    color: #F8FAFC;
+    color: var(--ink-on-dark);
   }
   .cover-main h1 em {
     font-style: normal;
-    color: #38BDF8;
+    color: var(--accent-2);
   }
   .cover-main p {
-    font-size: 26px;
-    color: #CBD5E1;
+    font-size: 25px;
+    color: var(--muted-on-dark);
     line-height: 1.5;
     margin: 0;
   }
-  .hero-hud {
-    position: relative;
-    background: rgba(15, 23, 42, 0.9);
-    border: 1px solid #334155;
-    border-radius: 16px;
-    padding: 28px 30px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
-  }
-  .hero-hud-title {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 19px;
-    font-weight: 700;
-    color: #38BDF8;
-  }
-  .hud-metric {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 14px 18px;
-    border-radius: 10px;
-    background: rgba(30, 41, 59, 0.72);
-    border: 1px solid #243B5A;
-  }
-  .hud-metric span {
-    font-size: 20px;
-    color: #CBD5E1;
-  }
-  .hud-metric strong {
-    font-size: 26px;
-    font-family: var(--mono);
-    color: #F8FAFC;
-  }
-  .hud-metric strong.ok { color: #4ADE80; }
-  .hud-metric strong.warn { color: #FACC15; }
   .hint-row {
-    position: relative;
-    z-index: 2;
     display: flex;
-    gap: 18px;
+    gap: 12px;
     flex-wrap: wrap;
   }
   .hint-pill {
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid #334155;
+    background: var(--surface-dark);
+    border: 1px solid var(--line-dark);
     border-radius: 10px;
-    padding: 14px 22px;
-    font-size: 20px;
-    color: #E2E8F0;
+    padding: 12px 16px;
+    font-size: 18px;
+    color: var(--ink-on-dark);
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
   .hint-key {
-    background: #1D4FBF;
-    color: #FFFFFF;
-    padding: 4px 12px;
+    background: var(--accent);
+    color: var(--ink-on-dark);
+    padding: 4px 10px;
     border-radius: 6px;
     font-family: var(--mono);
     font-weight: 700;
     font-size: 18px;
   }
+  .cover-logo {
+    position: absolute;
+    right: 64px;
+    top: 48px;
+    background: var(--surface);
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  .cover-logo img {
+    height: 36px;
+    width: auto;
+    display: block;
+  }
+  .hero-hud {
+    position: absolute;
+    right: 84px;
+    top: 250px;
+    width: 650px;
+    background: var(--surface-dark-2);
+    border: 1.5px solid var(--line-dark);
+    border-radius: 16px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+  }
+  .hero-hud-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent-2);
+  }
+  .hud-metric {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 16px 20px;
+    border-radius: 10px;
+    background: var(--surface-dark);
+    border: 1px solid var(--line-dark);
+  }
+  .hud-metric span {
+    font-size: 21px;
+    color: var(--muted-on-dark);
+  }
+  .hud-metric strong {
+    font-size: 28px;
+    font-family: var(--mono);
+    color: var(--ink-on-dark);
+  }
 </style>
 
 <section data-layout="bleed" data-footer="off" data-steps="0">
   <div class="cover-wrap">
-    <svg class="cover-bg-svg" viewBox="0 0 1920 1080" aria-hidden="true">
-      <path class="flow-dash" d="M 1180 0 V 320 H 1920" stroke="rgba(56, 189, 248, 0.28)" stroke-width="2" fill="none" />
-      <path id="cov-signal" class="dr" data-s="0" pathLength="1" d="M 96 900 H 980 L 1140 760 H 1824" stroke="rgba(56, 189, 248, 0.26)" stroke-width="3" fill="none" />
-      <path class="cm-loop" data-for-dr="cov-signal" data-s="0" pathLength="1" d="M 96 900 H 980 L 1140 760 H 1824" stroke="#38BDF8" stroke-width="4" fill="none" />
-      <circle class="pulse-ring" cx="1140" cy="760" r="14" fill="none" stroke="#38BDF8" stroke-width="2.5" />
-      <circle cx="1140" cy="760" r="5" fill="#38BDF8" />
+    <svg class="cover-bg-svg" viewBox="0 0 1300 1080" aria-hidden="true">
+      <path class="flow-dash" d="M 140 160 H 1160 V 900" stroke="var(--accent-2)" stroke-opacity="0.35" stroke-width="2.5" fill="none" />
+      <path id="cov-arc" class="dr" data-s="0" pathLength="1" d="M 180 860 H 780 L 920 720 H 1220" stroke="var(--accent)" stroke-opacity="0.45" stroke-width="3" fill="none" />
+      <path class="cm-loop" data-for-dr="cov-arc" data-s="0" pathLength="1" d="M 180 860 H 780 L 920 720 H 1220" stroke="var(--accent-2)" stroke-width="4.5" fill="none" />
+      <circle class="pulse-ring" cx="780" cy="860" r="14" fill="none" stroke="var(--accent-2)" stroke-width="2.5" />
+      <circle cx="780" cy="860" r="6" fill="var(--accent-2)" />
     </svg>
 
-    <div class="cover-top fu" data-s="0">
-      <span class="badge"><i class="badge-dot pulse-ring"></i>deck-studio · HTML 키네틱 사용 설명서</span>
-      <div class="cover-logo">
-        <img src="assets/images/logo.svg" alt="deck-studio" />
+    <div class="cover-wedge-b hero-wedge-back wl" data-s="0"></div>
+    <div class="cover-wedge-f hero-wedge wl" data-s="0" style="--d: 60ms">
+      <span class="badge fu" data-s="0" style="--d: 120ms"><i class="badge-dot pulse-ring"></i>deck-studio · 키네틱 HTML 가이드</span>
+
+      <div class="cover-main fu" data-s="0" style="--d: 160ms">
+        <h1><em>AI 협업</em>과 <em>단일 HTML</em>을 잇는<br />deck-studio 가이드</h1>
+        <p>정적 PPT에서 불가능한 경로 주행·모핑·실시간 위젯을 AI가 제작하고, 브라우저에서 팔레트·코멘트·165종 스튜디오로 즉시 지시합니다.</p>
+      </div>
+
+      <div class="hint-row fu" data-s="0" style="--d: 220ms">
+        <div class="hint-pill"><span class="hint-key">→</span> 다음</div>
+        <div class="hint-pill"><span class="hint-key">Z</span> 2× 돋보기</div>
+        <div class="hint-pill"><span class="hint-key">N / G</span> 노트 · 그리드</div>
       </div>
     </div>
 
-    <div class="cover-hero">
-      <div class="cover-main fu" data-s="0" style="--d: 90ms">
-        <h1><em>AI 협업</em>과 <em>단일 HTML</em>을 잇는<br />deck-studio 완전 가이드</h1>
-        <p>정적인 PPT에서 불가능한 SVG 경로 주행·지속 모션·인터랙티브 차트를 AI가 코드로 제작하고, 사람은 브라우저에서 팔레트·코멘트·149종 스튜디오로 즉시 제어합니다.</p>
+    <div class="cover-logo fi" data-s="0" style="--d: 180ms">
+      <img src="assets/images/logo.svg" alt="deck-studio" />
+    </div>
+
+    <aside class="hero-hud shimmer float-y fu" data-s="0" style="--d: 220ms">
+      <div class="hero-hud-title">
+        <span>LIVE HTML ENGINE</span>
+        <span style="color:var(--ok)">테마 100% 자동 동기</span>
       </div>
-
-      <aside class="hero-hud shimmer float-y fu" data-s="0" style="--d: 160ms">
-        <div class="hero-hud-title">
-          <span>LIVE HTML ENGINE</span>
-          <span style="color:#4ADE80">60 FPS SVG/CSS</span>
-        </div>
-        <div class="hud-metric">
-          <span>수정 지시 카드</span>
-          <strong class="num" data-count="149">149</strong>
-        </div>
-        <div class="hud-metric">
-          <span>HTML 지속 모션</span>
-          <strong class="ok">6종 내장</strong>
-        </div>
-        <div class="hud-metric">
-          <span>커서 확대 돋보기</span>
-          <strong class="warn">Z (2× Zoom)</strong>
-        </div>
-      </aside>
-    </div>
-
-    <div class="hint-row fu" data-s="0" style="--d: 200ms">
-      <div class="hint-pill"><span class="hint-key">Space / →</span> 다음 스텝·페이지</div>
-      <div class="hint-pill"><span class="hint-key">Z</span> 커서 2× 돋보기 줌</div>
-      <div class="hint-pill"><span class="hint-key">N / G</span> 노트 · 전체 그리드</div>
-      <div class="hint-pill"><span class="hint-key">수정 지시 복사</span> 상단 버튼으로 149종 스튜디오 실행</div>
-    </div>
+      <div class="hud-metric">
+        <span>AI 수정 지시 카드</span>
+        <strong class="num" data-count="165">165</strong>
+      </div>
+      <div class="hud-metric">
+        <span>인터랙션 도구 + 생성기</span>
+        <strong style="color:var(--ok)">12종 + 1클릭</strong>
+      </div>
+      <div class="hud-metric">
+        <span>커서 확대 돋보기 · 줌</span>
+        <strong style="color:var(--warn)">Z (2× Loupe)</strong>
+      </div>
+    </aside>
   </div>
 </section>
 
 <template class="slide-note">
 말할 것
 이 데모 자체가 deck-studio로 만든 인터랙티브 설명서입니다.
-Space나 오른쪽 화살표 키를 눌러 다음 장으로 넘기며 실제 애니메이션, 카운트업, 스포트라이트, SVG 차트를 직접 체험해 보세요.
+좌측의 스위스 사선 웨지(.hero-wedge)와 우측의 부유 HUD(.float-y) 모두 테마 CSS 변수에 묶여 있어 홈 화면에서 팔레트를 바꾸면 표지까지 색감이 함께 변합니다.
 
 질문 대비
-Node.js v20 이상만 설치되어 있으면 외부 npm 패키지 설치 없이 바로 실행되며, 마지막에 'HTML 저장'으로 1개 파일로 묶어 배포할 수 있습니다.
+발표 중 언제든 Z 키를 누르면 커서 위치 기준으로 화면이 2배 확대되며, Esc나 클릭으로 즉시 복귀합니다.
 </template>
