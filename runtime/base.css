@@ -27,6 +27,7 @@ html[data-visual="executive-cool-corporate"] {
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-bounce: cubic-bezier(0.22, 1.4, 0.36, 1);
+  --ease-back-in: cubic-bezier(0.6, -0.28, 0.735, 0.045);
   --ease-snap: cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
@@ -216,7 +217,21 @@ html.booting #stage {
   transition: none !important;
 }
 
-:where(#stage section *) {
+.ds-rail-thumb-box > section,
+.deck-grid-thumb > section,
+#deck-next-preview > section {
+  box-sizing: border-box;
+  word-break: keep-all;
+  font-synthesis: none;
+  overflow: hidden;
+}
+
+:where(
+  #stage section *,
+  .ds-rail-thumb-box section *,
+  .deck-grid-thumb section *,
+  #deck-next-preview section *
+) {
   min-width: 0;
   min-height: 0;
   box-sizing: border-box;
@@ -719,6 +734,11 @@ svg tspan {
   animation-timing-function: var(--ease-bounce) !important;
 }
 
+.ease-back-in {
+  transition-timing-function: var(--ease-back-in) !important;
+  animation-timing-function: var(--ease-back-in) !important;
+}
+
 /* Theme-Aware Backdrop Layers */
 .bg-mesh,
 .bg-aurora,
@@ -726,7 +746,9 @@ svg tspan {
 .bg-grain,
 .bg-beams,
 .bg-blob,
-.bg-glow-orb {
+.bg-glow-orb,
+.bg-particles,
+.bg-starfield {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -896,6 +918,78 @@ svg tspan {
     radial-gradient(28% 28% at 76% 66%, color-mix(in srgb, var(--ink-on-dark) 14%, transparent) 0%, color-mix(in srgb, var(--accent-2) 28%, transparent) 26%, transparent 64%);
 }
 
+.bg-particles::before,
+.bg-particles::after {
+  content: "";
+  position: absolute;
+  inset: -40px;
+  pointer-events: none;
+}
+
+.bg-particles::before {
+  background-image:
+    radial-gradient(4px 4px at 14% 22%, color-mix(in srgb, var(--accent) 42%, transparent) 60%, transparent 100%),
+    radial-gradient(6px 6px at 34% 68%, color-mix(in srgb, var(--accent-2) 38%, transparent) 60%, transparent 100%),
+    radial-gradient(3.5px 3.5px at 58% 26%, color-mix(in srgb, var(--ok) 36%, transparent) 60%, transparent 100%),
+    radial-gradient(5px 5px at 78% 72%, color-mix(in srgb, var(--warn) 34%, transparent) 60%, transparent 100%),
+    radial-gradient(4px 4px at 88% 18%, color-mix(in srgb, var(--accent-2) 32%, transparent) 60%, transparent 100%);
+  background-size: 320px 260px;
+  animation: deck-particles-drift var(--particles-ms, 18s) ease-in-out infinite alternate;
+}
+
+.bg-particles::after {
+  background-image:
+    radial-gradient(3px 3px at 24% 46%, color-mix(in srgb, var(--accent-2) 32%, transparent) 60%, transparent 100%),
+    radial-gradient(4.5px 4.5px at 66% 54%, color-mix(in srgb, var(--accent) 30%, transparent) 60%, transparent 100%);
+  background-size: 260px 240px;
+  animation: deck-particles-drift var(--particles-ms, 24s) ease-in-out infinite alternate-reverse;
+}
+
+@keyframes deck-particles-drift {
+  from {
+    transform: translate3d(-12px, 10px, 0);
+  }
+  to {
+    transform: translate3d(14px, -14px, 0);
+  }
+}
+
+.bg-starfield::before,
+.bg-starfield::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bg-starfield::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, color-mix(in srgb, var(--ink-on-dark) 82%, transparent) 65%, transparent 100%),
+    radial-gradient(2px 2px at 44% 34%, color-mix(in srgb, var(--accent-2) 85%, transparent) 65%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 72% 16%, color-mix(in srgb, var(--ink-on-dark) 75%, transparent) 65%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 86% 62%, color-mix(in srgb, var(--warn) 72%, transparent) 65%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 26% 78%, color-mix(in srgb, var(--ink-on-dark) 70%, transparent) 65%, transparent 100%);
+  background-size: 280px 220px;
+  animation: deck-star-twinkle var(--star-ms, 5.5s) ease-in-out infinite alternate;
+}
+
+.bg-starfield::after {
+  background-image:
+    radial-gradient(1px 1px at 18% 54%, color-mix(in srgb, var(--ink-on-dark) 55%, transparent) 65%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 62% 74%, color-mix(in srgb, var(--accent-2) 60%, transparent) 65%, transparent 100%);
+  background-size: 210px 180px;
+  animation: deck-star-twinkle var(--star-ms, 7.2s) ease-in-out infinite alternate-reverse;
+}
+
+@keyframes deck-star-twinkle {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+
 /* Kinetic Typography Primitives (activated via data-s -> .in) */
 .txt-mask {
   display: inline-block;
@@ -937,35 +1031,111 @@ svg tspan {
 }
 
 .txt-highlight {
+  display: inline;
+  padding: 0 0.14em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background-image: linear-gradient(
+    104deg,
+    transparent 0.8%,
+    color-mix(in srgb, var(--warn, #F59E0B) 58%, transparent) 2.6%,
+    color-mix(in srgb, var(--warn, #F59E0B) 82%, transparent) 52%,
+    color-mix(in srgb, var(--warn, #F59E0B) 48%, transparent) 97%,
+    transparent 99.2%
+  );
+  background-repeat: no-repeat;
+  background-position: left 86%;
+  background-size: 0% 0.36em;
+  transition: background-size 0.65s var(--ease-expo) var(--d, 0ms);
+}
+
+.txt-highlight.in {
+  background-size: 100% 0.36em;
+}
+
+.txt-flip {
+  display: inline-block;
+  transform-origin: center bottom;
+  backface-visibility: hidden;
+  opacity: 0;
+  transform: perspective(640px) rotateX(-82deg);
+  transition: transform 0.65s var(--ease-spring) var(--d, 0ms), opacity 0.35s ease var(--d, 0ms);
+}
+
+.txt-flip.in {
+  opacity: 1;
+  transform: perspective(640px) rotateX(0deg);
+}
+
+.txt-wave > span {
+  display: inline-block;
+  animation: deck-txt-wave var(--wave-ms, 2.2s) ease-in-out var(--d, 0ms) infinite;
+}
+
+@keyframes deck-txt-wave {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-0.18em);
+  }
+}
+
+.txt-glitch {
   position: relative;
   display: inline-block;
-  padding: 0 0.14em;
-  z-index: 1;
+  animation: deck-txt-glitch var(--glitch-ms, 3.6s) steps(2, end) infinite;
 }
 
-.txt-highlight::after {
+@keyframes deck-txt-glitch {
+  0%,
+  88%,
+  100% {
+    text-shadow: none;
+    transform: translate(0, 0);
+  }
+  91% {
+    text-shadow: -2px 0 var(--bad), 2px 0 var(--accent-2);
+    transform: translate(1.5px, 0);
+  }
+  95% {
+    text-shadow: 2px 0 var(--bad), -2px 0 var(--accent-2);
+    transform: translate(-1.5px, 0);
+  }
+}
+
+.txt-flap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 0.08em 0.28em;
+  border-radius: 6px;
+  background: var(--surface-dark-2);
+  color: var(--ink-on-dark);
+  border: 1px solid var(--line-dark);
+  font-family: var(--mono);
+  font-weight: 800;
+  transform-origin: center top;
+  opacity: 0;
+  transform: perspective(480px) rotateX(-68deg);
+  transition: transform 0.5s var(--ease-expo) var(--d, 0ms), opacity 0.3s ease var(--d, 0ms);
+}
+
+.txt-flap::after {
   content: "";
   position: absolute;
-  left: -0.06em;
-  right: -0.06em;
-  bottom: 0.05em;
-  height: 0.36em;
-  z-index: -1;
-  border-radius: 2px 6px 3px 5px;
-  transform: skewX(-12deg) rotate(-0.6deg) scaleX(0);
-  transform-origin: left center;
-  background: linear-gradient(
-    95deg,
-    color-mix(in srgb, var(--warn, #F59E0B) 62%, transparent) 0%,
-    color-mix(in srgb, var(--warn, #F59E0B) 82%, transparent) 52%,
-    color-mix(in srgb, var(--warn, #F59E0B) 48%, transparent) 100%
-  );
-  box-shadow: 0 2px 10px color-mix(in srgb, var(--warn, #F59E0B) 28%, transparent);
-  transition: transform 0.65s var(--ease-expo) var(--d, 0ms);
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: color-mix(in srgb, var(--surface-dark) 82%, transparent);
 }
 
-.txt-highlight.in::after {
-  transform: skewX(-12deg) rotate(-0.6deg) scaleX(1);
+.txt-flap.in {
+  opacity: 1;
+  transform: perspective(480px) rotateX(0deg);
 }
 
 .txt-shimmer {
@@ -1032,6 +1202,84 @@ svg tspan {
 }
 
 /* Media & Liquid Glass Primitives */
+.img-halftone {
+  position: relative;
+  overflow: hidden;
+}
+
+.img-halftone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--surface-dark) 55%, transparent) 1.4px, transparent 1.6px);
+  background-size: 6px 6px;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+
+.btn-roll {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--ink-on-dark);
+  font-weight: 700;
+  border: 1px solid color-mix(in srgb, var(--accent-2) 55%, var(--accent));
+}
+
+.btn-roll-win {
+  display: inline-block;
+  height: 1.25em;
+  overflow: hidden;
+  line-height: 1.25em;
+}
+
+.btn-roll-track {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.32s var(--ease-expo);
+}
+
+.btn-roll-track > span {
+  display: block;
+  height: 1.25em;
+  line-height: 1.25em;
+}
+
+.btn-roll:hover .btn-roll-track {
+  transform: translateY(-1.25em);
+}
+
+.btn-fill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.32s ease, border-color 0.32s ease;
+}
+
+.btn-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  transition: transform 0.35s var(--ease-expo);
+}
+
+.btn-fill:hover::before {
+  transform: scaleY(1);
+}
+
+.btn-fill:hover {
+  color: var(--ink-on-dark);
+  border-color: var(--accent);
+}
+
 .img-kenburns {
   transform-origin: center center;
   animation: deck-kenburns var(--kb-ms, 16s) ease-in-out infinite alternate;
@@ -1162,7 +1410,15 @@ html.still .bg-beams::after,
 html.still .bg-blob,
 html.still .bg-blob::before,
 html.still .bg-blob::after,
+html.still .bg-particles,
+html.still .bg-particles::before,
+html.still .bg-particles::after,
+html.still .bg-starfield,
+html.still .bg-starfield::before,
+html.still .bg-starfield::after,
 html.still .img-kenburns,
+html.still .txt-wave > span,
+html.still .txt-glitch,
 html.still .txt-marquee-track {
   animation: none !important;
   transform: none !important;
@@ -1171,19 +1427,24 @@ html.still .txt-marquee-track {
 html.still .txt-mask,
 html.still .txt-blur,
 html.still .txt-track,
-html.still .txt-highlight,
+html.still .txt-flip,
+html.still .txt-flap,
 html.still .txt-typewriter {
   opacity: 1 !important;
   filter: none !important;
   clip-path: none !important;
   transform: none !important;
   letter-spacing: inherit !important;
-  background-size: 100% 100% !important;
   border-right-color: transparent !important;
 }
 
-html.still .txt-highlight::after {
-  transform: skewX(-12deg) rotate(-0.6deg) scaleX(1) !important;
+html.still .txt-highlight {
+  opacity: 1 !important;
+  background-size: 100% 0.36em !important;
+}
+
+html.still .txt-glitch {
+  text-shadow: none !important;
 }
 
 html.still .txt-shimmer {
@@ -1205,25 +1466,34 @@ html.still .txt-shimmer {
   .txt-mask,
   .txt-blur,
   .txt-track,
-  .txt-highlight,
+  .txt-flip,
+  .txt-flap,
   .txt-typewriter {
     opacity: 1 !important;
     filter: none !important;
     clip-path: none !important;
     transform: none !important;
     letter-spacing: inherit !important;
-    background-size: 100% 100% !important;
     border-right-color: transparent !important;
   }
-  .txt-highlight::after {
-    transform: skewX(-12deg) rotate(-0.6deg) scaleX(1) !important;
+  .txt-highlight {
+    opacity: 1 !important;
+    background-size: 100% 0.36em !important;
+  }
+  .txt-glitch {
+    text-shadow: none !important;
   }
   .bg-beams::before,
   .bg-beams::after,
   .bg-aurora::before,
   .bg-aurora::after,
   .bg-blob::before,
-  .bg-blob::after {
+  .bg-blob::after,
+  .bg-particles::before,
+  .bg-particles::after,
+  .bg-starfield::before,
+  .bg-starfield::after,
+  .txt-wave > span {
     animation: none !important;
   }
   .txt-shimmer {
@@ -1724,25 +1994,34 @@ html.presenter-mode #deck-notes {
   .txt-mask,
   .txt-blur,
   .txt-track,
-  .txt-highlight,
+  .txt-flip,
+  .txt-flap,
   .txt-typewriter {
     opacity: 1 !important;
     filter: none !important;
     clip-path: none !important;
     transform: none !important;
     letter-spacing: inherit !important;
-    background-size: 100% 100% !important;
     border-right-color: transparent !important;
   }
-  .txt-highlight::after {
-    transform: skewX(-12deg) rotate(-0.6deg) scaleX(1) !important;
+  .txt-highlight {
+    opacity: 1 !important;
+    background-size: 100% 0.36em !important;
+  }
+  .txt-glitch {
+    text-shadow: none !important;
   }
   .bg-beams::before,
   .bg-beams::after,
   .bg-aurora::before,
   .bg-aurora::after,
   .bg-blob::before,
-  .bg-blob::after {
+  .bg-blob::after,
+  .bg-particles::before,
+  .bg-particles::after,
+  .bg-starfield::before,
+  .bg-starfield::after,
+  .txt-wave > span {
     animation: none !important;
   }
   .txt-shimmer {

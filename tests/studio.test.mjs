@@ -128,7 +128,7 @@ test('Studio Hub creates deck with 열기.bat, starts pooled dev server, and shu
     assert.ok(deckHtml.includes('ps-scram-box'));
     assert.ok(deckHtml.includes('ps-flp'));
     assert.ok(deckHtml.includes('ps-ty-rotate'));
-    assert.ok(deckHtml.includes('ps-ez-rail'));
+    assert.ok(deckHtml.includes('ps-ez-vrail'));
     assert.ok(deckHtml.includes('ps-scope-row'));
     assert.ok(deckHtml.includes('trans-wipe'));
     assert.ok(deckHtml.includes('initSvgLabels'));
@@ -334,11 +334,21 @@ test('Prompt Studio catalog has zero duplicate card IDs and removes redundant du
     'utf8'
   );
   const matches = [...studioSrc.matchAll(/id:\s*'([^']+)',\s*\r?\n\s*category:\s*'([^']+)'/g)];
-  assert.ok(matches.length >= 195);
+  assert.ok(matches.length >= 200);
   const seen = new Set();
   for (const m of matches) {
     assert.equal(seen.has(m[1]), false, `Duplicate card id: ${m[1]}`);
     seen.add(m[1]);
+  }
+  for (const required of [
+    'bg-particles',
+    'bg-starfield',
+    'type-wave',
+    'img-halftone',
+    'ease-anticipation',
+    'cursor-magnetic-ripple',
+  ]) {
+    assert.ok(seen.has(required), `Expected curated card should exist: ${required}`);
   }
   for (const removed of [
     'interactive-tabs',
@@ -346,6 +356,7 @@ test('Prompt Studio catalog has zero duplicate card IDs and removes redundant du
     'live-slider-plugin',
     'dark-rhythm-break',
     'intent-interactive-widget',
+    'bg-starfield-particles',
   ]) {
     assert.equal(seen.has(removed), false, `Removed duplicate should not exist: ${removed}`);
   }

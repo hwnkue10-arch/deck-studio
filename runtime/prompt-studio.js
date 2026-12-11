@@ -202,7 +202,7 @@
         '  <div class="ps-ty-line"><span>KINETIC</span></div>' +
         '  <div class="ps-ty-hl"></div>' +
         '</div>',
-      prompt: '이 장표의 표지·헤드라인·핵심 키워드 성격에 맞춰 가장 세련된 키네틱 타이포 모션(runtime/base.css 내장 .txt-mask, .txt-blur, .txt-highlight, .txt-track, .txt-shimmer, .txt-typewriter 또는 스플릿 플랩/단어 로테이터)을 1~2곳에 절제되게 적용해줘. 인쇄(@media print)와 ?still 모드에서도 모든 글자가 가독성 있게 최종 상태로 표시되어야 해.',
+      prompt: '이 장표의 표지·헤드라인·핵심 키워드 성격에 맞춰 가장 세련된 키네틱 타이포 모션(runtime/base.css 내장 .txt-mask, .txt-blur, .txt-highlight, .txt-track, .txt-shimmer, .txt-typewriter, .txt-flip, .txt-wave, .txt-flap, .txt-glitch)을 1~2곳에 절제되게 적용해줘. 인쇄(@media print)와 ?still 모드에서도 모든 글자가 가독성 있게 최종 상태로 표시되어야 해.',
     },
     {
       id: 'intent-smart-backdrop',
@@ -214,7 +214,7 @@
         '<div class="ps-scn ps-anim-mesh">' +
         '  <div class="ps-bm-blob a"></div><div class="ps-bm-blob b"></div><div class="ps-bm-blob c"></div>' +
         '</div>',
-      prompt: '이 슬라이드의 분위기에 맞춰 본문 가독성을 해치지 않는 배경 레이어(runtime/base.css 내장 .bg-mesh, .bg-aurora, .bg-dot-grid, .bg-grain, .bg-beams, .bg-blob, .bg-glow-orb 또는 은은한 SVG 스타필드)를 z-index:0 배경에 배치해줘. 반드시 deck.json 테마 토큰(--accent, --accent-2, --line 등)을 쓰고 WCAG 명도 대비 4.5:1 이상을 유지해줘.',
+      prompt: '이 슬라이드의 분위기에 맞춰 본문 가독성을 해치지 않는 배경 레이어(runtime/base.css 내장 .bg-mesh, .bg-aurora, .bg-dot-grid, .bg-grain, .bg-beams, .bg-blob, .bg-glow-orb, .bg-particles, .bg-starfield)를 z-index:0 배경에 배치해줘. 반드시 deck.json 테마 토큰(--accent, --accent-2, --line 등)을 쓰고 WCAG 명도 대비 4.5:1 이상을 유지해줘.',
     },
     {
       id: 'intent-smart-gallery',
@@ -2180,10 +2180,10 @@
       category: 'backdrop',
       title: '아날로그 그레인 질감',
       tag: '.bg-grain',
-      desc: '단색 평면에 고급 인쇄물 같은 미세 필름 노이즈 텍스처 부여',
+      desc: '단색·그라데이션 평면에 인쇄물 같은 미세 필름 노이즈 텍스처 부여',
       thumbHtml:
         '<div class="ps-scn ps-anim-grain">' +
-        '  <div class="ps-gr-noise"></div><span class="ps-gr-lbl">GRAIN</span>' +
+        '  <div class="ps-gr-grad"></div><div class="ps-gr-noise"></div>' +
         '</div>',
       prompt: '배경 위 오버레이로 runtime/base.css의 <div class="bg-grain"></div>를 얹어 단조로운 디지털 단색 배경에 종이/필름 같은 고급 질감을 더해줘.',
     },
@@ -2236,19 +2236,31 @@
       prompt: '강조 카드나 제품/다이어그램 뒤 배경에 runtime/base.css의 <div class="bg-glow-orb"></div>를 배치해 듀얼 집중 조명 효과를 만들어줘.',
     },
     {
-      id: 'bg-starfield-particles',
+      id: 'bg-particles',
       category: 'backdrop',
-      title: '파티클 · 스타필드 배경',
-      tag: 'Particles',
-      desc: '비전·미래·AI 장표에 어울리는 정적/미세 부유 SVG 별빛·입자 필드',
+      title: '파티클 부유 배경',
+      tag: '.bg-particles',
+      desc: '밝은·컬러 장표 위에 은은한 다색 보케 입자가 부드럽게 부유',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-particles">' +
+        '  <i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><i class="p5"></i><i class="p6"></i><i class="p7"></i>' +
+        '</div>',
+      prompt: '밝거나 부드러운 장표 배경 레이어에 runtime/base.css의 <div class="bg-particles"></div>를 깔아 가독성을 해치지 않는 은은한 다색 입자 깊이감을 더해줘.',
+    },
+    {
+      id: 'bg-starfield',
+      category: 'backdrop',
+      title: '스타필드 우주 배경',
+      tag: '.bg-starfield',
+      desc: '다크 표지·비전·AI 장표에 어울리는 반짝이는 심연의 별빛 필드',
       thumbHtml:
         '<div class="ps-scn ps-anim-stars">' +
-        '  <i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i><i class="s6"></i><i class="s7"></i>' +
+        '  <i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i><i class="s6"></i><i class="s7"></i><i class="s8"></i>' +
         '</div>',
-      prompt: '다크 표지나 비전 장표의 배경에 인라인 SVG 원형 입자(.float-y/.breathe 조합, 또는 runtime/plugins/ 캔버스 파티클)로 가벼운 스타필드·파티클 깊이감을 넣어줘(과도한 산만함 금지).',
+      prompt: '다크 표지나 미래 비전 장표 배경에 runtime/base.css의 <div class="bg-starfield"></div>를 배치해 ?still/인쇄 시에도 깔끔한 별빛 스타필드를 연출해줘.',
     },
 
-    // 10. typography (13)
+    // 10. typography (14)
     {
       id: 'type-mask-reveal',
       category: 'typography',
@@ -2267,10 +2279,10 @@
       category: 'typography',
       title: '스태거 텍스트',
       tag: 'Stagger',
-      desc: '단어·줄 단위가 --d 시차를 두고 물결치듯 차례로 나타남',
+      desc: '글자·단어가 시차를 두고 물결치듯 매끄럽게 차례로 떠오름',
       thumbHtml:
         '<div class="ps-scn ps-anim-type ps-ty-stagger">' +
-        '  <span class="w1">S</span><span class="w2">T</span><span class="w3">A</span><span class="w4">G</span>' +
+        '  <span class="w1">S</span><span class="w2">T</span><span class="w3">A</span><span class="w4">G</span><span class="w5">G</span><span class="w6">E</span><span class="w7">R</span>' +
         '</div>',
       prompt: '주요 제목이나 문장을 단어·구절 단위로 나누고 각각 .fu + data-s="0" + style="--d: 0ms/70ms/140ms..." 시차 스태거로 리듬감 있게 등장시켜줘.',
     },
@@ -2356,15 +2368,15 @@
       id: 'type-split-flap',
       category: 'typography',
       title: '스플릿 플랩 보드',
-      tag: 'Split-Flap',
-      desc: '공항 안내판처럼 위아래 플랩이 넘어가며 상태·수치·도시명 전환',
+      tag: '.txt-flap',
+      desc: '공항 안내판처럼 위아래 플랩이 꺾이며 다른 숫자·글자로 전환',
       thumbHtml:
         '<div class="ps-scn ps-anim-type ps-ty-flap">' +
-        '  <div class="ps-flp t1"><span>0</span><i class="leaf"></i></div>' +
-        '  <div class="ps-flp t2"><span>4</span><i class="leaf"></i></div>' +
-        '  <div class="ps-flp t3"><span>2</span><i class="leaf"></i></div>' +
+        '  <div class="ps-flp t1"><span class="va">0</span><span class="vb">7</span><i class="leaf"></i></div>' +
+        '  <div class="ps-flp t2"><span class="va">4</span><span class="vb">9</span><i class="leaf"></i></div>' +
+        '  <div class="ps-flp t3"><span class="va">2</span><span class="vb">5</span><i class="leaf"></i></div>' +
         '</div>',
-      prompt: '핵심 카운터·상태판·도착 지표를 공항 스플릿 플랩 타일 스타일로 조판하고, 스텝 전환 또는 runtime/plugins/ 클릭 시 플랩이 뒤집히듯 바뀌는 연출을 만들어줘.',
+      prompt: '핵심 카운터·상태판·도착 지표에 runtime/base.css의 class="txt-flap"과 data-s="0"을 적용해 공항 스플릿 플랩 타일 스타일로 입체 플랩 등장 연출을 만들어줘.',
     },
     {
       id: 'type-word-rotator',
@@ -2383,25 +2395,37 @@
       id: 'type-glitch',
       category: 'typography',
       title: '글리치 텍스트',
-      tag: 'Glitch',
-      desc: '오류·병목·사이버 경고 키워드에 짧은 RGB 색분리 글리치 임팩트',
+      tag: '.txt-glitch',
+      desc: '오류·병목·위험 경고 키워드에 짧은 RGB 색분리 글리치 임팩트',
       thumbHtml:
         '<div class="ps-scn ps-anim-type ps-ty-glitch">' +
         '  <span data-txt="ERROR!">ERROR!</span>' +
         '</div>',
-      prompt: '문제 제기·장애·위험 경보 장표의 핵심 키워드 1곳에 절제된 CSS clip-path/text-shadow 글리치 효과를 적용해 긴장감을 살려줘(?still/인쇄 시 정상 텍스트로 고정).',
+      prompt: '문제 제기·장애·위험 경보 장표의 핵심 키워드 1곳에 runtime/base.css의 class="txt-glitch"를 적용해 절제된 색분리 긴장감을 살려줘(?still/인쇄 시 정상 텍스트로 고정).',
     },
     {
       id: 'type-3d-flip',
       category: 'typography',
       title: '글자 3D 플립',
-      tag: '3D Flip',
-      desc: 'perspective 공간에서 텍스트/단어가 X축으로 회전하며 입체 등장',
+      tag: '.txt-flip',
+      desc: '글자마다 원근 X축으로 차례로 회전하며 입체적으로 세워져 등장',
       thumbHtml:
         '<div class="ps-scn ps-anim-type ps-ty-flip">' +
-        '  <span>3D FLIP</span>' +
+        '  <span class="f1">F</span><span class="f2">L</span><span class="f3">I</span><span class="f4">P</span>' +
         '</div>',
-      prompt: '핵심 키워드나 배지에 perspective + rotateX(-75deg -> 0deg) 3D 플립 진입 트랜지션(data-s="0" -> .in)을 적용해 입체적인 등장감을 만들어줘.',
+      prompt: '핵심 키워드나 강조 문구에 runtime/base.css의 class="txt-flip"과 data-s="0"(글자별 --d 시차 포함 가능)을 적용해 입체 X축 플립 등장 모션을 만들어줘.',
+    },
+    {
+      id: 'type-wave',
+      category: 'typography',
+      title: '글자 웨이브 물결',
+      tag: '.txt-wave',
+      desc: '글자들이 시차 리듬을 타며 부드러운 파도처럼 오르내리는 생동감 연출',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-type ps-ty-wave">' +
+        '  <span class="w1">W</span><span class="w2">A</span><span class="w3">V</span><span class="w4">E</span>' +
+        '</div>',
+      prompt: '환영 표지나 리듬감 있는 강조 단어에 runtime/base.css의 <span class="txt-wave"><span style="--d:0ms">...</span>...</span>을 적용해 부드러운 파동 모션을 연출해줘.',
     },
     {
       id: 'type-marquee',
@@ -2416,7 +2440,7 @@
       prompt: '하단 띠나 배경 장식 스트립에 runtime/base.css의 .txt-marquee + .txt-marquee-track(동일 내용 2회 반복)을 적용해 매끄러운 무한 텍스트 티커를 넣어줘.',
     },
 
-    // 11. gallery (7)
+    // 11. gallery (8)
     {
       id: 'img-masonry',
       category: 'gallery',
@@ -2425,9 +2449,9 @@
       desc: '비율이 다른 여러 장의 이미지·캡처를 빈틈없이 벽돌 격자로 배치',
       thumbHtml:
         '<div class="ps-scn ps-anim-masonry">' +
-        '  <div class="ps-ms-c"><i class="a"></i><i class="b"></i></div>' +
-        '  <div class="ps-ms-c"><i class="b c2"></i><i class="a c2"></i></div>' +
-        '  <div class="ps-ms-c"><i class="a c3"></i><i class="b c3"></i></div>' +
+        '  <div class="ps-ms-c"><i class="a"><svg viewBox="0 0 40 30"><circle cx="29" cy="9" r="3.5" fill="#FACC15"/><polygon points="0,30 14,12 26,22 34,15 40,30" fill="#38BDF8" opacity=".6"/></svg></i><i class="b"><svg viewBox="0 0 40 20"><polygon points="0,20 18,6 40,20" fill="#60A5FA" opacity=".55"/></svg></i></div>' +
+        '  <div class="ps-ms-c"><i class="b c2"><svg viewBox="0 0 40 20"><circle cx="12" cy="8" r="3" fill="#4ADE80"/></svg></i><i class="a c2"><svg viewBox="0 0 40 30"><polygon points="0,30 12,14 28,24 40,10 40,30" fill="#818CF8" opacity=".65"/></svg></i></div>' +
+        '  <div class="ps-ms-c"><i class="a c3"><svg viewBox="0 0 40 30"><circle cx="14" cy="10" r="3.5" fill="#38BDF8"/><polygon points="0,30 22,12 40,30" fill="#22C55E" opacity=".55"/></svg></i><i class="b c3"></i></div>' +
         '</div>',
       prompt: '비율이 제각각인 참고 화면·사진 4~6장을 CSS columns 또는 그리드 스팬 기반 메이슨리(Masonry) 레이아웃으로 균형감 있게 배치하고 캡션을 달아줘.',
     },
@@ -2453,7 +2477,11 @@
       desc: '접힌 세로 이미지 스트립 중 선택·호버한 항목만 넓게 펼쳐지며 상세 노출',
       thumbHtml:
         '<div class="ps-scn ps-anim-imgacc">' +
-        '  <div class="ps-ia s1"></div><div class="ps-ia s2"></div><div class="ps-ia s3"></div><div class="ps-ia s4"></div>' +
+        '  <div class="ps-ia s1"><svg viewBox="0 0 40 50" preserveAspectRatio="none"><polygon points="0,50 18,18 40,50" fill="#38BDF8" opacity=".5"/></svg></div>' +
+        '  <div class="ps-ia s2"><svg viewBox="0 0 60 50" preserveAspectRatio="none"><circle cx="42" cy="14" r="5" fill="#FACC15"/><polygon points="0,50 22,16 44,36 60,22 60,50" fill="#38BDF8" opacity=".65"/></svg></div>' +
+        '  <div class="ps-ia s3"><svg viewBox="0 0 40 50" preserveAspectRatio="none"><polygon points="0,50 22,22 40,50" fill="#818CF8" opacity=".55"/></svg></div>' +
+        '  <div class="ps-ia s4"><svg viewBox="0 0 40 50" preserveAspectRatio="none"><polygon points="0,50 16,24 40,50" fill="#4ADE80" opacity=".5"/></svg></div>' +
+        '  <svg class="ps-cur-svg ps-cur-acc" viewBox="0 0 18 18"><polygon points="2,1 14,10 8,11 10,16 7,17 5,12 2,15" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.4" stroke-linejoin="round"/></svg>' +
         '</div>',
       prompt: '3~5개 사례 이미지나 화면을 가로 flex 아코디언 스트립으로 배치해 호버 또는 클릭(runtime/plugins/ + data-interactive) 시 선택한 패널만 flex-grow로 넓어지며 상세 설명이 뜨게 해줘.',
     },
@@ -2466,6 +2494,7 @@
       thumbHtml:
         '<div class="ps-scn ps-anim-hotspot">' +
         '  <div class="ps-bx ps-hs-img">' +
+        '    <svg class="ps-hs-scene" viewBox="0 0 100 50"><rect x="10" y="14" width="38" height="28" rx="4" fill="#1E3A5F"/><polygon points="48,42 74,16 96,42" fill="#253658"/></svg>' +
         '    <span class="ps-hs-pin p1"><i class="ring"></i><i class="dot"></i></span>' +
         '    <span class="ps-hs-pin p2"><i class="ring"></i><i class="dot"></i></span>' +
         '    <div class="ps-hs-card"></div>' +
@@ -2483,7 +2512,8 @@
         '<div class="ps-scn ps-anim-lightbox">' +
         '  <div class="ps-lb-grid"><i></i><i></i><i></i></div>' +
         '  <div class="ps-lb-bg"></div>' +
-        '  <div class="ps-bx ps-lb-pop"><span></span></div>' +
+        '  <div class="ps-bx ps-lb-pop"><svg viewBox="0 0 80 44"><circle cx="60" cy="13" r="5" fill="#FACC15"/><polygon points="0,44 26,15 48,32 64,18 80,44" fill="#38BDF8" opacity=".7"/></svg></div>' +
+        '  <svg class="ps-cur-svg ps-cur-lb" viewBox="0 0 18 18"><polygon points="2,1 14,10 8,11 10,16 7,17 5,12 2,15" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.4" stroke-linejoin="round"/></svg>' +
         '</div>',
       prompt: '여러 작은 캡처/도면 썸네일 중 하나를 클릭하면 어두운 오버레이 위에 큰 이미지와 설명이 확대되는 라이트박스(runtime/plugins/ + data-interactive, Esc/닫기 지원)를 구현해줘.',
     },
@@ -2496,8 +2526,13 @@
       thumbHtml:
         '<div class="ps-scn ps-anim-carousel">' +
         '  <span class="ps-cr-arr">‹</span>' +
-        '  <div class="ps-cr-win"><div class="ps-cr-track"><i class="c1"></i><i class="c2"></i><i class="c3"></i></div></div>' +
-        '  <span class="ps-cr-arr">›</span>' +
+        '  <div class="ps-cr-win"><div class="ps-cr-track">' +
+        '    <i class="c1"><svg viewBox="0 0 76 40"><circle cx="56" cy="12" r="4.5" fill="#FACC15"/><polygon points="0,40 28,14 54,32 76,18 76,40" fill="#38BDF8" opacity=".65"/></svg></i>' +
+        '    <i class="c2"><svg viewBox="0 0 76 40"><rect x="12" y="18" width="12" height="16" rx="2" fill="#38BDF8"/><rect x="31" y="10" width="12" height="24" rx="2" fill="#4ADE80"/><rect x="50" y="14" width="12" height="20" rx="2" fill="#818CF8"/></svg></i>' +
+        '    <i class="c3"><svg viewBox="0 0 76 40"><polygon points="0,40 24,18 46,28 64,10 76,40" fill="#4ADE80" opacity=".65"/></svg></i>' +
+        '  </div></div>' +
+        '  <span class="ps-cr-arr next">›</span>' +
+        '  <svg class="ps-cur-svg ps-cur-car" viewBox="0 0 18 18"><polygon points="2,1 14,10 8,11 10,16 7,17 5,12 2,15" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.4" stroke-linejoin="round"/></svg>' +
         '</div>',
       prompt: '슬라이드 한 자리에서 여러 스크린샷이나 시제품 사진을 좌우 버튼과 인디케이터로 넘겨볼 수 있는 캐러셀 플러그인(runtime/plugins/ + data-interactive)을 구현해줘.',
     },
@@ -2509,12 +2544,24 @@
       desc: '고해상도 도면·PCB·UI 위를 마우스로 훑으면 커서 위치가 부분 확대됨',
       thumbHtml:
         '<div class="ps-scn ps-anim-magnify">' +
-        '  <div class="ps-bx ps-mg-base"><div class="ps-mg-grid"></div><div class="ps-mg-lens"><div class="ps-mg-zoom"></div></div></div>' +
+        '  <div class="ps-bx ps-mg-base"><svg class="ps-mg-scene" viewBox="0 0 100 50"><polygon points="0,50 28,20 56,36 78,14 100,50" fill="#1D4FBF" opacity=".6"/><circle cx="72" cy="14" r="5" fill="#FACC15" opacity=".7"/></svg><div class="ps-mg-grid"></div><div class="ps-mg-lens"><div class="ps-mg-zoom"></div></div></div>' +
         '</div>',
       prompt: '세밀한 회로도·설계도·UI 캡처 위를 마우스로 움직이면 원형 돋보기 렌즈(runtime/plugins/ + data-interactive)가 해당 영역을 2배 확대해 보여주는 인터랙션을 구현해줘.',
     },
+    {
+      id: 'img-halftone',
+      category: 'gallery',
+      title: '하프톤 망점 그래픽',
+      tag: '.img-halftone',
+      desc: '사진·도표 위에 에디토리얼 인쇄 감각의 하프톤 점 패턴 오버레이',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-halftone">' +
+        '  <div class="ps-ht-box"><svg viewBox="0 0 100 50"><polygon points="0,50 32,14 60,32 82,16 100,50" fill="#38BDF8" opacity=".6"/></svg><div class="ps-ht-dots"></div></div>' +
+        '</div>',
+      prompt: '히어로 사진이나 비주얼 프레임에 runtime/base.css의 class="img-halftone"을 적용해 세련된 인쇄물 망점 질감을 입혀줘.',
+    },
 
-    // 12. Easing Presets (added to motion)
+    // 12. Easing Presets (added to motion -> 25 total)
     {
       id: 'ease-swiss-expo',
       category: 'motion',
@@ -2523,8 +2570,8 @@
       desc: '초반에 빠르게 치고 나와 끝에 매끄럽게 안착하는 고급스러운 감속 질감',
       thumbHtml:
         '<div class="ps-scn ps-anim-ease ps-ez-expo">' +
-        '  <svg class="ps-ez-svg" viewBox="0 0 120 42"><path class="ps-ez-grid" d="M16 36 H104 M16 36 V6"/><path class="ps-ez-cv" pathLength="1" d="M16 36 C22 10, 46 6, 104 6"/></svg>' +
-        '  <div class="ps-ez-rail"><i class="ps-ez-ball"></i></div>' +
+        '  <svg class="ps-ez-svg" viewBox="0 0 86 42"><path class="ps-ez-grid" d="M10 36 H76 M10 36 V6"/><path class="ps-ez-cv" pathLength="1" d="M10 36 C16 10, 34 6, 76 6"/></svg>' +
+        '  <div class="ps-ez-vrail"><i class="ps-ez-vball"></i></div>' +
         '</div>',
       prompt: '이 장표의 카드·모션 전환에 runtime/base.css의 var(--ease-expo)(.ease-expo) 감속 커브를 적용해 초반은 경쾌하고 마무리는 정밀하게 멈추는 스위스 모션 질감을 줘.',
     },
@@ -2536,8 +2583,8 @@
       desc: '목표 지점을 살짝 넘겼다가 탱글하게 제자리로 복귀하는 경쾌한 탄성',
       thumbHtml:
         '<div class="ps-scn ps-anim-ease ps-ez-spring">' +
-        '  <svg class="ps-ez-svg" viewBox="0 0 120 42"><path class="ps-ez-grid" d="M16 36 H104 M16 36 V6"/><path class="ps-ez-cv" pathLength="1" d="M16 36 C34 4, 56 2, 72 14 C86 22, 94 8, 104 8"/></svg>' +
-        '  <div class="ps-ez-rail"><i class="ps-ez-ball"></i></div>' +
+        '  <svg class="ps-ez-svg" viewBox="0 0 86 42"><path class="ps-ez-grid" d="M10 36 H76 M10 36 V6"/><path class="ps-ez-cv" pathLength="1" d="M10 36 C24 3, 38 2, 52 14 C64 22, 70 8, 76 8"/></svg>' +
+        '  <div class="ps-ez-vrail"><i class="ps-ez-vball"></i></div>' +
         '</div>',
       prompt: '강조 배지·팝업·아이콘 카드의 진입/호버 모션에 runtime/base.css의 var(--ease-spring)(.ease-spring)을 적용해 손맛 있는 오버슈트 탄성을 부여해줘.',
     },
@@ -2549,13 +2596,26 @@
       desc: '바닥을 튕기거나 기계식 스텝으로 딱딱 끊어지는 역동적 리듬감',
       thumbHtml:
         '<div class="ps-scn ps-anim-ease ps-ez-bounce">' +
-        '  <svg class="ps-ez-svg" viewBox="0 0 120 42"><path class="ps-ez-grid" d="M16 36 H104 M16 36 V6"/><path class="ps-ez-cv" pathLength="1" d="M16 36 L44 8 L60 24 L78 8 L90 16 L104 8"/></svg>' +
-        '  <div class="ps-ez-rail"><i class="ps-ez-ball"></i></div>' +
+        '  <svg class="ps-ez-svg" viewBox="0 0 86 42"><path class="ps-ez-grid" d="M10 36 H76 M10 36 V6"/><path class="ps-ez-cv" pathLength="1" d="M10 36 L34 8 L46 24 L60 8 L69 16 L76 8"/></svg>' +
+        '  <div class="ps-ez-vrail"><i class="ps-ez-vball"></i></div>' +
         '</div>',
       prompt: '강조 숫자·도약 지표 또는 기계 제어 단계 연출에 var(--ease-bounce)(.ease-bounce) 또는 steps() 이징을 적용해 역동적인 리듬감을 살려줘.',
     },
+    {
+      id: 'ease-anticipation',
+      category: 'motion',
+      title: '안티시페이션 (당겼다 튕김) 이징',
+      tag: '--ease-back-in',
+      desc: '출발 전 반대로 살짝 움츠렸다가 힘차게 발사되는 입체 도약 모션',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-ease ps-ez-backin">' +
+        '  <svg class="ps-ez-svg" viewBox="0 0 86 42"><path class="ps-ez-grid" d="M10 36 H76 M10 36 V6"/><path class="ps-ez-cv" pathLength="1" d="M10 32 C28 42, 54 40, 76 6"/></svg>' +
+        '  <div class="ps-ez-vrail"><i class="ps-ez-vball"></i></div>' +
+        '</div>',
+      prompt: '전환 퇴장이나 도약 애니메이션에 runtime/base.css의 var(--ease-back-in)(.ease-back-in)을 적용해 시작 전 반동을 주는 역동적인 감각을 살려줘.',
+    },
 
-    // 13. Curated Cursor, Micro-interaction & Button Effects (added to interactive)
+    // 13. Curated Cursor, Micro-interaction & Button Effects (added to interactive -> 16 total)
     {
       id: 'cursor-tilt-card',
       category: 'interactive',
@@ -2565,6 +2625,7 @@
       thumbHtml:
         '<div class="ps-scn ps-anim-tilt">' +
         '  <div class="ps-bx ps-tl-card"><div class="ps-tl-bar"></div><div class="ps-tl-shine"></div></div>' +
+        '  <svg class="ps-cur-svg ps-cur-tilt" viewBox="0 0 18 18"><polygon points="2,1 14,10 8,11 10,16 7,17 5,12 2,15" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.4" stroke-linejoin="round"/></svg>' +
         '</div>',
       prompt: '핵심 카드들에 마우스 움직임에 맞춰 perspective + rotateX/Y와 하이라이트 광택이 반응하는 3D 틸트 인터랙션(runtime/plugins/ + data-interactive)을 구현해줘.',
     },
@@ -2578,6 +2639,7 @@
         '<div class="ps-scn ps-anim-cspot">' +
         '  <div class="ps-cs-grid"><div class="ps-bx"></div><div class="ps-bx hi"></div><div class="ps-bx"></div><div class="ps-bx"></div></div>' +
         '  <div class="ps-cs-glow"></div>' +
+        '  <svg class="ps-cur-svg ps-cur-cspot" viewBox="0 0 18 18"><polygon points="2,1 14,10 8,11 10,16 7,17 5,12 2,15" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.4" stroke-linejoin="round"/></svg>' +
         '</div>',
       prompt: '다크 카드 그리드나 벤토 패널 위에 마우스 커서 좌표를 따라 빛 원이 카드 경계와 표면을 비추는 스포트라이트 효과(runtime/plugins/ + data-interactive)를 넣어줘.',
     },
@@ -2591,8 +2653,22 @@
         '<div class="ps-scn ps-anim-hrev">' +
         '  <div class="ps-hr-row"><span></span><i class="ps-hr-cur"></i></div>' +
         '  <div class="ps-bx ps-hr-pop"></div>' +
+        '  <svg class="ps-cur-svg ps-cur-hrev" viewBox="0 0 18 18"><polygon points="2,1 14,10 8,11 10,16 7,17 5,12 2,15" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.4" stroke-linejoin="round"/></svg>' +
         '</div>',
       prompt: '평소에는 간결한 항목명만 보이다가 마우스 호버(또는 클릭 토글) 시 부가 이미지·세부 근거가 부드럽게 드러나는 호버 리빌(CSS :hover 또는 runtime/plugins/)을 구현해줘.',
+    },
+    {
+      id: 'cursor-magnetic-ripple',
+      category: 'interactive',
+      title: '마그네틱 버튼 · 클릭 리플',
+      tag: 'Magnetic · Ripple',
+      desc: '커서가 다가가면 버튼이 자석처럼 끌리고 클릭 지점에서 파동이 퍼짐',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-magrip">' +
+        '  <div class="ps-mg-btn">ACTION<i class="ps-rp-wave"></i></div>' +
+        '  <svg class="ps-cur-svg ps-cur-mag" viewBox="0 0 18 18"><polygon points="2,1 14,10 8,11 10,16 7,17 5,12 2,15" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.4" stroke-linejoin="round"/></svg>' +
+        '</div>',
+      prompt: '주요 버튼에 마우스 근접 시 살짝 따라오는 마그네틱 반응과 클릭 좌표에서 원형 물결이 퍼지는 리플 효과(runtime/plugins/ + data-interactive)를 적용해 청중에게 클릭 위치를 선명히 보여줘.',
     },
     {
       id: 'btn-liquid-glass',
@@ -2609,14 +2685,15 @@
     {
       id: 'btn-cta-motion',
       category: 'interactive',
-      title: '롤링 · 애로우 슬라이드 CTA',
-      tag: 'CTA Motion',
-      desc: '마무리 Next Steps 버튼 호버 시 글자가 구르며 화살표가 미끄러짐',
+      title: '롤링 · 필 호버 CTA 버튼',
+      tag: '.btn-roll',
+      desc: '마무리 버튼 호버 시 글자가 구르듯 올라오고 배경 색상이 아래에서 채워짐',
       thumbHtml:
         '<div class="ps-scn ps-anim-ctabtn">' +
         '  <div class="ps-ct-pill"><span class="ps-ct-win"><span><b>START</b><b>START</b></span></span><i>→</i></div>' +
+        '  <svg class="ps-cur-svg ps-cur-cta" viewBox="0 0 18 18"><polygon points="2,1 14,10 8,11 10,16 7,17 5,12 2,15" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.4" stroke-linejoin="round"/></svg>' +
         '</div>',
-      prompt: '마무리 CTA 버튼이나 시나리오 전환 버튼에 호버 시 텍스트가 위로 구르듯 교체(Rolling text)되고 화살표가 우측으로 슬라이드되는 순수 CSS 인터랙션(data-interactive)을 적용해줘.',
+      prompt: '마무리 CTA 버튼이나 시나리오 전환 버튼에 runtime/base.css의 .btn-roll(글자 롤링) 또는 .btn-fill(색 채움 호버) + data-interactive를 적용해 세련된 버튼 손맛을 줘.',
     },
     {
       id: 'btn-confetti-confirm',
@@ -3499,10 +3576,10 @@
       '@keyframes dsPsAuroraA{from{transform:translateX(-12px) skewY(-6deg) scaleY(.92)}to{transform:translateX(12px) skewY(-2deg) scaleY(1.14)}}',
       '@keyframes dsPsAuroraB{from{transform:translateX(10px) skewY(5deg)}to{transform:translateX(-10px) skewY(2deg)}}',
 
-      '.ps-anim-grain{font-size:11px;font-weight:800;letter-spacing:.16em;color:#CBD5E1;}',
-      '.ps-gr-noise{position:absolute;inset:-12px;background-image:radial-gradient(#94A3B8 1px,transparent 1px),radial-gradient(#38BDF8 1px,transparent 1px);background-size:7px 7px,11px 11px;background-position:0 0,3px 4px;opacity:.28;}',
-      '.ps-gr-lbl{position:relative;z-index:1;padding:3px 9px;border-radius:4px;background:rgba(9,16,30,0.72);border:1px solid #334155;}',
-      '.ps-card:hover .ps-gr-noise,.ps-card.selected .ps-gr-noise{animation:dsPsGrainStep .45s steps(4,end) infinite;}',
+      '.ps-anim-grain{position:relative;}',
+      '.ps-gr-grad{position:absolute;inset:0;background:radial-gradient(65% 65% at 24% 32%,#6366F1,transparent 70%),radial-gradient(60% 60% at 80% 72%,#FACC15 0%,transparent 65%),#0F172A;opacity:.82;}',
+      '.ps-gr-noise{position:absolute;inset:-12px;background-image:radial-gradient(rgba(248,250,252,0.75) 1px,transparent 1px),radial-gradient(rgba(15,23,42,0.85) 1px,transparent 1px);background-size:5px 5px,7px 7px;background-position:0 0,2px 3px;opacity:.32;mix-blend-mode:overlay;}',
+      '.ps-card:hover .ps-gr-noise,.ps-card.selected .ps-gr-noise{animation:dsPsGrainStep .4s steps(4,end) infinite;}',
       '@keyframes dsPsGrainStep{0%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}50%{transform:translate(2px,-3px)}75%{transform:translate(3px,2px)}100%{transform:translate(-2px,-1px)}}',
 
       '.ps-dg-dots{position:absolute;inset:6px;background-image:radial-gradient(#38BDF8 1.35px,transparent 1.35px);background-size:11px 11px;opacity:.48;}',
@@ -3535,12 +3612,26 @@
       '.ps-card:hover .ps-orb-core.a,.ps-card.selected .ps-orb-core.a{animation:dsPsPop 1.6s ease-in-out infinite alternate;}',
       '.ps-card:hover .ps-orb-core.b,.ps-card.selected .ps-orb-core.b{animation:dsPsPop 1.6s ease-in-out infinite alternate .35s;}',
 
-      '.ps-anim-stars i{position:absolute;width:4px;height:4px;border-radius:50%;background:#E0F2FE;display:block;}',
-      '.ps-anim-stars .s1{left:16%;top:24%}.ps-anim-stars .s2{left:36%;top:62%;width:5px;height:5px;background:#38BDF8}.ps-anim-stars .s3{left:56%;top:20%}.ps-anim-stars .s4{left:78%;top:54%;background:#FACC15}.ps-anim-stars .s5{left:28%;top:76%}.ps-anim-stars .s6{left:68%;top:72%;width:3px;height:3px;}.ps-anim-stars .s7{left:84%;top:26%;width:3px;height:3px;background:#38BDF8}',
+      '.ps-anim-particles{position:relative;background:#0F172A;}',
+      '.ps-anim-particles i{position:absolute;border-radius:50%;display:block;}',
+      '.ps-anim-particles .p1{width:6px;height:6px;left:18%;top:22%;background:#818CF8;opacity:.8;}',
+      '.ps-anim-particles .p2{width:8px;height:8px;left:38%;top:64%;background:#38BDF8;opacity:.75;}',
+      '.ps-anim-particles .p3{width:5px;height:5px;left:58%;top:20%;background:#FACC15;opacity:.8;}',
+      '.ps-anim-particles .p4{width:7px;height:7px;left:78%;top:54%;background:#4ADE80;opacity:.72;}',
+      '.ps-anim-particles .p5{width:5px;height:5px;left:28%;top:74%;background:#F472B6;opacity:.7;}',
+      '.ps-anim-particles .p6{width:6px;height:6px;left:68%;top:76%;background:#38BDF8;opacity:.65;}',
+      '.ps-anim-particles .p7{width:4px;height:4px;left:84%;top:24%;background:#E2E8F0;opacity:.85;}',
+      '.ps-card:hover .ps-anim-particles i,.ps-card.selected .ps-anim-particles i{animation:dsPsFloat 1.8s ease-in-out infinite alternate;}',
+      '.ps-card:hover .ps-anim-particles .p2,.ps-card.selected .ps-anim-particles .p2,.ps-card:hover .ps-anim-particles .p5,.ps-card.selected .ps-anim-particles .p5{animation-delay:.35s;animation-direction:alternate-reverse;}',
+      '.ps-card:hover .ps-anim-particles .p3,.ps-card.selected .ps-anim-particles .p3,.ps-card:hover .ps-anim-particles .p6,.ps-card.selected .ps-anim-particles .p6{animation-delay:.7s;}',
+
+      '.ps-anim-stars{background:#050B16;}',
+      '.ps-anim-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#E0F2FE;display:block;}',
+      '.ps-anim-stars .s1{left:14%;top:22%}.ps-anim-stars .s2{left:34%;top:62%;width:4px;height:4px;background:#38BDF8}.ps-anim-stars .s3{left:54%;top:18%}.ps-anim-stars .s4{left:78%;top:54%;background:#FACC15;width:4px;height:4px;}.ps-anim-stars .s5{left:26%;top:76%}.ps-anim-stars .s6{left:66%;top:74%;width:2.5px;height:2.5px;}.ps-anim-stars .s7{left:86%;top:24%;width:2.5px;height:2.5px;background:#38BDF8}.ps-anim-stars .s8{left:46%;top:46%;width:2px;height:2px;}',
       '.ps-card:hover .ps-anim-stars i,.ps-card.selected .ps-anim-stars i{animation:dsPsStarTwinkle 1.1s ease-in-out infinite alternate;}',
       '.ps-card:hover .ps-anim-stars .s2,.ps-card.selected .ps-anim-stars .s2,.ps-card:hover .ps-anim-stars .s6,.ps-card.selected .ps-anim-stars .s6{animation-delay:.3s;}',
       '.ps-card:hover .ps-anim-stars .s4,.ps-card.selected .ps-anim-stars .s4,.ps-card:hover .ps-anim-stars .s7,.ps-card.selected .ps-anim-stars .s7{animation-delay:.6s;}',
-      '@keyframes dsPsStarTwinkle{from{opacity:.2;transform:scale(.6) translateY(3px)}to{opacity:1;transform:scale(1.3) translateY(-3px)}}',
+      '@keyframes dsPsStarTwinkle{from{opacity:.18;transform:scale(.5)}to{opacity:1;transform:scale(1.4)}}',
 
       '.ps-anim-type{flex-direction:column;gap:4px;font-weight:800;font-size:12px;color:#F8FAFC;}',
       '.ps-ty-line{overflow:hidden;padding:1px 0;}.ps-ty-line span{display:inline-block;}',
@@ -3548,10 +3639,10 @@
       '.ps-card:hover .ps-ty-mask .ps-ty-line span,.ps-card.selected .ps-ty-mask .ps-ty-line span{animation:dsPsMaskUp 1.5s cubic-bezier(0.16,1,0.3,1) infinite;}',
       '@keyframes dsPsMaskUp{0%{transform:translateY(120%);opacity:0}30%,75%{transform:translateY(0);opacity:1}100%{transform:translateY(-110%);opacity:0}}',
 
-      '.ps-ty-stagger{flex-direction:row;gap:5px;}.ps-ty-stagger span{padding:3px 7px;border-radius:4px;background:#17253D;border:1px solid #38BDF8;font-size:11px;display:inline-block;}',
-      '.ps-card:hover .ps-ty-stagger span,.ps-card.selected .ps-ty-stagger span{animation:dsPsStagWave 1.3s ease infinite;}',
-      '.ps-card:hover .ps-ty-stagger .w2,.ps-card.selected .ps-ty-stagger .w2{animation-delay:.12s}.ps-card:hover .ps-ty-stagger .w3,.ps-card.selected .ps-ty-stagger .w3{animation-delay:.24s}.ps-card:hover .ps-ty-stagger .w4,.ps-card.selected .ps-ty-stagger .w4{animation-delay:.36s}',
-      '@keyframes dsPsStagWave{0%,100%{transform:translateY(6px);opacity:.35;border-color:#334155}45%{transform:translateY(-4px);opacity:1;border-color:#38BDF8}}',
+      '.ps-ty-stagger{flex-direction:row;gap:2px;font-size:13px;letter-spacing:.04em;}.ps-ty-stagger span{display:inline-block;color:#E2E8F0;}',
+      '.ps-card:hover .ps-ty-stagger span,.ps-card.selected .ps-ty-stagger span{animation:dsPsStagWave 1.4s cubic-bezier(0.16,1,0.3,1) infinite;}',
+      '.ps-card:hover .ps-ty-stagger .w2,.ps-card.selected .ps-ty-stagger .w2{animation-delay:.07s}.ps-card:hover .ps-ty-stagger .w3,.ps-card.selected .ps-ty-stagger .w3{animation-delay:.14s}.ps-card:hover .ps-ty-stagger .w4,.ps-card.selected .ps-ty-stagger .w4{animation-delay:.21s}.ps-card:hover .ps-ty-stagger .w5,.ps-card.selected .ps-ty-stagger .w5{animation-delay:.28s}.ps-card:hover .ps-ty-stagger .w6,.ps-card.selected .ps-ty-stagger .w6{animation-delay:.35s}.ps-card:hover .ps-ty-stagger .w7,.ps-card.selected .ps-ty-stagger .w7{animation-delay:.42s}',
+      '@keyframes dsPsStagWave{0%,15%{transform:translateY(8px);opacity:.2;color:#64748B}45%,80%{transform:translateY(0);opacity:1;color:#38BDF8}100%{transform:translateY(8px);opacity:.2}}',
 
       '.ps-ty-blur span{display:inline-block;letter-spacing:.05em;}',
       '.ps-card:hover .ps-ty-blur span,.ps-card.selected .ps-ty-blur span{animation:dsPsBlurIn 1.6s ease-in-out infinite alternate;}',
@@ -3592,11 +3683,18 @@
 
       '.ps-ty-flap{flex-direction:row;gap:5px;perspective:180px;}',
       '.ps-flp{position:relative;width:22px;height:28px;background:#17253D;border:1px solid #38BDF8;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#38BDF8;overflow:hidden;}',
-      '.ps-flp::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#09101E;z-index:2;}',
-      '.ps-flp .leaf{position:absolute;left:0;right:0;top:0;height:50%;background:rgba(56,189,248,0.28);transform-origin:bottom center;backface-visibility:hidden;}',
-      '.ps-card:hover .ps-flp .leaf,.ps-card.selected .ps-flp .leaf{animation:dsPsFlapDown 1.1s ease-in-out infinite;}',
-      '.ps-card:hover .ps-flp.t2 .leaf,.ps-card.selected .ps-flp.t2 .leaf{animation-delay:.18s;}.ps-card:hover .ps-flp.t3 .leaf,.ps-card.selected .ps-flp.t3 .leaf{animation-delay:.36s;}',
-      '@keyframes dsPsFlapDown{0%{transform:rotateX(0deg);opacity:.9}45%{transform:rotateX(-175deg);opacity:.3}46%,100%{transform:rotateX(0deg);opacity:0}}',
+      '.ps-flp::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#09101E;z-index:3;}',
+      '.ps-flp .va,.ps-flp .vb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}',
+      '.ps-flp .vb{opacity:0;color:#FACC15;}',
+      '.ps-flp .leaf{position:absolute;left:0;right:0;top:0;height:50%;background:rgba(56,189,248,0.34);transform-origin:bottom center;backface-visibility:hidden;z-index:2;}',
+      '.ps-card:hover .ps-flp .va,.ps-card.selected .ps-flp .va{animation:dsPsFlapCharA 1.4s steps(1,end) infinite;}',
+      '.ps-card:hover .ps-flp .vb,.ps-card.selected .ps-flp .vb{animation:dsPsFlapCharB 1.4s steps(1,end) infinite;}',
+      '.ps-card:hover .ps-flp .leaf,.ps-card.selected .ps-flp .leaf{animation:dsPsFlapDown 1.4s ease-in-out infinite;}',
+      '.ps-card:hover .ps-flp.t2 .va,.ps-card.selected .ps-flp.t2 .va,.ps-card:hover .ps-flp.t2 .vb,.ps-card.selected .ps-flp.t2 .vb,.ps-card:hover .ps-flp.t2 .leaf,.ps-card.selected .ps-flp.t2 .leaf{animation-delay:.18s;}',
+      '.ps-card:hover .ps-flp.t3 .va,.ps-card.selected .ps-flp.t3 .va,.ps-card:hover .ps-flp.t3 .vb,.ps-card.selected .ps-flp.t3 .vb,.ps-card:hover .ps-flp.t3 .leaf,.ps-card.selected .ps-flp.t3 .leaf{animation-delay:.36s;}',
+      '@keyframes dsPsFlapCharA{0%,45%{opacity:1}46%,95%{opacity:0}96%,100%{opacity:1}}',
+      '@keyframes dsPsFlapCharB{0%,45%{opacity:0}46%,95%{opacity:1}96%,100%{opacity:0}}',
+      '@keyframes dsPsFlapDown{0%{transform:rotateX(0deg);opacity:.95}24%{transform:rotateX(-175deg);opacity:.3}25%,49%{transform:rotateX(0deg);opacity:0}50%{transform:rotateX(0deg);opacity:.95}74%{transform:rotateX(-175deg);opacity:.3}75%,100%{transform:rotateX(0deg);opacity:0}}',
 
       '.ps-ty-rotate{flex-direction:row;gap:5px;font-size:12px;align-items:center;}',
       '.ps-ty-rotate .fx{color:#94A3B8;}',
@@ -3615,19 +3713,24 @@
       '@keyframes dsPsGlitchA{0%{transform:translate(-3px,-1px);clip-path:inset(10% 0 60% 0)}50%{transform:translate(3px,1px);clip-path:inset(40% 0 25% 0)}100%{transform:translate(-1px,0);clip-path:inset(5% 0 70% 0)}}',
       '@keyframes dsPsGlitchB{0%{transform:translate(3px,1px);clip-path:inset(60% 0 10% 0)}50%{transform:translate(-3px,-1px);clip-path:inset(20% 0 50% 0)}100%{transform:translate(1px,0);clip-path:inset(70% 0 5% 0)}}',
 
-      '.ps-ty-flip{perspective:180px;}',
-      '.ps-ty-flip span{display:inline-block;padding:4px 11px;background:#17253D;border:1px solid #38BDF8;border-radius:5px;transform-origin:center bottom;}',
-      '.ps-card:hover .ps-ty-flip span,.ps-card.selected .ps-ty-flip span{animation:dsPsFlip3D 1.5s cubic-bezier(0.34,1.56,0.64,1) infinite;}',
-      '@keyframes dsPsFlip3D{0%{transform:rotateX(-88deg);opacity:.15}45%,85%{transform:rotateX(0deg);opacity:1}100%{transform:rotateX(88deg);opacity:.15}}',
+      '.ps-ty-flip{perspective:180px;flex-direction:row;gap:4px;}',
+      '.ps-ty-flip span{display:inline-block;padding:3px 6px;background:#17253D;border:1px solid #38BDF8;border-radius:4px;transform-origin:center bottom;font-size:12px;}',
+      '.ps-card:hover .ps-ty-flip span,.ps-card.selected .ps-ty-flip span{animation:dsPsFlip3D 1.6s cubic-bezier(0.34,1.56,0.64,1) infinite;}',
+      '.ps-card:hover .ps-ty-flip .f2,.ps-card.selected .ps-ty-flip .f2{animation-delay:.1s;}.ps-card:hover .ps-ty-flip .f3,.ps-card.selected .ps-ty-flip .f3{animation-delay:.2s;}.ps-card:hover .ps-ty-flip .f4,.ps-card.selected .ps-ty-flip .f4{animation-delay:.3s;}',
+      '@keyframes dsPsFlip3D{0%{transform:rotateX(-88deg);opacity:.15}40%,82%{transform:rotateX(0deg);opacity:1}100%{transform:rotateX(88deg);opacity:.15}}',
 
-      '.ps-ty-marquee{overflow:hidden;padding:0 6px;align-items:flex-start;}',
-      '.ps-mq-track{display:inline-flex;gap:12px;white-space:nowrap;font-size:10px;letter-spacing:.08em;color:#38BDF8;}',
-      '.ps-card:hover .ps-mq-track,.ps-card.selected .ps-mq-track{animation:dsPsMarqueeRun 2.8s linear infinite;}',
-      '@keyframes dsPsMarqueeRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}',
+      '.ps-ty-wave{flex-direction:row;gap:3px;font-size:14px;color:#38BDF8;}',
+      '.ps-ty-wave span{display:inline-block;}',
+      '.ps-card:hover .ps-ty-wave span,.ps-card.selected .ps-ty-wave span{animation:dsPsWaveChar 1.1s ease-in-out infinite;}',
+      '.ps-card:hover .ps-ty-wave .w2,.ps-card.selected .ps-ty-wave .w2{animation-delay:.12s;}.ps-card:hover .ps-ty-wave .w3,.ps-card.selected .ps-ty-wave .w3{animation-delay:.24s;}.ps-card:hover .ps-ty-wave .w4,.ps-card.selected .ps-ty-wave .w4{animation-delay:.36s;}',
+      '@keyframes dsPsWaveChar{0%,100%{transform:translateY(2px);color:#94A3B8}50%{transform:translateY(-6px);color:#38BDF8}}',
+
+      '.ps-cur-svg{position:absolute;width:15px;height:15px;pointer-events:none;z-index:5;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.65));}',
 
       '.ps-anim-masonry{gap:4px;align-items:stretch;}',
       '.ps-ms-c{flex:1;display:flex;flex-direction:column;gap:4px;}',
-      '.ps-ms-c i{display:block;border-radius:3px;background:#17253D;border:1px solid #334155;}',
+      '.ps-ms-c i{display:block;border-radius:3px;background:#17253D;border:1px solid #334155;overflow:hidden;position:relative;}',
+      '.ps-ms-c i svg{width:100%;height:100%;display:block;}',
       '.ps-ms-c .a{flex:1.4;border-color:#38BDF8;}.ps-ms-c .b{flex:.85;}',
       '.ps-card:hover .ps-ms-c i,.ps-card.selected .ps-ms-c i{animation:dsPsFadeUp 1.5s ease infinite;}',
       '.ps-card:hover .ps-ms-c .c2,.ps-card.selected .ps-ms-c .c2{animation-delay:.18s}.ps-card:hover .ps-ms-c .c3,.ps-card.selected .ps-ms-c .c3{animation-delay:.36s}',
@@ -3639,17 +3742,22 @@
       '.ps-card:hover .ps-kb-pic,.ps-card.selected .ps-kb-pic{animation:dsPsKenBurns 2.4s ease-in-out infinite alternate;}',
       '@keyframes dsPsKenBurns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.26) translate(-6px,-4px)}}',
 
-      '.ps-anim-imgacc{gap:4px;align-items:stretch;}',
-      '.ps-ia{flex:1;border-radius:4px;background:#17253D;border:1px solid #334155;}',
+      '.ps-anim-imgacc{gap:4px;align-items:stretch;position:relative;}',
+      '.ps-ia{flex:1;border-radius:4px;background:#17253D;border:1px solid #334155;overflow:hidden;}',
+      '.ps-ia svg{width:100%;height:100%;display:block;}',
       '.ps-ia.s2{flex:2.4;border-color:#38BDF8;background:#1B3459;}',
+      '.ps-cur-acc{left:48%;top:54%;}',
       '.ps-card:hover .ps-ia,.ps-card.selected .ps-ia{animation:dsPsAccGrow 2.4s ease-in-out infinite;}',
       '.ps-card:hover .ps-ia.s2,.ps-card.selected .ps-ia.s2{animation-delay:.6s;}',
       '.ps-card:hover .ps-ia.s3,.ps-card.selected .ps-ia.s3{animation-delay:1.2s;}',
       '.ps-card:hover .ps-ia.s4,.ps-card.selected .ps-ia.s4{animation-delay:1.8s;}',
+      '.ps-card:hover .ps-cur-acc,.ps-card.selected .ps-cur-acc{animation:dsPsCurSweepX 2.4s ease-in-out infinite;}',
       '@keyframes dsPsAccGrow{0%,100%{flex:1;border-color:#334155;background:#17253D}25%{flex:3.2;border-color:#38BDF8;background:#1B3459}50%{flex:1;border-color:#334155;background:#17253D}}',
+      '@keyframes dsPsCurSweepX{0%,100%{left:16%}33%{left:42%}66%{left:68%}}',
 
       '.ps-anim-hotspot{padding:9px 18px;}',
-      '.ps-hs-img{width:100%;height:100%;position:relative;}',
+      '.ps-hs-img{width:100%;height:100%;position:relative;overflow:hidden;}',
+      '.ps-hs-scene{width:100%;height:100%;display:block;}',
       '.ps-hs-pin{position:absolute;width:12px;height:12px;display:flex;align-items:center;justify-content:center;}',
       '.ps-hs-pin.p1{left:22%;top:28%;}.ps-hs-pin.p2{right:24%;bottom:22%;}',
       '.ps-hs-pin .dot{width:8px;height:8px;border-radius:50%;background:#38BDF8;display:block;position:relative;z-index:2;}',
@@ -3664,59 +3772,92 @@
       '.ps-anim-lightbox{position:relative;}',
       '.ps-lb-grid{display:flex;gap:4px;opacity:.45;}.ps-lb-grid i{display:block;width:20px;height:24px;border-radius:3px;background:#1E3A5F;}',
       '.ps-lb-bg{position:absolute;inset:0;background:rgba(5,9,18,0.62);}',
-      '.ps-lb-pop{position:absolute;width:72px;height:42px;border-color:#38BDF8;background:#1B3459;box-shadow:0 6px 16px rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;}',
-      '.ps-lb-pop span{width:44px;height:22px;border-radius:2px;background:rgba(56,189,248,0.3);}',
+      '.ps-lb-pop{position:absolute;width:76px;height:44px;border-color:#38BDF8;background:#0F172A;box-shadow:0 6px 16px rgba(0,0,0,0.55);overflow:hidden;}',
+      '.ps-lb-pop svg{width:100%;height:100%;display:block;}',
+      '.ps-cur-lb{right:26px;bottom:8px;}',
       '.ps-card:hover .ps-lb-pop,.ps-card.selected .ps-lb-pop{animation:dsPsLightboxPop 1.6s cubic-bezier(0.16,1,0.3,1) infinite alternate;}',
+      '.ps-card:hover .ps-cur-lb,.ps-card.selected .ps-cur-lb{animation:dsPsCurClick 1.6s ease-in-out infinite alternate;}',
       '@keyframes dsPsLightboxPop{from{transform:scale(.45);opacity:.2}to{transform:scale(1.04);opacity:1}}',
+      '@keyframes dsPsCurClick{0%{transform:translate(8px,6px) scale(1)}50%{transform:translate(0,0) scale(.86)}100%{transform:translate(0,0) scale(1)}}',
 
-      '.ps-anim-carousel{gap:6px;}.ps-cr-arr{color:#38BDF8;font-size:15px;font-weight:800;}',
+      '.ps-anim-carousel{gap:6px;position:relative;}.ps-cr-arr{color:#38BDF8;font-size:15px;font-weight:800;}',
       '.ps-cr-win{width:76px;height:40px;overflow:hidden;border-radius:5px;border:1px solid #38BDF8;}',
       '.ps-cr-track{display:flex;width:228px;height:100%;}',
-      '.ps-cr-track i{display:block;width:76px;height:100%;flex-shrink:0;}',
+      '.ps-cr-track i{display:block;width:76px;height:100%;flex-shrink:0;overflow:hidden;}',
+      '.ps-cr-track i svg{width:100%;height:100%;display:block;}',
       '.ps-cr-track .c1{background:#17253D;}.ps-cr-track .c2{background:#1B3459;}.ps-cr-track .c3{background:#0F2942;}',
+      '.ps-cur-car{right:18px;bottom:8px;}',
       '.ps-card:hover .ps-cr-track,.ps-card.selected .ps-cr-track{animation:dsPsCarouselSlide 2.2s ease-in-out infinite;}',
+      '.ps-card:hover .ps-cur-car,.ps-card.selected .ps-cur-car{animation:dsPsCurClick 1.1s ease-in-out infinite;}',
       '@keyframes dsPsCarouselSlide{0%,28%{transform:translateX(0)}36%,64%{transform:translateX(-76px)}72%,96%{transform:translateX(-152px)}100%{transform:translateX(0)}}',
 
       '.ps-anim-magnify{padding:9px 18px;}',
       '.ps-mg-base{width:100%;height:100%;position:relative;overflow:hidden;}',
-      '.ps-mg-grid{position:absolute;inset:0;background-image:linear-gradient(#24324D 1px,transparent 1px),linear-gradient(90deg,#24324D 1px,transparent 1px);background-size:10px 10px;}',
+      '.ps-mg-scene{position:absolute;inset:0;width:100%;height:100%;display:block;}',
+      '.ps-mg-grid{position:absolute;inset:0;background-image:linear-gradient(#24324D 1px,transparent 1px),linear-gradient(90deg,#24324D 1px,transparent 1px);background-size:10px 10px;opacity:.45;}',
       '.ps-mg-lens{position:absolute;left:22%;top:12%;width:28px;height:28px;border-radius:50%;border:2px solid #38BDF8;background:#0F2942;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.5);}',
       '.ps-mg-zoom{position:absolute;inset:-6px;background-image:linear-gradient(#38BDF8 1.5px,transparent 1.5px),linear-gradient(90deg,#38BDF8 1.5px,transparent 1.5px);background-size:14px 14px;opacity:.75;}',
       '.ps-card:hover .ps-mg-lens,.ps-card.selected .ps-mg-lens{animation:dsPsSpotMove 1.6s ease-in-out infinite alternate;}',
 
-      '.ps-anim-ease{flex-direction:column;gap:4px;padding:6px 12px;}',
-      '.ps-ez-svg{width:100%;height:34px;display:block;}',
+      '.ps-anim-halftone{padding:9px 18px;}',
+      '.ps-ht-box{width:100%;height:100%;border-radius:5px;border:1px solid #38BDF8;background:#0F172A;position:relative;overflow:hidden;}',
+      '.ps-ht-box svg{width:100%;height:100%;display:block;}',
+      '.ps-ht-dots{position:absolute;inset:0;background-image:radial-gradient(#E0F2FE 1.2px,transparent 1.4px);background-size:5px 5px;opacity:.48;}',
+      '.ps-card:hover .ps-ht-dots,.ps-card.selected .ps-ht-dots{animation:dsPsGrainStep 1.2s ease-in-out infinite alternate;}',
+
+      '.ps-anim-ease{flex-direction:row;gap:10px;padding:6px 14px;align-items:center;justify-content:center;}',
+      '.ps-ez-svg{width:86px;height:40px;display:block;flex-shrink:0;}',
       '.ps-ez-grid{stroke:#334155;stroke-width:1.2;}',
       '.ps-ez-cv{fill:none;stroke:#38BDF8;stroke-width:2.4;stroke-dasharray:1;stroke-dashoffset:0;}',
-      '.ps-ez-rail{position:relative;width:82%;height:4px;border-radius:999px;background:#1E293B;}',
-      '.ps-ez-ball{position:absolute;left:0;top:-3px;width:10px;height:10px;border-radius:50%;background:#FACC15;box-shadow:0 0 6px rgba(250,204,21,0.65);}',
+      '.ps-ez-vrail{position:relative;width:4px;height:36px;border-radius:999px;background:#1E293B;flex-shrink:0;}',
+      '.ps-ez-vball{position:absolute;left:-3px;bottom:0;width:10px;height:10px;border-radius:50%;background:#FACC15;box-shadow:0 0 6px rgba(250,204,21,0.7);}',
       '.ps-card:hover .ps-ez-cv,.ps-card.selected .ps-ez-cv{animation:dsPsStrokeDraw 1.6s ease infinite;}',
-      '.ps-card:hover .ps-ez-expo .ps-ez-ball,.ps-card.selected .ps-ez-expo .ps-ez-ball{animation:dsPsEaseTrack 1.6s cubic-bezier(0.16,1,0.3,1) infinite;}',
-      '.ps-card:hover .ps-ez-spring .ps-ez-ball,.ps-card.selected .ps-ez-spring .ps-ez-ball{animation:dsPsEaseTrack 1.6s cubic-bezier(0.34,1.56,0.64,1) infinite;}',
-      '.ps-card:hover .ps-ez-bounce .ps-ez-ball,.ps-card.selected .ps-ez-bounce .ps-ez-ball{animation:dsPsEaseBounce 1.6s linear infinite;}',
-      '@keyframes dsPsEaseTrack{0%{left:0}65%,100%{left:calc(100% - 10px)}}',
-      '@keyframes dsPsEaseBounce{0%{left:0}38%{left:calc(100% - 10px)}52%{left:64%}66%{left:calc(100% - 10px)}76%{left:82%}86%,100%{left:calc(100% - 10px)}}',
+      '.ps-card:hover .ps-ez-expo .ps-ez-vball,.ps-card.selected .ps-ez-expo .ps-ez-vball{animation:dsPsEaseV 1.6s cubic-bezier(0.16,1,0.3,1) infinite;}',
+      '.ps-card:hover .ps-ez-spring .ps-ez-vball,.ps-card.selected .ps-ez-spring .ps-ez-vball{animation:dsPsEaseSpringV 1.6s linear infinite;}',
+      '.ps-card:hover .ps-ez-bounce .ps-ez-vball,.ps-card.selected .ps-ez-bounce .ps-ez-vball{animation:dsPsEaseBounceV 1.6s linear infinite;}',
+      '.ps-card:hover .ps-ez-backin .ps-ez-vball,.ps-card.selected .ps-ez-backin .ps-ez-vball{animation:dsPsEaseBackInV 1.6s cubic-bezier(0.6,-0.28,0.735,0.045) infinite;}',
+      '@keyframes dsPsEaseV{0%{bottom:0}65%,100%{bottom:26px}}',
+      '@keyframes dsPsEaseSpringV{0%{bottom:0}30%{bottom:31px}48%{bottom:21px}64%{bottom:27px}80%,100%{bottom:26px}}',
+      '@keyframes dsPsEaseBounceV{0%{bottom:0}38%{bottom:26px}54%{bottom:14px}68%{bottom:26px}78%{bottom:21px}88%,100%{bottom:26px}}',
+      '@keyframes dsPsEaseBackInV{0%{bottom:4px}70%,100%{bottom:28px}}',
 
-      '.ps-anim-tilt{perspective:160px;}',
+      '.ps-anim-tilt{perspective:160px;position:relative;}',
       '.ps-tl-card{width:74px;height:42px;border-color:#38BDF8;position:relative;overflow:hidden;padding:6px;display:flex;align-items:flex-end;}',
       '.ps-tl-bar{width:60%;height:5px;border-radius:2px;background:#38BDF8;}',
       '.ps-tl-shine{position:absolute;inset:0;background:linear-gradient(125deg,rgba(56,189,248,0.34),transparent 62%);transform:translateX(-100%);}',
+      '.ps-cur-tilt{left:54%;top:48%;}',
       '.ps-card:hover .ps-tl-card,.ps-card.selected .ps-tl-card{animation:dsPsTilt3D 1.8s ease-in-out infinite alternate;}',
       '.ps-card:hover .ps-tl-shine,.ps-card.selected .ps-tl-shine{animation:dsPsGloss 1.8s ease-in-out infinite;}',
+      '.ps-card:hover .ps-cur-tilt,.ps-card.selected .ps-cur-tilt{animation:dsPsCurRoam 1.8s ease-in-out infinite alternate;}',
       '@keyframes dsPsTilt3D{0%{transform:rotateY(-18deg) rotateX(12deg)}100%{transform:rotateY(18deg) rotateX(-10deg)}}',
+      '@keyframes dsPsCurRoam{0%{transform:translate(-14px,-8px)}100%{transform:translate(14px,6px)}}',
 
       '.ps-anim-cspot{position:relative;overflow:hidden;padding:8px 18px;}',
       '.ps-cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;height:100%;position:relative;z-index:1;}',
       '.ps-cs-grid .hi{border-color:#38BDF8;}',
       '.ps-cs-glow{position:absolute;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,0.52),transparent 72%);z-index:2;pointer-events:none;}',
+      '.ps-cur-cspot{left:36%;top:36%;}',
       '.ps-card:hover .ps-cs-glow,.ps-card.selected .ps-cs-glow{animation:dsPsSpotMove 1.5s ease-in-out infinite alternate;}',
+      '.ps-card:hover .ps-cur-cspot,.ps-card.selected .ps-cur-cspot{animation:dsPsCurRoam 1.5s ease-in-out infinite alternate;}',
 
-      '.ps-anim-hrev{flex-direction:column;gap:4px;padding:10px 18px;align-items:stretch;}',
+      '.ps-anim-hrev{flex-direction:column;gap:4px;padding:10px 18px;align-items:stretch;position:relative;}',
       '.ps-hr-row{width:100%;height:18px;background:#17253D;border:1px solid #334155;border-radius:4px;display:flex;align-items:center;justify-content:space-between;padding:0 7px;}',
       '.ps-hr-row span{width:56%;height:4px;border-radius:2px;background:#94A3B8;}',
       '.ps-hr-cur{width:7px;height:7px;border-radius:50%;background:#38BDF8;display:block;}',
       '.ps-hr-pop{height:20px;border-color:#38BDF8;background:#1B3459;}',
+      '.ps-cur-hrev{right:26px;top:16px;}',
       '.ps-card:hover .ps-hr-pop,.ps-card.selected .ps-hr-pop{animation:dsPsFadeUp 1.4s ease infinite;}',
+      '.ps-card:hover .ps-cur-hrev,.ps-card.selected .ps-cur-hrev{animation:dsPsCurClick 1.4s ease-in-out infinite;}',
+
+      '.ps-anim-magrip{position:relative;}',
+      '.ps-mg-btn{position:relative;padding:5px 15px;border-radius:999px;background:#1D4FBF;border:1px solid #38BDF8;color:#FFF;font-size:10px;font-weight:800;overflow:visible;}',
+      '.ps-rp-wave{position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;border:2px solid #FACC15;opacity:0;transform:translate(-50%,-50%) scale(.4);pointer-events:none;}',
+      '.ps-cur-mag{right:32px;bottom:10px;}',
+      '.ps-card:hover .ps-mg-btn,.ps-card.selected .ps-mg-btn{animation:dsPsMagPull 1.5s cubic-bezier(0.34,1.56,0.64,1) infinite alternate;}',
+      '.ps-card:hover .ps-rp-wave,.ps-card.selected .ps-rp-wave{animation:dsPsRipOut 1.5s ease-out infinite;}',
+      '.ps-card:hover .ps-cur-mag,.ps-card.selected .ps-cur-mag{animation:dsPsCurClick 1.5s ease-in-out infinite;}',
+      '@keyframes dsPsMagPull{from{transform:translate(-2px,-1px)}to{transform:translate(5px,2px)}}',
+      '@keyframes dsPsRipOut{0%{transform:translate(-50%,-50%) scale(.4);opacity:.95}100%{transform:translate(-50%,-50%) scale(2.8);opacity:0}}',
 
       '.ps-anim-glass{position:relative;overflow:hidden;}',
       '.ps-gl-bg{position:absolute;width:36px;height:36px;border-radius:50%;filter:blur(4px);}',
@@ -3725,12 +3866,15 @@
       '.ps-card:hover .ps-gl-bg.a,.ps-card.selected .ps-gl-bg.a{animation:dsPsSlideR 1.4s ease-in-out infinite alternate;}',
       '.ps-card:hover .ps-gl-bg.b,.ps-card.selected .ps-gl-bg.b{animation:dsPsSlideL 1.4s ease-in-out infinite alternate;}',
 
+      '.ps-anim-ctabtn{position:relative;}',
       '.ps-ct-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#1D4FBF;color:#FFF;font-size:10px;font-weight:800;}',
       '.ps-ct-win{display:inline-block;height:13px;overflow:hidden;line-height:13px;}',
       '.ps-ct-win > span{display:flex;flex-direction:column;}',
       '.ps-ct-win b{display:block;height:13px;line-height:13px;font-weight:800;}',
+      '.ps-cur-cta{right:34px;bottom:10px;}',
       '.ps-card:hover .ps-ct-win > span,.ps-card.selected .ps-ct-win > span{animation:dsPsCtaRoll 1.2s cubic-bezier(0.16,1,0.3,1) infinite;}',
       '.ps-card:hover .ps-ct-pill i,.ps-card.selected .ps-ct-pill i{display:inline-block;animation:dsPsSlideR .7s ease infinite alternate;}',
+      '.ps-card:hover .ps-cur-cta,.ps-card.selected .ps-cur-cta{animation:dsPsCurClick 1.2s ease-in-out infinite;}',
       '@keyframes dsPsCtaRoll{0%,20%{transform:translateY(0)}55%,100%{transform:translateY(-13px)}}',
 
       '.ps-anim-confetti{position:relative;}.ps-cf-btn{position:relative;z-index:1;padding:4px 12px;border-radius:6px;background:#15803D;color:#FFF;font-size:10px;font-weight:800;}',

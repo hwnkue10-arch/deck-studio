@@ -343,7 +343,8 @@
       if (thumbClone) {
         thumbClone.classList.add('ds-rail-thumb-clone');
         thumbClone.style.cssText =
-          'position:absolute;left:0;top:0;width:1920px;height:1080px;' +
+          'position:absolute;left:0;top:0;width:1920px;height:1080px;box-sizing:border-box;' +
+          'word-break:keep-all;font-synthesis:none;overflow:hidden;' +
           'transform:scale(0.0875);transform-origin:0 0;opacity:1;visibility:visible;pointer-events:none;' +
           'background:var(--canvas);color:var(--ink);font-family:var(--font);';
         thumbBox.appendChild(thumbClone);
