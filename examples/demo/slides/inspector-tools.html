@@ -1,4 +1,4 @@
-<!-- LAYOUT: 스포트라이트 / 드릴다운 | 좌: 테마 적응형 .spot UI 프레임 + 스캔빔 / 우: .only 단독 교체 해설 패널 -->
+<!-- LAYOUT: 스포트라이트 / 드릴다운 | 좌: 3단계 기능 선택 프레임(.spot) / 우: .only 시각 애니메이션 해설 패널 -->
 <style>
   .spot-grid {
     display: grid;
@@ -37,7 +37,7 @@
     background: var(--surface-dark-2);
     border: 2px solid var(--line-dark);
     border-radius: 12px;
-    padding: 24px 28px;
+    padding: 22px 26px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -64,9 +64,9 @@
     color: var(--ink-on-dark);
     padding: 8px 16px;
     border-radius: 8px;
-    font-family: var(--mono);
     font-size: 19px;
     font-weight: 700;
+    white-space: nowrap;
   }
   .spot {
     position: absolute;
@@ -91,11 +91,11 @@
   .detail-pane {
     position: absolute;
     inset: 0;
-    padding: 30px 36px;
+    padding: 28px 34px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 18px;
+    gap: 16px;
     transition: opacity 0.3s ease;
   }
   .detail-vis {
@@ -108,7 +108,7 @@
   }
   .vis-svg {
     width: 100%;
-    height: 260px;
+    height: 270px;
     background: var(--surface-tint);
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -123,7 +123,7 @@
     background: var(--canvas);
     border: 1px solid var(--line);
     border-radius: 8px;
-    padding: 9px 12px;
+    padding: 10px 12px;
     font-size: 18px;
     font-weight: 700;
     color: var(--ink);
@@ -140,182 +140,205 @@
     font-weight: 700;
   }
   .detail-pane h2 {
-    margin: 12px 0;
-    font-size: 36px;
+    margin: 10px 0 8px;
+    font-size: 34px;
     line-height: 1.25;
     color: var(--ink);
   }
   .detail-pane p {
     margin: 0;
-    font-size: 23px;
-    line-height: 1.55;
+    font-size: 22px;
+    line-height: 1.5;
     color: var(--muted);
   }
-  .detail-code {
+  .detail-foot {
     background: var(--surface-dark);
     color: var(--ink-on-dark);
     border: 1px solid var(--line-dark);
     border-radius: 10px;
-    padding: 20px 24px;
-    font-family: var(--mono);
+    padding: 16px 22px;
     font-size: 19px;
-    line-height: 1.55;
+    line-height: 1.5;
+  }
+  .detail-foot strong {
+    color: var(--accent-2);
   }
 </style>
 
 <section data-steps="2">
-  <h1 slot="title"><em>Alt+클릭·코멘트·품질 감사</em>로 위치와 미적 완성도를 정확히 짚어냅니다</h1>
-  <p slot="source">스포트라이트(.spot) · 단독 전환(.only) · 품질 감사(E01~E13, W01~W19)</p>
+  <h1 slot="title"><em>핀</em>으로 찍고, <em>코멘트</em>로 모아, <em>돋보기</em>로 마무리합니다</h1>
+  <p slot="source">상단 [코멘트] · 스튜디오 [코멘트] 탭 · 돋보기(Z) · 넘침 점검(O)</p>
 
   <div class="safe spot-grid">
     <div class="ui-mock fu" data-s="0">
       <div class="scan-beam"></div>
       <div class="mock-top">
-        <strong>정밀 편집 도구</strong>
-        <span>Z 2× 줌</span>
+        <strong>수정 &amp; 점검 도구</strong>
+        <span>클릭 전환</span>
       </div>
 
       <div class="mock-nodes">
         <div class="mock-row" data-s="0" data-hi="0" data-dim="1-2">
           <div>
-            <h3>요소 좌표 · 델타</h3>
-            <span>셀렉터·좌표 복사</span>
+            <h3>화면에 핀 찍기</h3>
+            <span>클릭해 메모</span>
           </div>
-          <span class="mock-key">Alt + Click</span>
+          <span class="mock-key">C</span>
         </div>
 
         <div class="mock-row" data-s="0" data-hi="1" data-dim="0,2">
           <div>
-            <h3>화면 위 핀 코멘트</h3>
-            <span>.deck/comments.json 기록</span>
+            <h3>코멘트 모아 관리</h3>
+            <span>스튜디오 탭 연동</span>
           </div>
-          <span class="mock-key">C / 코멘트</span>
+          <span class="mock-key">코멘트</span>
         </div>
 
         <div class="mock-row" data-s="0" data-hi="2" data-dim="0-1">
           <div>
-            <h3>오버플로 · 디자인 감사</h3>
-            <span>이탈·W16~W19 감사</span>
+            <h3>확대 &amp; 잘림 점검</h3>
+            <span>2배 줌 · 넘침 확인</span>
           </div>
-          <span class="mock-key">O / validate</span>
+          <span class="mock-key">Z / O</span>
         </div>
 
         <div class="spot" data-s="0"></div>
       </div>
 
-      <div style="font-size:19px;color:var(--muted-on-dark)">레일 호버: 복제·삭제·순서</div>
+      <div style="font-size:19px;color:var(--muted-on-dark)">좌측 목록 호버: 복제 · 이동 · 삭제</div>
     </div>
 
     <div class="detail-wrap fu" data-s="0">
+      <!-- Step 0 -->
       <article class="detail-pane only" data-s="0" data-hi="0" data-print-show="1">
         <div>
-          <span class="detail-badge">STEP 0 · Alt+Click</span>
-          <h2>정확한 좌표·델타 복사</h2>
-          <p>클릭으로 셀렉터와 좌표를 스튜디오에 첨부합니다.</p>
+          <span class="detail-badge">STEP 0 · 핀 찍기</span>
+          <h2>원하는 위치에 콕 찍어 지시</h2>
+          <p>알기 쉬운 위치 이름이 자동 입력됩니다.</p>
         </div>
 
         <div class="detail-vis">
-          <svg class="vis-svg" viewBox="0 0 660 260" aria-label="Alt+Click 좌표 및 델타 측정 도식">
-            <rect x="22" y="18" width="616" height="224" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" />
-            <rect x="78" y="64" width="196" height="114" rx="10" fill="var(--surface)" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 5" />
-            <rect x="336" y="42" width="204" height="114" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5" />
-            <path class="flow-dash" d="M280 121 L328 99" stroke="var(--accent)" stroke-width="3" fill="none" />
-            <polygon points="321,93 336,96 326,107" fill="var(--accent)" />
-            <circle cx="336" cy="42" r="5" fill="var(--accent)" />
-            <circle cx="540" cy="42" r="5" fill="var(--accent)" />
-            <circle cx="336" cy="156" r="5" fill="var(--accent)" />
-            <circle cx="540" cy="156" r="5" fill="var(--accent)" />
-            <line x1="176" y1="186" x2="438" y2="186" stroke="var(--accent)" stroke-width="2" />
-            <line x1="556" y1="42" x2="556" y2="99" stroke="var(--hot)" stroke-width="2.5" />
-            <text class="svg-label" x="176" y="128" text-anchor="middle" fill="var(--muted)" font-size="18" font-weight="700">기존</text>
-            <text class="svg-label" x="438" y="106" text-anchor="middle" fill="var(--accent)" font-size="20" font-weight="700">.wf-card</text>
-            <text class="svg-label" x="307" y="218" text-anchor="middle" fill="var(--accent)" font-size="18" font-weight="700">dx +24</text>
-            <text class="svg-label" x="566" y="78" text-anchor="start" fill="var(--hot)" font-size="18" font-weight="700">dy -16</text>
+          <svg class="vis-svg" viewBox="0 0 660 260" aria-label="슬라이드 위 핀 찍기와 스튜디오 카드 연결 그림">
+            <rect x="22" y="24" width="236" height="212" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2" />
+            <rect x="38" y="40" width="204" height="32" rx="6" fill="var(--surface-dark)" />
+            <rect x="38" y="86" width="94" height="130" rx="8" fill="var(--canvas)" stroke="var(--line)" stroke-width="1.5" />
+            <rect x="144" y="86" width="98" height="130" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+            <circle class="pulse-ring" cx="193" cy="148" r="24" fill="none" stroke="var(--hot)" stroke-width="2.5" />
+            <circle cx="193" cy="148" r="16" fill="var(--hot)" />
+
+            <path class="flow-dash" d="M268 130 H348" stroke="var(--accent)" stroke-width="3" fill="none" />
+            <polygon points="344,120 362,130 344,140" fill="var(--accent)" />
+
+            <rect x="370" y="24" width="268" height="212" rx="12" fill="var(--surface-dark)" stroke="var(--accent-2)" stroke-width="2" />
+            <rect x="390" y="44" width="228" height="44" rx="8" fill="var(--surface-dark-2)" stroke="var(--hot)" stroke-width="1.5" />
+            <rect x="390" y="104" width="108" height="58" rx="8" fill="var(--surface-dark-2)" stroke="var(--accent-2)" stroke-width="1.5" />
+            <rect x="510" y="104" width="108" height="58" rx="8" fill="var(--surface-dark-2)" stroke="var(--line-dark)" stroke-width="1.5" />
+            <rect x="390" y="176" width="228" height="42" rx="8" fill="var(--hot)" />
+
+            <!-- Text painted last (W19) -->
+            <text class="svg-label" x="193" y="154" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="800">1</text>
+            <text class="svg-label" x="504" y="72" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">우측 그래프 선택</text>
+            <text class="svg-label" x="444" y="139" text-anchor="middle" fill="var(--accent-2)" font-size="18" font-weight="700">효과 선택</text>
+            <text class="svg-label" x="564" y="139" text-anchor="middle" fill="var(--muted-on-dark)" font-size="18" font-weight="700">메모 작성</text>
+            <text class="svg-label" x="504" y="203" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">코멘트 저장</text>
           </svg>
           <div class="vis-chips">
-            <span class="vis-chip">셀렉터</span>
-            <span class="vis-chip">1920 좌표</span>
-            <span class="vis-chip">Esc 원복</span>
+            <span class="vis-chip">위치 자동 표시</span>
+            <span class="vis-chip">카드 연결</span>
+            <span class="vis-chip">자동 정리</span>
           </div>
         </div>
 
-        <div class="detail-code">.wf-card | x=1160, y=200<br />dx: +24px, dy: -16px</div>
+        <div class="detail-foot"><strong>팁:</strong> 다른 페이지로 이동하면 임시 핀은 자동 정리됩니다.</div>
       </article>
 
+      <!-- Step 1 -->
       <article class="detail-pane only" data-s="0" data-hi="1">
         <div>
-          <span class="detail-badge">STEP 1 · 핀 코멘트 (C)</span>
-          <h2>메모 → 스튜디오 직결</h2>
-          <p>지시 버튼으로 슬라이드·메모를 즉시 연동합니다.</p>
+          <span class="detail-badge">STEP 1 · 코멘트 관리</span>
+          <h2>메모를 한눈에 모아 관리</h2>
+          <p>코멘트를 체크해 한 번에 복사·완료·삭제합니다.</p>
         </div>
 
         <div class="detail-vis">
-          <svg class="vis-svg" viewBox="0 0 660 260" aria-label="핀 코멘트 및 스튜디오 직결 도식">
-            <rect x="24" y="24" width="220" height="212" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="2" />
-            <rect x="36" y="36" width="196" height="28" rx="6" fill="var(--surface-dark)" />
-            <rect x="36" y="76" width="90" height="142" rx="6" fill="var(--canvas)" stroke="var(--line)" stroke-width="1.5" />
-            <rect x="136" y="76" width="96" height="142" rx="6" fill="var(--canvas)" stroke="var(--line)" stroke-width="1.5" />
-            <circle class="pulse-ring" cx="184" cy="142" r="24" fill="none" stroke="var(--hot)" stroke-width="2" />
-            <circle cx="184" cy="142" r="18" fill="var(--hot)" />
-            <path class="flow-dash" d="M254 130 H352" stroke="var(--accent)" stroke-width="3" fill="none" />
-            <polygon points="348,120 366,130 348,140" fill="var(--accent)" />
-            <rect x="372" y="30" width="262" height="82" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="2" />
-            <circle cx="398" cy="71" r="7" fill="var(--warn)" />
-            <line x1="503" y1="114" x2="503" y2="146" stroke="var(--accent-2)" stroke-width="2.5" />
-            <rect x="372" y="148" width="262" height="82" rx="10" fill="var(--surface-dark)" stroke="var(--ok)" stroke-width="2" />
-            <circle cx="400" cy="189" r="11" fill="var(--ok)" />
-            <polyline points="394,189 398,194 407,184" fill="none" stroke="var(--ink-on-dark)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-            <text class="svg-label" x="184" y="148" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="800">1</text>
-            <text class="svg-label" x="418" y="62" fill="var(--ink)" font-size="18" font-weight="700">comments.json</text>
-            <text class="svg-label" x="418" y="90" fill="var(--muted)" font-size="18">open · c_0001</text>
-            <text class="svg-label" x="424" y="181" fill="var(--ink-on-dark)" font-size="18" font-weight="700">스튜디오 직결</text>
-            <text class="svg-label" x="424" y="209" fill="var(--accent-2)" font-size="18">대상 파일 잠금</text>
+          <svg class="vis-svg" viewBox="0 0 660 260" aria-label="상단 바 코멘트 버튼과 체크리스트 관리 도식">
+            <rect x="26" y="24" width="608" height="52" rx="10" fill="var(--surface-dark)" />
+            <rect x="44" y="34" width="128" height="32" rx="8" fill="var(--surface-dark-2)" stroke="var(--accent-2)" stroke-width="2" />
+            <circle cx="152" cy="50" r="11" fill="var(--hot)" />
+
+            <path class="flow-dash" d="M108 76 V112 H150" stroke="var(--accent)" stroke-width="2.5" fill="none" />
+
+            <rect x="26" y="106" width="608" height="132" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2" />
+            <rect x="44" y="122" width="572" height="44" rx="8" fill="var(--surface-tint)" stroke="var(--accent)" stroke-width="1.5" />
+            <circle cx="68" cy="144" r="8" fill="var(--hot)" />
+            <rect x="526" y="130" width="76" height="28" rx="6" fill="var(--accent)" />
+
+            <rect x="44" y="178" width="572" height="44" rx="8" fill="var(--canvas)" stroke="var(--line)" stroke-width="1.5" />
+            <circle cx="68" cy="200" r="8" fill="var(--ok)" />
+            <rect x="526" y="186" width="76" height="28" rx="6" fill="var(--ok)" />
+
+            <!-- Text painted last (W19) -->
+            <text class="svg-label" x="96" y="56" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">코멘트</text>
+            <text class="svg-label" x="152" y="56" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="800">2</text>
+            <text class="svg-label" x="260" y="56" fill="var(--muted-on-dark)" font-size="18">상단 바 목록 열기</text>
+
+            <text class="svg-label" x="90" y="150" fill="var(--ink)" font-size="18" font-weight="700">#1 표지 · 제목 강조 추가</text>
+            <text class="svg-label" x="564" y="150" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">복사</text>
+
+            <text class="svg-label" x="90" y="206" fill="var(--muted)" font-size="18">#4 그래프 · 추세선 적용</text>
+            <text class="svg-label" x="564" y="206" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">완료</text>
           </svg>
           <div class="vis-chips">
-            <span class="vis-chip">좌표 기록</span>
-            <span class="vis-chip">페이지 필터</span>
-            <span class="vis-chip">resolve</span>
+            <span class="vis-chip">모아보기</span>
+            <span class="vis-chip">일괄 복사</span>
+            <span class="vis-chip">완료 · 삭제</span>
           </div>
         </div>
 
-        <div class="detail-code">[c_0001] slides/theme-hub.html<br />파생 토큰 카드 강조</div>
+        <div class="detail-foot"><strong>팁:</strong> 여러 장의 메모를 체크해 AI에게 한 번에 맡기세요.</div>
       </article>
 
+      <!-- Step 2 -->
       <article class="detail-pane only" data-s="0" data-hi="2">
         <div>
-          <span class="detail-badge">STEP 2 · 오버플로 · 감사</span>
-          <h2>PPT식 퇴보 사전 차단</h2>
-          <p>이탈·W16~W19 감사를 실행합니다.</p>
+          <span class="detail-badge">STEP 2 · 확대 &amp; 점검</span>
+          <h2>발표 중 확대하고 잘림을 막습니다</h2>
+          <p>Z로 크게 비추고 O로 넘침을 확인합니다.</p>
         </div>
 
         <div class="detail-vis">
-          <svg class="vis-svg" viewBox="0 0 660 260" aria-label="오버플로 및 디자인 품질 감사 게이지 도식">
-            <rect x="20" y="24" width="236" height="212" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5" />
-            <path d="M46 174 A92 92 0 0 1 230 174" fill="none" stroke="var(--line)" stroke-width="14" stroke-linecap="round" />
-            <path d="M46 174 A92 92 0 0 1 226 146" fill="none" stroke="var(--ok)" stroke-width="14" stroke-linecap="round" />
-            <rect x="276" y="26" width="364" height="42" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5" />
-            <circle cx="298" cy="47" r="7" fill="var(--ok)" />
-            <rect x="276" y="80" width="364" height="42" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5" />
-            <circle cx="298" cy="101" r="7" fill="var(--accent)" />
-            <rect x="276" y="134" width="364" height="42" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5" />
-            <circle cx="298" cy="155" r="7" fill="var(--warn)" />
-            <rect x="276" y="188" width="364" height="42" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5" />
-            <circle cx="298" cy="209" r="7" fill="var(--hot)" />
-            <text class="svg-label num" x="138" y="156" text-anchor="middle" fill="var(--ok)" font-size="34" font-weight="800">0 ERR</text>
-            <text class="svg-label" x="138" y="206" text-anchor="middle" fill="var(--muted)" font-size="18" font-weight="700">감사 통과</text>
-            <text class="svg-label" x="318" y="53" fill="var(--ink)" font-size="18" font-weight="700">W16 테마 토큰</text>
-            <text class="svg-label" x="318" y="107" fill="var(--ink)" font-size="18" font-weight="700">W17 여백 균형</text>
-            <text class="svg-label" x="318" y="161" fill="var(--ink)" font-size="18" font-weight="700">W19 라벨 보호</text>
-            <text class="svg-label" x="318" y="215" fill="var(--ink)" font-size="18" font-weight="700">O 이탈 점검</text>
+          <svg class="vis-svg" viewBox="0 0 660 260" aria-label="2배 커서 돋보기와 화면 잘림 자동 점검 도식">
+            <rect x="22" y="24" width="276" height="212" rx="12" fill="var(--surface-dark)" stroke="var(--accent-2)" stroke-width="2" />
+            <line x1="56" y1="184" x2="256" y2="184" stroke="var(--line-dark)" stroke-width="2" />
+            <rect x="76" y="138" width="32" height="46" rx="4" fill="var(--accent)" />
+            <rect x="128" y="110" width="32" height="74" rx="4" fill="var(--accent-2)" />
+            <rect x="180" y="88" width="32" height="96" rx="4" fill="var(--ok)" />
+            <circle cx="196" cy="110" r="46" fill="var(--accent-soft)" stroke="var(--accent-2)" stroke-width="3" />
+            <line x1="228" y1="142" x2="254" y2="168" stroke="var(--accent-2)" stroke-width="5" stroke-linecap="round" />
+
+            <rect x="322" y="24" width="316" height="212" rx="12" fill="var(--surface)" stroke="var(--ok)" stroke-width="2.5" />
+            <path d="M358 164 A80 80 0 0 1 518 164" fill="none" stroke="var(--line)" stroke-width="14" stroke-linecap="round" />
+            <path d="M358 164 A80 80 0 0 1 515 140" fill="none" stroke="var(--ok)" stroke-width="14" stroke-linecap="round" />
+            <rect x="536" y="48" width="84" height="40" rx="8" fill="var(--surface-tint)" stroke="var(--line)" stroke-width="1.5" />
+            <rect x="536" y="102" width="84" height="40" rx="8" fill="var(--surface-tint)" stroke="var(--line)" stroke-width="1.5" />
+
+            <!-- Text painted last (W19) -->
+            <text class="svg-label" x="196" y="117" text-anchor="middle" fill="var(--ink-on-dark)" font-size="22" font-weight="800">2×</text>
+            <text class="svg-label" x="160" y="220" text-anchor="middle" fill="var(--accent-2)" font-size="18" font-weight="700">Z 커서 확대</text>
+
+            <text class="svg-label num" x="438" y="152" text-anchor="middle" fill="var(--ok)" font-size="30" font-weight="800">안전</text>
+            <text class="svg-label" x="438" y="210" text-anchor="middle" fill="var(--muted)" font-size="18" font-weight="700">이탈 0건</text>
+            <text class="svg-label" x="578" y="74" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="700">크기 O</text>
+            <text class="svg-label" x="578" y="128" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="700">가독성</text>
           </svg>
           <div class="vis-chips">
-            <span class="vis-chip">E01~E13 차단</span>
-            <span class="vis-chip">W01~W19 감사</span>
-            <span class="vis-chip">O 키 점검</span>
+            <span class="vis-chip">Z 2배 확대</span>
+            <span class="vis-chip">O 넘침 보기</span>
+            <span class="vis-chip">자동 점검</span>
           </div>
         </div>
 
-        <div class="detail-code">E01~E13 · W01~W19<br />cli/deck.mjs validate</div>
+        <div class="detail-foot"><strong>팁:</strong> Z를 다시 누르거나 클릭하면 원래 크기로 돌아옵니다.</div>
       </article>
     </div>
   </div>
@@ -323,9 +346,9 @@
 
 <template class="slide-note">
 말할 것
-AI가 슬라이드를 만들다 보면 가끔 고정 색상을 남발하거나 텍스트만 가득한 PPT처럼 짤 때가 있습니다.
-이를 막기 위해 validate 단계에 W16~W19 디자인 품질 감사를 추가해 모델과 상관없이 일정 수준 이상의 완성도를 유지하도록 했습니다.
+고치고 싶은 위치에 C 키나 상단 코멘트 버튼으로 핀을 찍으면, 사람이 읽기 쉬운 한국어 위치 이름이 붙고 스튜디오와 바로 연결됩니다.
+남겨 둔 코멘트는 상단 바 [코멘트] 버튼이나 스튜디오 [코멘트] 탭에서 모아서 체크해 복사하거나 완료 처리할 수 있습니다.
 
 질문 대비
-Alt+Drag로 옮긴 위치는 화면에서 좌표(dx, dy)만 재는 임시 이동이며 Esc를 누르면 즉시 원위치됩니다.
+발표 중 작은 수치를 보여줄 땐 Z 키로 2배 돋보기를 켜고, 저장 전엔 O 키로 화면 밖으로 넘친 요소가 없는지 확인하세요.
 </template>

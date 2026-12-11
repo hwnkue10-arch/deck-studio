@@ -3,25 +3,25 @@ window.DeckPlugins['studio-playground'] = {
   mount(sec) {
     const scenarios = {
       report: {
-        label: '실적·KPI 보고',
+        label: '실적·매출 보고',
         baseTimeMin: 12,
         kbPerSlide: 8,
         bars: [42, 64, 78, 92],
-        rec: '.dr 추세선 + data-count 카운트업 + 의미 4색',
+        rec: '움직이는 추세선 + 숫자 카운트업 + 상태 4색',
       },
       arch: {
-        label: '기술 아키텍처',
+        label: '구조·흐름 설명',
         kbPerSlide: 11,
         baseTimeMin: 16,
         bars: [55, 86, 72, 96],
-        rec: '.flow-dash 통신 흐름 + animateMotion 패킷 + Z 2× 줌',
+        rec: '흐르는 연결선 + 신호 이동 모션 + 2배 돋보기',
       },
       pitch: {
-        label: '제품·전략 피치',
+        label: '제품·사업 제안',
         kbPerSlide: 14,
         baseTimeMin: 20,
         bars: [48, 70, 88, 98],
-        rec: '.hero-wedge 표지 + .morph-card + ROI 슬라이더',
+        rec: '사선 강조 표지 + 펼쳐지는 카드 + 실시간 슬라이더',
       },
     };
 

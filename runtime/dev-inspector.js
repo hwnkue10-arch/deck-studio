@@ -8,6 +8,16 @@
   if (params.has('still') || params.has('presenter')) return;
 
   var RUNTIME_CLASSES = { in: 1, hi: 1, dim: 1, active: 1, 'deck-insp-hi': 1 };
+  var PIN_SVG =
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;">' +
+    '<path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/>' +
+    '<circle cx="12" cy="11" r="2.2"/>' +
+    '</svg>';
+  var PIN_BADGE_SVG =
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="display:block;">' +
+    '<path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/>' +
+    '<circle cx="12" cy="11" r="2.2"/>' +
+    '</svg>';
   var studioCtx = window.__DECK_STUDIO__ || {};
   var RAIL_WIDTH = 216;
   var BAR_HEIGHT = 44;
@@ -110,15 +120,24 @@
   });
   barLeft.appendChild(slideFilePill);
 
-  // Core 4 Buttons + More(...)
-  var btnComment = mkBtn('ds-btn-comment', '코멘트');
+  // Core Buttons + More(...)
+  var btnComment = mkBtn('ds-btn-comment', '');
+  btnComment.innerHTML = PIN_SVG + '<span>핀 찍기</span>';
+  btnComment.style.display = 'inline-flex';
+  btnComment.style.alignItems = 'center';
+  btnComment.style.gap = '5px';
+  btnComment.title = '화면 위 수정할 위치 클릭해 핀 남기기 (C)';
+
+  var btnCommentsList = mkBtn('ds-btn-comments-list', '코멘트');
+  btnCommentsList.title = '등록된 코멘트 목록 보기 / 관리 (Shift+C)';
+
   var btnCopyPrompt = mkBtn('ds-btn-copy-prompt', '수정 지시 복사');
   var btnBuild = mkBtn('ds-btn-build', 'HTML 저장', 'primary');
   var btnPresent = mkBtn('ds-btn-present', '발표');
   var btnMore = mkBtn('ds-btn-more', '⋯');
   btnMore.style.padding = '5px 9px';
 
-  [btnComment, btnCopyPrompt, btnBuild, btnPresent, btnMore].forEach(function (b) {
+  [btnComment, btnCommentsList, btnCopyPrompt, btnBuild, btnPresent, btnMore].forEach(function (b) {
     barRight.appendChild(b);
   });
 
@@ -536,7 +555,8 @@
     '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:8px;gap:6px;">' +
     '  <strong style="color:#38BDF8;font-size:13px;">브라우저 코멘트</strong>' +
     '  <div style="display:flex;gap:6px;">' +
-    '    <button type="button" id="deck-cp-prompt" style="background:#1D4FBF;color:#FFF;border:none;border-radius:6px;padding:4px 9px;cursor:pointer;font-size:12px;font-weight:700;">수정 지시 복사</button>' +
+    '    <button type="button" id="deck-cp-add" style="background:#0F2942;color:#38BDF8;border:1px solid #0284C7;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px;font-weight:700;">+ 핀 찍기</button>' +
+    '    <button type="button" id="deck-cp-prompt" style="background:#1D4FBF;color:#FFF;border:none;border-radius:6px;padding:4px 9px;cursor:pointer;font-size:12px;font-weight:700;">지시 복사</button>' +
     '    <button type="button" id="deck-cp-close" style="background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:12px;">닫기</button>' +
     '  </div>' +
     '</div>' +
@@ -561,6 +581,12 @@
   });
   document.getElementById('deck-cp-close').addEventListener('click', function () {
     toggleCommentsPanel(false);
+  });
+  document.getElementById('deck-cp-add').addEventListener('click', function () {
+    toggleCommentsPanel(false);
+    commentMode = true;
+    updateModeBadge();
+    showToast('슬라이드 위 수정할 위치를 클릭해 핀 코멘트를 남기세요');
   });
 
   document.getElementById('ds-val-copy').addEventListener('click', function () {
@@ -648,9 +674,11 @@
     var lines = ['다음 브라우저 코멘트를 해당 슬라이드 파일(slides/*.html)에 반영하고 validate 후 해결 처리해 주세요:'];
     openList.forEach(function (c) {
       var r = c.rect || { x: 0, y: 0, w: 0, h: 0 };
+      var loc = c.label ? '위치: ' + c.label + ' | ' : '';
+      var selPart = isMeaningfulSelector(c.selector) ? ' | selector: ' + c.selector : '';
       lines.push(
-        '- [' + c.id + '] ' + c.file + ' (step ' + c.step + ') | selector: ' + c.selector +
-          ' | rect: x=' + r.x + ', y=' + r.y + ', w=' + r.w + ', h=' + r.h +
+        '- [' + c.id + '] ' + c.file + ' (step ' + c.step + ') | ' + loc +
+          'rect: x=' + r.x + ', y=' + r.y + ', w=' + r.w + ', h=' + r.h + selPart +
           '\n  요청: ' + c.note
       );
     });
@@ -658,6 +686,18 @@
     showToast('수정 지시문 복사됨 (' + openList.length + '건)');
   }
 
+  btnCommentsList.addEventListener('click', function () {
+    if (
+      window.DeckPromptStudio &&
+      window.DeckPromptStudio.isOpen &&
+      window.DeckPromptStudio.isOpen() &&
+      window.DeckPromptStudio.openCommentTab
+    ) {
+      window.DeckPromptStudio.openCommentTab();
+      return;
+    }
+    toggleCommentsPanel();
+  });
   btnCopyPrompt.addEventListener('click', function () {
     if (window.DeckPromptStudio && window.DeckPromptStudio.toggle) {
       window.DeckPromptStudio.toggle();
@@ -822,6 +862,55 @@
     return parts.join(' > ');
   }
 
+  function isMeaningfulSelector(sel) {
+    if (!sel || typeof sel !== 'string') return false;
+    if (sel.indexOf(':nth-of-type') !== -1) return false;
+    return (
+      sel.charAt(0) === '#' ||
+      sel.charAt(0) === '.' ||
+      /^(section|header|footer|h[1-6]|svg|table|img|video|pre|code|ul|ol|p|button)$/i.test(sel)
+    );
+  }
+
+  function describeElement(el, section, rect) {
+    if (!el) return '선택 영역';
+    if (el === section) return '슬라이드 전체';
+    var r = rect || { x: 0, y: 0, w: 0, h: 0 };
+    var cx = r.x + r.w / 2;
+    var cy = r.y + r.h / 2;
+    var hPos = cx < 640 ? '좌측' : cx > 1280 ? '우측' : '중앙';
+    var vPos = cy < 360 ? '상단' : cy > 720 ? '하단' : '중단';
+    var region = '중앙';
+    if (hPos === '중앙' && vPos !== '중단') region = vPos;
+    else if (vPos === '중단' && hPos !== '중앙') region = hPos;
+    else if (hPos !== '중앙' && vPos !== '중단') region = hPos + ' ' + vPos;
+
+    var tag = el.tagName ? el.tagName.toLowerCase() : '';
+    var cls = typeof el.className === 'string' ? el.className : (el.getAttribute ? el.getAttribute('class') || '' : '');
+    var role = '영역';
+    if (tag === 'h1' || (el.closest && el.closest('.deck-header'))) role = '상단 제목';
+    else if ((el.closest && el.closest('.deck-footer')) || tag === 'footer') role = '하단 출처';
+    else if (tag === 'h2' || tag === 'h3' || tag === 'h4') role = '소제목';
+    else if (tag === 'svg' || (el.closest && el.closest('svg'))) role = '도식·차트';
+    else if (tag === 'img' || tag === 'picture' || tag === 'video' || tag === 'canvas') role = '이미지·미디어';
+    else if (tag === 'table' || tag === 'thead' || tag === 'tbody' || tag === 'tr' || tag === 'td' || tag === 'th') role = '표';
+    else if (tag === 'ul' || tag === 'ol' || tag === 'li') role = '목록';
+    else if (tag === 'pre' || tag === 'code') role = '코드 블록';
+    else if (tag === 'button' || tag === 'input' || tag === 'select' || tag === 'a') role = '버튼·컨트롤';
+    else if (/card|panel|box|tile|kpi|callout|banner|tier|item/i.test(cls)) role = '카드';
+    else if (tag === 'p' || tag === 'span' || tag === 'strong' || tag === 'em' || tag === 'blockquote') role = '텍스트';
+
+    var base = role === '상단 제목' || role === '하단 출처' ? role : region + ' ' + role;
+    if (role !== '도식·차트' && role !== '이미지·미디어') {
+      var rawTxt = (el.textContent || '').trim().replace(/\s+/g, ' ');
+      if (rawTxt) {
+        var snippet = rawTxt.length > 18 ? rawTxt.slice(0, 18) + '…' : rawTxt;
+        return base + ' "' + snippet + '"';
+      }
+    }
+    return base;
+  }
+
   function pickTargetElement(clientX, clientY) {
     var el = document.elementFromPoint(clientX, clientY);
     if (!el) return null;
@@ -855,12 +944,15 @@
     var info = getActiveSlideInfo();
     var sel = buildSelector(el, info.sec);
     var r = toStageRect(el.getBoundingClientRect());
+    var label = describeElement(el, info.sec, r);
     var text = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    var selPart = isMeaningfulSelector(sel) ? ' | selector: ' + sel : '';
     var out =
       'file: ' +
       info.file +
-      ' | selector: ' +
-      sel +
+      ' | 위치: ' +
+      label +
+      selPart +
       ' | rect(1920x1080): x=' +
       r.x +
       ', y=' +
@@ -869,15 +961,13 @@
       r.w +
       ', h=' +
       r.h +
-      ' | text: "' +
-      text +
-      '"';
+      (text ? ' | text: "' + text + '"' : '');
     flashHighlight(r);
     if (window.DeckPromptStudio && window.DeckPromptStudio.setPickedElement) {
-      window.DeckPromptStudio.setPickedElement({ file: info.file, selector: sel, rect: r, text: text });
+      window.DeckPromptStudio.setPickedElement({ file: info.file, selector: sel, label: label, rect: r, text: text });
     }
     copyText(out);
-    showToast('요소 정보 복사됨: ' + sel);
+    showToast('요소 선택됨: ' + label);
   }
 
   // Alt+Click & Alt+Drag
@@ -1159,6 +1249,49 @@
   pinsLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
   stageOverlay.appendChild(pinsLayer);
 
+  var previewPinTarget = null;
+  var lastActiveSlideId = '';
+  var previewPinLayer = document.createElement('div');
+  previewPinLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
+  stageOverlay.appendChild(previewPinLayer);
+
+  function setPreviewPin(targetInfo) {
+    previewPinTarget = targetInfo || null;
+    previewPinLayer.innerHTML = '';
+    if (!previewPinTarget || !previewPinTarget.rect) return;
+    var active = getActiveSlideInfo();
+    if (previewPinTarget.slideId && active.slideId && previewPinTarget.slideId !== active.slideId) {
+      previewPinTarget = null;
+      return;
+    }
+    if (active.slideId) lastActiveSlideId = active.slideId;
+    syncOverlayTransform();
+    var r = previewPinTarget.rect;
+    var box = document.createElement('div');
+    box.style.cssText =
+      'position:absolute;left:' +
+      r.x +
+      'px;top:' +
+      r.y +
+      'px;width:' +
+      Math.max(16, r.w) +
+      'px;height:' +
+      Math.max(16, r.h) +
+      'px;border:3px dashed #38BDF8;background:rgba(56,189,248,0.12);border-radius:6px;box-sizing:border-box;';
+    var pin = document.createElement('div');
+    pin.innerHTML = PIN_BADGE_SVG;
+    pin.style.cssText =
+      'position:absolute;left:' +
+      r.x +
+      'px;top:' +
+      r.y +
+      'px;width:30px;height:30px;border-radius:50%;background:#0284C7;color:#FFF;' +
+      'border:2px solid #FFF;display:flex;align-items:center;justify-content:center;' +
+      'transform:translate(-50%,-50%);box-shadow:0 4px 12px rgba(0,0,0,0.45);';
+    previewPinLayer.appendChild(box);
+    previewPinLayer.appendChild(pin);
+  }
+
   var commentPopup = null;
   function closeCommentPopup() {
     if (commentPopup && commentPopup.parentNode) {
@@ -1171,28 +1304,41 @@
     closeCommentPopup();
     var pop = document.createElement('div');
     pop.style.cssText =
-      'position:fixed;z-index:9960;width:320px;background:#0F172A;color:#F8FAFC;' +
+      'position:fixed;z-index:9960;width:340px;background:#0F172A;color:#F8FAFC;' +
       'border:1px solid #38BDF8;border-radius:10px;padding:12px;box-shadow:0 16px 36px rgba(0,0,0,0.5);' +
       'font-size:13px;';
-    var left = Math.min(window.innerWidth - 340, Math.max(12, clientX + 8));
-    var top = Math.min(window.innerHeight - 200, Math.max(60, clientY + 8));
+    var left = Math.min(window.innerWidth - 360, Math.max(12, clientX + 8));
+    var top = Math.min(window.innerHeight - 230, Math.max(60, clientY + 8));
     pop.style.left = left + 'px';
     pop.style.top = top + 'px';
+    var titleLabel = (targetInfo.label || '선택 영역').replace(/</g, '&lt;');
     pop.innerHTML =
-      '<div style="color:#38BDF8;font-weight:700;margin-bottom:6px;">새 코멘트 (' +
-      targetInfo.selector.replace(/</g, '&lt;') +
-      ')</div>' +
-      '<textarea id="deck-comment-input" rows="3" placeholder="수정 요청 내용을 입력하세요..." ' +
+      '<div style="color:#38BDF8;font-weight:700;margin-bottom:6px;line-height:1.35;display:flex;align-items:center;gap:5px;">' +
+      PIN_SVG +
+      '<span>핀 코멘트 · ' +
+      titleLabel +
+      '</span></div>' +
+      '<textarea id="deck-comment-input" rows="3" placeholder="메모를 입력하거나, 아래 버튼으로 스튜디오 표현을 바로 골라 붙이세요..." ' +
       'style="width:100%;box-sizing:border-box;background:#1E293B;color:#F8FAFC;border:1px solid #475569;border-radius:6px;padding:8px;font-size:13px;resize:vertical;"></textarea>' +
-      '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">' +
-      '  <button type="button" id="deck-comment-cancel" style="background:#334155;color:#E2E8F0;border:none;border-radius:6px;padding:5px 10px;cursor:pointer;">취소</button>' +
-      '  <button type="button" id="deck-comment-save" style="background:#1D4FBF;color:#FFFFFF;border:none;border-radius:6px;padding:5px 12px;font-weight:700;cursor:pointer;">저장</button>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap;">' +
+      '  <button type="button" id="deck-comment-studio" style="background:#0F2942;color:#38BDF8;border:1px solid #0284C7;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;">스튜디오에서 표현 고르기 →</button>' +
+      '  <div style="display:flex;gap:6px;">' +
+      '    <button type="button" id="deck-comment-cancel" style="background:#334155;color:#E2E8F0;border:none;border-radius:6px;padding:5px 10px;cursor:pointer;">취소</button>' +
+      '    <button type="button" id="deck-comment-save" style="background:#1D4FBF;color:#FFFFFF;border:none;border-radius:6px;padding:5px 12px;font-weight:700;cursor:pointer;">저장</button>' +
+      '  </div>' +
       '</div>';
     rootUi.appendChild(pop);
     commentPopup = pop;
     var input = document.getElementById('deck-comment-input');
     input.focus();
 
+    document.getElementById('deck-comment-studio').addEventListener('click', function () {
+      var draft = input.value.trim();
+      closeCommentPopup();
+      if (window.DeckPromptStudio && window.DeckPromptStudio.openForPin) {
+        window.DeckPromptStudio.openForPin(targetInfo, draft);
+      }
+    });
     document.getElementById('deck-comment-cancel').addEventListener('click', closeCommentPopup);
     document.getElementById('deck-comment-save').addEventListener('click', function () {
       var note = input.value.trim();
@@ -1205,6 +1351,7 @@
           file: targetInfo.file,
           step: targetInfo.step,
           selector: targetInfo.selector,
+          label: targetInfo.label || '',
           rect: targetInfo.rect,
           text: targetInfo.text,
           note: note,
@@ -1228,6 +1375,11 @@
     var info = getActiveSlideInfo();
     var openCount = commentsData.filter(function (c) { return c.status === 'open'; }).length;
     btnCopyPrompt.textContent = openCount > 0 ? '수정 지시 복사 (' + openCount + ')' : '수정 지시 복사';
+    if (btnCommentsList) {
+      btnCommentsList.textContent = openCount > 0 ? '코멘트 ' + openCount : '코멘트';
+      btnCommentsList.style.borderColor = commentsPanelOpen || openCount > 0 ? '#38BDF8' : '#334155';
+      btnCommentsList.style.color = openCount > 0 ? '#7DD3FC' : '#F8FAFC';
+    }
 
     var slideOpen = commentsData.filter(function (c) {
       return c.slideId === info.slideId && c.status === 'open';
@@ -1238,7 +1390,7 @@
         var pin = document.createElement('button');
         pin.type = 'button';
         pin.textContent = String(num);
-        pin.title = c.note;
+        pin.title = (c.label ? c.label + ' — ' : '') + c.note;
         pin.style.cssText =
           'position:absolute;left:' +
           ((c.rect && c.rect.x) || 20) +
@@ -1249,6 +1401,15 @@
           'transform:translate(-50%,-50%);box-shadow:0 4px 10px rgba(0,0,0,0.4);';
         pin.addEventListener('click', function (e) {
           e.stopPropagation();
+          if (
+            window.DeckPromptStudio &&
+            window.DeckPromptStudio.isOpen &&
+            window.DeckPromptStudio.isOpen() &&
+            window.DeckPromptStudio.openCommentTab
+          ) {
+            window.DeckPromptStudio.openCommentTab(c.id);
+            return;
+          }
           toggleCommentsPanel(true, c.id);
         });
         pinsLayer.appendChild(pin);
@@ -1272,8 +1433,15 @@
             (c.status === 'resolved' ? '0.6' : '1') +
             ';';
           var head = document.createElement('div');
-          head.style.cssText = 'display:flex;justify-content:space-between;font-size:12px;color:#94A3B8;margin-bottom:4px;';
-          head.textContent = c.id + ' · ' + c.slideId + ' (step ' + c.step + ') · ' + c.status;
+          head.style.cssText = 'display:flex;justify-content:space-between;font-size:12px;color:#94A3B8;margin-bottom:4px;gap:6px;';
+          head.textContent =
+            c.id +
+            ' · ' +
+            (c.label || c.slideId) +
+            ' (step ' +
+            c.step +
+            ') · ' +
+            c.status;
 
           var body = document.createElement('div');
           body.style.cssText = 'color:#F8FAFC;margin-bottom:8px;white-space:pre-wrap;';
@@ -1324,9 +1492,28 @@
             }).then(fetchComments);
           });
 
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = '삭제';
+          delBtn.style.cssText = 'background:#7F1D1D;color:#FEE2E2;border:none;border-radius:5px;padding:4px 8px;cursor:pointer;font-size:12px;margin-left:auto;';
+          delBtn.addEventListener('click', function () {
+            fetch('/__api/comments', {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: c.id }),
+            })
+              .then(function (r) {
+                if (!r.ok) throw new Error('삭제 실패');
+                showToast('코멘트 삭제됨');
+                return fetchComments();
+              })
+              .catch(function () { showToast('코멘트 삭제 실패'); });
+          });
+
           actions.appendChild(goBtn);
           actions.appendChild(studioBtn);
           actions.appendChild(toggleBtn);
+          actions.appendChild(delBtn);
           item.appendChild(head);
           item.appendChild(body);
           item.appendChild(actions);
@@ -1446,15 +1633,28 @@
         var info = getActiveSlideInfo();
         var sel = buildSelector(target, info.sec);
         var r = toStageRect(target.getBoundingClientRect());
+        var label = describeElement(target, info.sec, r);
         var text = (target.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
-        openCommentPopup(e.clientX, e.clientY, {
+        var targetInfo = {
           slideId: info.slideId,
           file: info.file,
           step: info.step,
           selector: sel,
+          label: label,
           rect: r,
           text: text,
-        });
+        };
+        if (
+          window.DeckPromptStudio &&
+          window.DeckPromptStudio.isOpen &&
+          window.DeckPromptStudio.isOpen() &&
+          window.DeckPromptStudio.openForPin
+        ) {
+          window.DeckPromptStudio.openForPin(targetInfo, '');
+          showToast('핀 위치 지정됨: ' + label);
+          return;
+        }
+        openCommentPopup(e.clientX, e.clientY, targetInfo);
       }
     },
     true
@@ -1587,6 +1787,16 @@
     renderCommentPinsAndList();
   });
   window.addEventListener('deck:statechange', function () {
+    var active = getActiveSlideInfo();
+    var curSlideId = active.slideId || '';
+    if (lastActiveSlideId && curSlideId !== lastActiveSlideId) {
+      closeCommentPopup();
+      setPreviewPin(null);
+      if (window.DeckPromptStudio && window.DeckPromptStudio.onSlideChange) {
+        window.DeckPromptStudio.onSlideChange(curSlideId);
+      }
+    }
+    lastActiveSlideId = curSlideId;
     updateRailSelection();
     renderOverflowMarkers();
     renderCommentPinsAndList();
@@ -1628,20 +1838,64 @@
           return c.status === 'open';
         });
       },
-      copyText: copyText,
-      showToast: showToast,
-      scaffoldPlugin: function (payload) {
-        return fetch('/__api/plugins/scaffold', {
+      createComment: function (payload) {
+        return fetch('/__api/comments', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload || {}),
-        }).then(function (r) {
-          return r.json().then(function (d) {
-            if (!r.ok) throw new Error(d.error || '플러그인 생성 실패');
-            return d;
+        })
+          .then(function (r) {
+            return r.json().then(function (d) {
+              if (!r.ok) throw new Error(d.error || '코멘트 저장 실패');
+              return d;
+            });
+          })
+          .then(function (created) {
+            return fetchComments().then(function () {
+              return created;
+            });
           });
-        });
       },
+      updateComment: function (payload) {
+        return fetch('/__api/comments', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload || {}),
+        })
+          .then(function (r) {
+            return r.json().then(function (d) {
+              if (!r.ok) throw new Error(d.error || '코멘트 수정 실패');
+              return d;
+            });
+          })
+          .then(function (updated) {
+            return fetchComments().then(function () {
+              return updated;
+            });
+          });
+      },
+      deleteComment: function (id) {
+        return fetch('/__api/comments', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: id }),
+        })
+          .then(function (r) {
+            return r.json().then(function (d) {
+              if (!r.ok) throw new Error(d.error || '코멘트 삭제 실패');
+              return d;
+            });
+          })
+          .then(function (res) {
+            return fetchComments().then(function () {
+              return res;
+            });
+          });
+      },
+      setPreviewPin: setPreviewPin,
+      isMeaningfulSelector: isMeaningfulSelector,
+      copyText: copyText,
+      showToast: showToast,
       onOpen: function () {
         closeSidePanels(true);
         if (!presentMode && window.Deck && window.Deck.setInsets) {
@@ -1666,6 +1920,7 @@
       if (window.Deck && window.Deck.setInsets) {
         window.Deck.setInsets({ left: RAIL_WIDTH, top: BAR_HEIGHT, right: 0, bottom: 0 });
       }
+      lastActiveSlideId = getActiveSlideInfo().slideId || '';
       renderRail();
       syncOverlayTransform();
       fetchComments();

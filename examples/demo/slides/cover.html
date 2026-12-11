@@ -1,4 +1,4 @@
-<!-- LAYOUT: 스위스 사선 웨지 풀블리드 표지 | 좌: 이중 clip-path 웨지 타이포 / 우: 테마 적응형 키네틱 HUD + 신호 그리드 -->
+<!-- LAYOUT: 스위스 사선 웨지 풀블리드 표지 | 좌: 키네틱 타이틀 + 핵심 조작키 / 우: 4단계 흐름 애니메이션 + 라이브 지표 HUD -->
 <style>
   .cover-wrap {
     position: relative;
@@ -56,9 +56,9 @@
     background: var(--ok);
   }
   .cover-main h1 {
-    font-size: 72px;
-    line-height: 1.15;
-    margin: 0 0 22px;
+    font-size: 68px;
+    line-height: 1.18;
+    margin: 0 0 24px;
     font-weight: 800;
     color: var(--ink-on-dark);
   }
@@ -69,7 +69,7 @@
   .cover-main p {
     font-size: 25px;
     color: var(--muted-on-dark);
-    line-height: 1.5;
+    line-height: 1.55;
     margin: 0;
   }
   .hint-row {
@@ -106,6 +106,7 @@
     border-radius: 10px;
     border: 1px solid var(--line);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    z-index: 3;
   }
   .cover-logo img {
     height: 36px;
@@ -114,17 +115,18 @@
   }
   .hero-hud {
     position: absolute;
-    right: 84px;
-    top: 250px;
-    width: 650px;
+    right: 80px;
+    top: 204px;
+    width: 680px;
     background: var(--surface-dark-2);
     border: 1.5px solid var(--line-dark);
-    border-radius: 16px;
-    padding: 32px;
+    border-radius: 18px;
+    padding: 28px 30px;
     display: flex;
     flex-direction: column;
     gap: 18px;
     box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+    z-index: 3;
   }
   .hero-hud-title {
     display: flex;
@@ -134,28 +136,42 @@
     font-weight: 700;
     color: var(--accent-2);
   }
-  .hud-metric {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 16px 20px;
-    border-radius: 10px;
+  .hud-flow-box {
     background: var(--surface-dark);
     border: 1px solid var(--line-dark);
+    border-radius: 12px;
+    padding: 14px 16px;
   }
-  .hud-metric span {
-    font-size: 21px;
+  .hud-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .hud-metric-card {
+    background: var(--surface-dark);
+    border: 1px solid var(--line-dark);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hud-metric-card span {
+    font-size: 18px;
     color: var(--muted-on-dark);
   }
-  .hud-metric strong {
-    font-size: 28px;
+  .hud-metric-card strong {
+    font-size: 34px;
     font-family: var(--mono);
     color: var(--ink-on-dark);
+    line-height: 1.1;
   }
 </style>
 
 <section data-layout="bleed" data-footer="off" data-steps="0">
   <div class="cover-wrap">
+    <div class="bg-aurora"></div>
+
     <svg class="cover-bg-svg" viewBox="0 0 1300 1080" aria-hidden="true">
       <path class="flow-dash" d="M 140 160 H 1160 V 900" stroke="var(--accent-2)" stroke-opacity="0.35" stroke-width="2.5" fill="none" />
       <path id="cov-arc" class="dr" data-s="0" pathLength="1" d="M 180 860 H 780 L 920 720 H 1220" stroke="var(--accent)" stroke-opacity="0.45" stroke-width="3" fill="none" />
@@ -166,17 +182,20 @@
 
     <div class="cover-wedge-b hero-wedge-back wl" data-s="0"></div>
     <div class="cover-wedge-f hero-wedge wl" data-s="0" style="--d: 60ms">
-      <span class="badge fu" data-s="0" style="--d: 120ms"><i class="badge-dot pulse-ring"></i>deck-studio · 키네틱 HTML 가이드</span>
+      <span class="badge fu" data-s="0" style="--d: 120ms"><i class="badge-dot pulse-ring"></i>deck-studio · 인터랙티브 사용 가이드</span>
 
       <div class="cover-main fu" data-s="0" style="--d: 160ms">
-        <h1><em>AI 협업</em>과 <em>단일 HTML</em>을 잇는<br />deck-studio 가이드</h1>
-        <p>정적 PPT에서 불가능한 경로 주행·모핑·실시간 위젯을 AI가 제작하고, 브라우저에서 팔레트·코멘트·165종 스튜디오로 즉시 지시합니다.</p>
+        <h1>
+          <span class="txt-mask" data-s="0" style="--d: 180ms">보고, 찍고, 바로 만드는</span><br />
+          <em class="txt-highlight" data-s="0" style="--d: 260ms">움직이는 HTML 발표자료</em>
+        </h1>
+        <p>색을 고르고 원하는 곳을 콕 찍어 AI에 붙여넣으면, PPT로 못 만드는 발표자료가 완성됩니다.</p>
       </div>
 
-      <div class="hint-row fu" data-s="0" style="--d: 220ms">
+      <div class="hint-row fu" data-s="0" style="--d: 240ms">
         <div class="hint-pill"><span class="hint-key">→</span> 다음</div>
-        <div class="hint-pill"><span class="hint-key">Z</span> 2× 돋보기</div>
-        <div class="hint-pill"><span class="hint-key">N / G</span> 노트 · 그리드</div>
+        <div class="hint-pill"><span class="hint-key">Z</span> 2배 돋보기</div>
+        <div class="hint-pill"><span class="hint-key">G</span> 전체 보기</div>
       </div>
     </div>
 
@@ -186,20 +205,51 @@
 
     <aside class="hero-hud shimmer float-y fu" data-s="0" style="--d: 220ms">
       <div class="hero-hud-title">
-        <span>LIVE HTML ENGINE</span>
-        <span style="color:var(--ok)">테마 100% 자동 동기</span>
+        <span>한눈에 보는 사용 순서</span>
+        <span style="color:var(--ok)">코딩 없이 클릭만으로</span>
       </div>
-      <div class="hud-metric">
-        <span>AI 수정 지시 카드</span>
-        <strong class="num" data-count="165">165</strong>
+
+      <div class="hud-flow-box">
+        <svg style="width:100%;height:260px" viewBox="0 0 600 248" aria-label="4단계 사용 흐름 도식">
+          <path class="flow-dash" d="M 155 62 H 335" stroke="var(--accent-2)" stroke-width="3" fill="none" />
+          <path class="flow-dash" d="M 455 110 V 142 H 155 V 176" stroke="var(--accent-2)" stroke-opacity="0.7" stroke-width="2.5" fill="none" />
+          <path class="flow-dash" d="M 275 190 H 335" stroke="var(--ok)" stroke-width="3" fill="none" />
+
+          <rect x="16" y="20" width="250" height="84" rx="12" fill="var(--surface-dark-2)" stroke="var(--accent-2)" stroke-width="2" />
+          <rect x="344" y="20" width="240" height="84" rx="12" fill="var(--surface-dark-2)" stroke="var(--hot)" stroke-width="2" />
+          <rect x="16" y="144" width="250" height="84" rx="12" fill="var(--surface-dark-2)" stroke="var(--accent)" stroke-width="2" />
+          <rect x="344" y="144" width="240" height="84" rx="12" fill="var(--surface-dark-2)" stroke="var(--ok)" stroke-width="2" />
+
+          <circle class="pulse-ring" cx="372" cy="48" r="10" fill="none" stroke="var(--hot)" stroke-width="2.5" />
+          <circle cx="372" cy="48" r="5" fill="var(--hot)" />
+
+          <text x="141" y="54" text-anchor="middle" fill="var(--accent-2)" font-size="19" font-weight="700">1. 색 고르기</text>
+          <text x="141" y="84" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">사진·색 링크 자동 맞춤</text>
+
+          <text x="470" y="54" text-anchor="middle" fill="var(--hot)" font-size="19" font-weight="700">2. 위치 핀 찍기</text>
+          <text x="464" y="84" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">고칠 곳 화면에 콕 지정</text>
+
+          <text x="141" y="178" text-anchor="middle" fill="var(--accent-2)" font-size="19" font-weight="700">3. 201종 카드 선택</text>
+          <text x="141" y="208" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">움직임 보고 지시 복사</text>
+
+          <text x="464" y="178" text-anchor="middle" fill="var(--ok)" font-size="19" font-weight="700">4. 파일 1개 저장</text>
+          <text x="464" y="208" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">어디서나 바로 발표</text>
+        </svg>
       </div>
-      <div class="hud-metric">
-        <span>인터랙션 도구 + 생성기</span>
-        <strong style="color:var(--ok)">12종 + 1클릭</strong>
-      </div>
-      <div class="hud-metric">
-        <span>커서 확대 돋보기 · 줌</span>
-        <strong style="color:var(--warn)">Z (2× Loupe)</strong>
+
+      <div class="hud-metrics-grid">
+        <div class="hud-metric-card">
+          <span>AI 표현 카드</span>
+          <strong class="num" style="color:var(--accent-2)" data-count="201">201</strong>
+        </div>
+        <div class="hud-metric-card">
+          <span>누르는 위젯</span>
+          <strong class="num" style="color:var(--ok)" data-count="15">15</strong>
+        </div>
+        <div class="hud-metric-card">
+          <span>커서 확대</span>
+          <strong style="color:var(--warn)">Z 2배</strong>
+        </div>
       </div>
     </aside>
   </div>
@@ -208,8 +258,8 @@
 <template class="slide-note">
 말할 것
 이 데모 자체가 deck-studio로 만든 인터랙티브 설명서입니다.
-좌측의 스위스 사선 웨지(.hero-wedge)와 우측의 부유 HUD(.float-y) 모두 테마 CSS 변수에 묶여 있어 홈 화면에서 팔레트를 바꾸면 표지까지 색감이 함께 변합니다.
+코딩을 몰라도 화면에서 색을 고르고, 바꿀 위치에 핀을 찍어 201종 스튜디오 카드를 고른 뒤 AI에 붙여넣기만 하면 됩니다.
 
 질문 대비
-발표 중 언제든 Z 키를 누르면 커서 위치 기준으로 화면이 2배 확대되며, Esc나 클릭으로 즉시 복귀합니다.
+발표 중 언제든 Z 키를 누르면 커서 위치가 2배로 확대되며, G 키로 전체 슬라이드 목록을 바로 열어 이동할 수 있습니다.
 </template>

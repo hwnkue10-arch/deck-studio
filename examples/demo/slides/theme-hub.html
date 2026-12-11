@@ -1,4 +1,4 @@
-<!-- LAYOUT: 2단 테마 적응형 + 스텝 모핑 카드(.morph-card) | 외부 팔레트 추출에서 파생 토큰 자동 계산까지 -->
+<!-- LAYOUT: 2단 테마 적응형 + 스텝 모핑 카드(.morph-card) | 좌: 사진/링크 넣기 → 16:9 미리보기 / 우: 자동 배색 전후 비교 & 8종 색상 맵 -->
 <style>
   .theme-grid {
     display: grid;
@@ -9,11 +9,11 @@
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 14px;
-    padding: 30px 34px;
+    padding: 28px 32px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 18px;
+    gap: 16px;
   }
   .th-card.dark {
     background: var(--surface-dark);
@@ -29,13 +29,13 @@
     color: var(--accent-2);
   }
   .th-card h2 {
-    margin: 8px 0 10px;
-    font-size: 30px;
+    margin: 8px 0 8px;
+    font-size: 29px;
     line-height: 1.25;
   }
   .th-card p {
     margin: 0;
-    font-size: 21px;
+    font-size: 20px;
     line-height: 1.5;
     color: var(--muted);
   }
@@ -55,8 +55,8 @@
     border-radius: 999px;
     background: var(--surface-dark-2);
     border: 1px solid var(--line-dark);
-    font-family: var(--mono);
     font-size: 18px;
+    font-weight: 700;
     color: var(--ink-on-dark);
   }
   .sw-dot {
@@ -65,7 +65,6 @@
     border-radius: 50%;
     border: 1px solid var(--line);
   }
-  /* Morph card driven by section[data-step] */
   .morph-demo {
     flex: 1;
     min-height: 0;
@@ -79,7 +78,7 @@
     border-radius: 12px;
     padding: 18px 20px;
     overflow: hidden;
-    max-height: 310px;
+    max-height: 315px;
     transition: max-height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), padding 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.35s ease, border-color 0.35s ease;
   }
   section[data-step="1"] .morph-top-box {
@@ -123,7 +122,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 14px;
     margin-top: 14px;
-    max-height: 210px;
+    max-height: 215px;
     overflow: hidden;
     transition: max-height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease, margin-top 0.45s ease;
   }
@@ -176,7 +175,7 @@
     font-size: 18px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
   }
   .mp-bar-sample.bad {
     background: var(--ink);
@@ -229,8 +228,8 @@
     border-color: var(--ok);
   }
   .tok-swatch {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     border-radius: 6px;
     border: 1px solid var(--line);
     flex-shrink: 0;
@@ -242,7 +241,6 @@
     min-width: 0;
   }
   .tok-name {
-    font-family: var(--mono);
     font-size: 18px;
     font-weight: 700;
     color: var(--ink);
@@ -253,8 +251,20 @@
     color: var(--muted);
     line-height: 1.2;
   }
+  .rhythm-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rhythm-cap {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    color: var(--muted);
+    font-weight: 700;
+  }
   .rhythm-bar {
-    height: 20px;
+    height: 18px;
     border-radius: 999px;
     overflow: hidden;
     display: flex;
@@ -279,96 +289,115 @@
 </style>
 
 <section data-steps="1">
-  <h1 slot="title">외부 팔레트로 <em>다크·틴트 파생 토큰</em>까지 자동 생성해 단색 도배를 막습니다</h1>
-  <p slot="source">Studio Hub (http://127.0.0.1:3000/) · deriveExtendedTokens() &amp; 60-30-10 + 의미 4색 엔진</p>
+  <h1 slot="title">마음에 드는 <em>사진·색상</em>만 넣으면 <em>전체 색감</em>이 자동 완성됩니다</h1>
+  <p slot="source">홈 화면 테마 도구 · 링크·색상 코드·캡처 사진으로 밝은/어두운 화면과 글자 대비 자동 맞춤</p>
 
   <div class="safe theme-grid">
     <article class="th-card dark shimmer fu" data-s="0">
       <div>
-        <span class="th-kicker">01 · URL · HEX · 캡처 추출</span>
-        <h2>외부 팔레트 입력 → 16:9 즉시 프리뷰</h2>
-        <p>링크나 레퍼런스 캡처를 넣으면 로컬 캔버스가 대표 색을 뽑고 WCAG 대비를 자동 보정합니다.</p>
+        <span class="th-kicker">01 · 사진이나 색 링크 넣기</span>
+        <h2>넣자마자 16:9 미리보기 완성</h2>
+        <p>웹사이트 캡처 사진이나 색 링크를 끌어다 놓으면, 글자가 선명하게 보이도록 밝기까지 맞춰 줍니다.</p>
       </div>
 
-      <svg style="width:100%;height:190px" viewBox="0 0 680 180">
-        <rect x="6" y="14" width="210" height="150" rx="10" fill="var(--surface-dark-2)" stroke="var(--line-dark)" stroke-width="2" />
-        <text x="111" y="56" text-anchor="middle" fill="var(--accent-2)" font-size="20" font-weight="700">입력 소스</text>
-        <text x="111" y="92" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">URL / HEX / PNG</text>
-        <text x="111" y="128" text-anchor="middle" fill="var(--muted-on-dark)" font-size="18">무한 변주 · 반전</text>
+      <svg style="width:100%;height:260px" viewBox="0 0 680 245" aria-label="사진과 색상을 16:9 슬라이드에 즉시 적용하는 도식">
+        <!-- Input pills on left -->
+        <rect x="8" y="16" width="210" height="58" rx="10" fill="var(--surface-dark-2)" stroke="var(--accent-2)" stroke-width="2" />
+        <rect x="8" y="92" width="210" height="58" rx="10" fill="var(--surface-dark-2)" stroke="var(--accent)" stroke-width="2" />
+        <rect x="8" y="168" width="210" height="58" rx="10" fill="var(--surface-dark-2)" stroke="var(--ok)" stroke-width="2" />
 
-        <path class="flow-dash" d="M222 90 H428" stroke="var(--accent-2)" stroke-width="3" fill="none" />
-        <polygon points="424,78 446,90 424,102" fill="var(--accent-2)" />
+        <!-- Flow connectors -->
+        <path class="flow-dash" d="M222 45 H294 V121 H342" stroke="var(--accent-2)" stroke-width="2.5" fill="none" />
+        <path class="flow-dash" d="M222 121 H342" stroke="var(--accent)" stroke-width="2.5" fill="none" />
+        <path class="flow-dash" d="M222 197 H294 V121 H342" stroke="var(--ok)" stroke-width="2.5" fill="none" />
+        <polygon points="338,111 356,121 338,131" fill="var(--accent-2)" />
 
-        <rect x="454" y="14" width="220" height="150" rx="10" fill="var(--surface-dark-2)" stroke="var(--ok)" stroke-width="2" />
-        <text x="564" y="56" text-anchor="middle" fill="var(--ok)" font-size="20" font-weight="700">WCAG 자동 보정</text>
-        <text x="564" y="92" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">본문 4.5:1+ 보장</text>
-        <text x="564" y="128" text-anchor="middle" fill="var(--muted-on-dark)" font-size="18">기존 덱 즉시 적용</text>
+        <!-- Mini 16:9 Slide Preview on right -->
+        <rect x="364" y="16" width="306" height="210" rx="12" fill="var(--canvas)" stroke="var(--accent-2)" stroke-width="2.5" />
+        <rect x="364" y="16" width="306" height="36" rx="12" fill="var(--surface-dark)" />
+        <rect x="380" y="68" width="150" height="84" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5" />
+        <rect x="542" y="68" width="112" height="84" rx="8" fill="var(--surface-dark-2)" />
+        <rect x="396" y="106" width="22" height="34" rx="4" fill="var(--accent)" />
+        <rect x="428" y="92" width="22" height="48" rx="4" fill="var(--accent-2)" />
+        <rect x="460" y="80" width="22" height="60" rx="4" fill="var(--ok)" />
+        <rect x="380" y="170" width="274" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+
+        <!-- Text drawn last (W19) -->
+        <text x="113" y="51" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">캡처 사진 드롭</text>
+        <text x="113" y="127" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">색상 링크 붙여넣기</text>
+        <text x="113" y="203" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">무한 새 조합 뽑기</text>
+        <text x="517" y="40" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">16:9 실시간 미리보기</text>
+        <text x="517" y="196" text-anchor="middle" fill="var(--accent)" font-size="18" font-weight="700">글자 잘 보이게 자동 보정</text>
       </svg>
 
       <div class="swatch-bar">
-        <span class="sw-chip"><i class="sw-dot" style="background:var(--accent)"></i>--accent</span>
-        <span class="sw-chip"><i class="sw-dot" style="background:var(--accent-2)"></i>--accent-2</span>
-        <span class="sw-chip"><i class="sw-dot" style="background:var(--surface-dark)"></i>--surface-dark</span>
+        <span class="sw-chip"><i class="sw-dot" style="background:var(--accent)"></i>대표 강조색</span>
+        <span class="sw-chip"><i class="sw-dot" style="background:var(--accent-2)"></i>밝은 포인트</span>
+        <span class="sw-chip"><i class="sw-dot" style="background:var(--surface-dark)"></i>어두운 배경</span>
       </div>
     </article>
 
     <article class="th-card morph-card fu" data-s="0">
       <div>
-        <span class="th-kicker">02 · 클릭 시 파생 토큰 펼침 (Morphing Card)</span>
-        <h2>하나의 색으로 7종 파생 토큰 자동 계산</h2>
+        <span class="th-kicker">02 · 클릭하면 자동 배색 구성 보기</span>
+        <h2>색 하나로 어두운 카드까지 통일</h2>
       </div>
 
       <div class="morph-demo">
         <div class="morph-top-box morph-visual">
           <div class="morph-bar-head">
-            <span class="morph-bar-title">다크 패널까지 새 색조 자동 연동</span>
-            <span class="morph-step-pill"><span class="st0">클릭 · 펼침</span><span class="st1">7종 토큰 활성</span></span>
+            <span class="morph-bar-title">클릭하면 세부 배색표가 펼쳐집니다</span>
+            <span class="morph-step-pill"><span class="st0">비교 보기</span><span class="st1">8종 배색 펼침</span></span>
           </div>
 
           <div class="morph-preview-body">
             <div class="mp-mini bad-ex">
               <div class="mp-mini-top">
-                <span style="color:var(--ink)">고정 HEX 사용</span>
-                <span class="mp-tag bad">W16 경고</span>
+                <span style="color:var(--ink)">직접 색 지정 시</span>
+                <span class="mp-tag bad">따로 놂</span>
               </div>
               <div class="mp-bar-sample bad">
-                <span>테마 변경 시 불일치</span>
+                <span>색 바꿀 때 어색함</span>
                 <div class="mp-line"></div>
               </div>
             </div>
 
             <div class="mp-mini ok-ex">
               <div class="mp-mini-top">
-                <span style="color:var(--ink-on-dark)">파생 토큰 적용</span>
-                <span class="mp-tag ok">자동 동기화</span>
+                <span style="color:var(--ink-on-dark)">자동 테마 적용</span>
+                <span class="mp-tag ok">통일됨</span>
               </div>
               <div class="mp-bar-sample ok">
+                <span>표지·차트 함께 변함</span>
                 <div class="mp-line hi"></div>
-                <div class="mp-line"></div>
               </div>
             </div>
           </div>
         </div>
 
         <div class="token-grid morph-detail">
-          <div class="tok-card"><span class="tok-swatch" style="background:var(--surface-dark)"></span><div class="tok-meta"><span class="tok-name">--surface-dark</span><span class="tok-role">다크 배경</span></div></div>
-          <div class="tok-card"><span class="tok-swatch" style="background:var(--surface-dark-2)"></span><div class="tok-meta"><span class="tok-name">--surface-dark-2</span><span class="tok-role">다크 카드</span></div></div>
-          <div class="tok-card"><span class="tok-swatch" style="background:var(--line-dark)"></span><div class="tok-meta"><span class="tok-name">--line-dark</span><span class="tok-role">다크 선</span></div></div>
-          <div class="tok-card"><span class="tok-swatch" style="background:var(--ink-on-dark)"></span><div class="tok-meta"><span class="tok-name">--ink-on-dark</span><span class="tok-role">다크 본문</span></div></div>
-          <div class="tok-card"><span class="tok-swatch" style="background:var(--muted-on-dark)"></span><div class="tok-meta"><span class="tok-name">--muted-on-dark</span><span class="tok-role">다크 보조</span></div></div>
-          <div class="tok-card"><span class="tok-swatch" style="background:var(--surface-tint)"></span><div class="tok-meta"><span class="tok-name">--surface-tint</span><span class="tok-role">연한 서피스</span></div></div>
-          <div class="tok-card"><span class="tok-swatch" style="background:var(--accent-soft)"></span><div class="tok-meta"><span class="tok-name">--accent-soft</span><span class="tok-role">액센트 틴트</span></div></div>
-          <div class="tok-card hi-ok"><span class="tok-swatch" style="background:var(--ok);border-color:var(--ok)"></span><div class="tok-meta"><span class="tok-name">WCAG 4.5:1+</span><span class="tok-role">명도 자동 보정</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--surface-dark)"></span><div class="tok-meta"><span class="tok-name">어두운 배경</span><span class="tok-role">표지·도식 바탕</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--surface-dark-2)"></span><div class="tok-meta"><span class="tok-name">어두운 카드</span><span class="tok-role">박스·패널</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--line-dark)"></span><div class="tok-meta"><span class="tok-name">어두운 테두리</span><span class="tok-role">구분선</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--ink-on-dark)"></span><div class="tok-meta"><span class="tok-name">밝은 본문</span><span class="tok-role">어두운 면 글자</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--muted-on-dark)"></span><div class="tok-meta"><span class="tok-name">보조 글자</span><span class="tok-role">설명·캡션</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--surface-tint)"></span><div class="tok-meta"><span class="tok-name">연한 카드</span><span class="tok-role">밝은 면 박스</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--accent-soft)"></span><div class="tok-meta"><span class="tok-name">부드러운 강조</span><span class="tok-role">배지·하이라이트</span></div></div>
+          <div class="tok-card hi-ok"><span class="tok-swatch" style="background:var(--ok);border-color:var(--ok)"></span><div class="tok-meta"><span class="tok-name">선명한 가독성</span><span class="tok-role">명도 자동 보정</span></div></div>
         </div>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="rhythm-wrap">
+        <div class="rhythm-cap">
+          <span>배경 60% · 카드 30% · 강조 10% 황금 비율</span>
+          <span>상태 4색</span>
+        </div>
         <div class="rhythm-bar sx" data-s="0"><span class="r-60"></span><span class="r-30"></span><span class="r-10"></span></div>
         <div class="sem4-row">
-          <span class="sem-chip" style="background:var(--ok)">정상 --ok</span>
-          <span class="sem-chip" style="background:var(--warn);color:var(--ink)">주의 --warn</span>
-          <span class="sem-chip" style="background:var(--hot)">경고 --hot</span>
-          <span class="sem-chip" style="background:var(--bad)">위험 --bad</span>
+          <span class="sem-chip" style="background:var(--ok)">정상</span>
+          <span class="sem-chip" style="background:var(--warn);color:var(--ink)">주의</span>
+          <span class="sem-chip" style="background:var(--hot)">강조</span>
+          <span class="sem-chip" style="background:var(--bad)">위험</span>
         </div>
       </div>
     </article>
@@ -377,10 +406,9 @@
 
 <template class="slide-note">
 말할 것
-고정 HEX 색상을 슬라이드마다 박아 넣으면 테마를 바꿀 때 다크 카드 색상이 혼자 겉돌게 됩니다.
-그래서 컴파일러가 --surface-dark, --surface-tint, --accent-soft 같은 파생 토큰을 자동 계산해 주입하도록 업그레이드했습니다.
-오른쪽 카드는 클릭 스텝에 맞춰 상단 영역이 줄어들고 하단 토큰이 올라오는 모핑 카드(.morph-card) 예시입니다.
+홈 화면에 원하는 사진이나 색상 링크를 넣기만 하면 밝은 슬라이드, 어두운 카드, 보조 색까지 한 번에 통일됩니다.
+클릭 한 번으로 오른쪽 카드가 펼쳐지면서 8가지 세부 색상이 어떻게 자동으로 맞춰지는지 보여줍니다.
 
 질문 대비
-deck validate가 고정 HEX 남발 시 W16_HARDCODED_COLORS 경고를 띄워 AI가 테마 변수를 일관되게 쓰도록 유도합니다.
+기존에 만든 발표자료에도 홈에서 테마만 골라 바로 적용할 수 있습니다.
 </template>

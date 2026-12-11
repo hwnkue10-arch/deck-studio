@@ -93,11 +93,43 @@ test('Studio Hub creates deck with 열기.bat, starts pooled dev server, and shu
     assert.ok(deckHtml.includes('.pulse-ring'));
     assert.ok(deckHtml.includes('.scan-beam'));
     assert.ok(deckHtml.includes('toggleLoupeZoom'));
-    assert.ok(deckHtml.includes('ds-ps-plugin-create'));
+    assert.equal(deckHtml.includes('ds-ps-plugin-bar'), false);
     assert.ok(deckHtml.includes('interactive-roi-calc'));
     assert.ok(deckHtml.includes('intent-live-simulator'));
     assert.ok(deckHtml.includes('intent-geo-infographic'));
     assert.ok(deckHtml.includes('intent-smart-transition'));
+    assert.ok(deckHtml.includes('intent-smart-typography'));
+    assert.ok(deckHtml.includes('intent-smart-backdrop'));
+    assert.ok(deckHtml.includes('intent-smart-gallery'));
+    assert.ok(deckHtml.includes('intent-micro-polish'));
+    assert.ok(deckHtml.includes('bg-mesh-gradient'));
+    assert.ok(deckHtml.includes('bg-aurora'));
+    assert.ok(deckHtml.includes('type-mask-reveal'));
+    assert.ok(deckHtml.includes('type-split-flap'));
+    assert.ok(deckHtml.includes('img-masonry'));
+    assert.ok(deckHtml.includes('img-hotspot'));
+    assert.ok(deckHtml.includes('ease-spring-overshoot'));
+    assert.ok(deckHtml.includes('cursor-tilt-card'));
+    assert.ok(deckHtml.includes('btn-liquid-glass'));
+    assert.ok(deckHtml.includes('.bg-mesh'));
+    assert.ok(deckHtml.includes('.bg-aurora'));
+    assert.ok(deckHtml.includes('.txt-mask'));
+    assert.ok(deckHtml.includes('.txt-highlight'));
+    assert.ok(deckHtml.includes('.img-kenburns'));
+    assert.ok(deckHtml.includes('.glass-card'));
+    assert.ok(deckHtml.includes('--ease-spring'));
+    assert.ok(deckHtml.includes('openForPin'));
+    assert.ok(deckHtml.includes('openCommentTab'));
+    assert.ok(deckHtml.includes('onSlideChange'));
+    assert.ok(deckHtml.includes('ds-btn-comments-list'));
+    assert.ok(deckHtml.includes('deleteComment'));
+    assert.ok(deckHtml.includes('describeElement'));
+    assert.ok(deckHtml.includes('PIN_SVG'));
+    assert.ok(deckHtml.includes('ps-scram-box'));
+    assert.ok(deckHtml.includes('ps-flp'));
+    assert.ok(deckHtml.includes('ps-ty-rotate'));
+    assert.ok(deckHtml.includes('ps-ez-rail'));
+    assert.ok(deckHtml.includes('ps-scope-row'));
     assert.ok(deckHtml.includes('trans-wipe'));
     assert.ok(deckHtml.includes('initSvgLabels'));
     assert.ok(deckHtml.includes('data-transition'));
@@ -293,5 +325,39 @@ test('Dev Studio APIs support slide creation, reorder, validate, build, and down
   } finally {
     await srv.close();
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('Prompt Studio catalog has zero duplicate card IDs and removes redundant duplicates', () => {
+  const studioSrc = fs.readFileSync(
+    path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', 'runtime', 'prompt-studio.js'),
+    'utf8'
+  );
+  const matches = [...studioSrc.matchAll(/id:\s*'([^']+)',\s*\r?\n\s*category:\s*'([^']+)'/g)];
+  assert.ok(matches.length >= 195);
+  const seen = new Set();
+  for (const m of matches) {
+    assert.equal(seen.has(m[1]), false, `Duplicate card id: ${m[1]}`);
+    seen.add(m[1]);
+  }
+  for (const removed of [
+    'interactive-tabs',
+    'before-after-toggle',
+    'live-slider-plugin',
+    'dark-rhythm-break',
+    'intent-interactive-widget',
+  ]) {
+    assert.equal(seen.has(removed), false, `Removed duplicate should not exist: ${removed}`);
+  }
+});
+
+test('Studio and Inspector runtime scripts contain zero Unicode pictorial emojis', () => {
+  const baseDir = path.resolve(
+    path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')),
+    '..'
+  );
+  for (const rel of ['runtime/prompt-studio.js', 'runtime/dev-inspector.js']) {
+    const src = fs.readFileSync(path.join(baseDir, rel), 'utf8');
+    assert.equal(/[\u{1F300}-\u{1FAFF}]/u.test(src), false, `Unexpected pictorial emoji in ${rel}`);
   }
 });

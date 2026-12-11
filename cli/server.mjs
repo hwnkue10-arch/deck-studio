@@ -5,7 +5,7 @@ import { compileDeck } from './compiler.mjs';
 import { validateDeck } from './validator.mjs';
 import { formatDiag } from './lib/diagnostics.mjs';
 import { getMime } from './lib/assets.mjs';
-import { addComment, loadComments, updateCommentStatus } from './lib/comments.mjs';
+import { addComment, deleteComment, loadComments, updateComment, updateCommentStatus } from './lib/comments.mjs';
 import { loadManifest } from './lib/manifest.mjs';
 import { deleteSlide, duplicateSlide, newSlide, reorderSlides, scaffoldPlugin, slugifyTitle } from './lib/scaffold.mjs';
 import { openFolder } from './lib/open-browser.mjs';
@@ -118,6 +118,7 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
   let lastResult = null;
   let lastGoodHtml = null;
   let lastBuiltAt = null;
+  let suppressReloadUntil = 0;
   const sseClients = new Set();
 
   async function ensureCompiled() {
@@ -160,7 +161,9 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
       dirty = true;
       const list = Array.from(changedFiles);
       changedFiles.clear();
-      broadcastReload(list);
+      if (Date.now() >= suppressReloadUntil) {
+        broadcastReload(list);
+      }
     }, 120);
   }
 
@@ -184,7 +187,9 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
         dirty = true;
         const list = Array.from(changedFiles);
         changedFiles.clear();
-        broadcastReload(list);
+        if (Date.now() >= suppressReloadUntil) {
+          broadcastReload(list);
+        }
       }
     }, usePoll);
   } else {
@@ -329,12 +334,29 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
             res.end(JSON.stringify({ error: err.message }));
             return;
           }
-          if (!body || typeof body.id !== 'string' || (body.status !== 'open' && body.status !== 'resolved')) {
+          if (!body || typeof body.id !== 'string' || !body.id.trim()) {
             res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-            res.end(JSON.stringify({ error: 'id와 status("open"|"resolved")가 필요합니다.' }));
+            res.end(JSON.stringify({ error: 'id가 필요합니다.' }));
             return;
           }
-          const updated = updateCommentStatus(absRoot, body.id, body.status);
+          const hasStatus = body.status !== undefined;
+          const hasNote = typeof body.note === 'string' && body.note.trim().length > 0;
+          if (!hasStatus && !hasNote) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: 'status("open"|"resolved") 또는 note가 필요합니다.' }));
+            return;
+          }
+          if (hasStatus && body.status !== 'open' && body.status !== 'resolved') {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: 'status는 "open" 또는 "resolved"여야 합니다.' }));
+            return;
+          }
+          const patch = {};
+          if (hasStatus) patch.status = body.status;
+          if (hasNote) patch.note = body.note;
+          if (typeof body.label === 'string') patch.label = body.label;
+          if (Array.isArray(body.studioCards)) patch.studioCards = body.studioCards;
+          const updated = updateComment(absRoot, body.id, patch);
           if (!updated) {
             res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
             res.end(JSON.stringify({ error: `코멘트를 찾을 수 없습니다: ${body.id}` }));
@@ -347,6 +369,35 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
             'Cache-Control': 'no-store',
           });
           res.end(JSON.stringify(updated));
+          return;
+        }
+        if (req.method === 'DELETE') {
+          let body;
+          try {
+            body = await readJsonBody(req);
+          } catch (err) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: err.message }));
+            return;
+          }
+          if (!body || typeof body.id !== 'string' || !body.id.trim()) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: '삭제할 코멘트 id가 필요합니다.' }));
+            return;
+          }
+          const deleted = deleteComment(absRoot, body.id.trim());
+          if (!deleted) {
+            res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: `코멘트를 찾을 수 없습니다: ${body.id}` }));
+            return;
+          }
+          const all = loadComments(absRoot);
+          broadcastEvent('comments', { count: all.comments.length });
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify({ ok: true, deleted }));
           return;
         }
         res.writeHead(405);
@@ -443,12 +494,12 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
       if (pathname === '/__api/plugins/scaffold' && req.method === 'POST') {
         const body = await readJsonBody(req);
         try {
+          suppressReloadUntil = Date.now() + 800;
           const created = scaffoldPlugin(absRoot, {
             name: String(body.name || '').trim(),
             preset: String(body.preset || 'tabs-chart').trim(),
           });
           dirty = true;
-          broadcastReload(['deck.json', created.file]);
           res.writeHead(201, {
             'Content-Type': 'application/json; charset=utf-8',
             'Cache-Control': 'no-store',

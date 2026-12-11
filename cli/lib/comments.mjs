@@ -80,28 +80,64 @@ export function addComment(root, input) {
       h: Math.round(Number(rect.h) || 0),
     },
     text: String(input.text || ''),
+    label: String(input.label || '').trim(),
     note: String(input.note || '').trim(),
     status: 'open',
     createdAt: new Date().toISOString(),
   };
+  if (Array.isArray(input.studioCards) && input.studioCards.length > 0) {
+    entry.studioCards = input.studioCards.map((x) => String(x)).filter(Boolean);
+  }
   data.comments.push(entry);
   saveComments(root, data);
   return entry;
 }
 
 /**
- * Update a comment's status ('open' | 'resolved').
+ * Update a comment's fields ('status', 'note', 'label', 'studioCards').
  */
-export function updateCommentStatus(root, id, status) {
-  if (status !== 'open' && status !== 'resolved') {
-    throw new Error(`유효하지 않은 코멘트 상태입니다: ${status}`);
+export function updateComment(root, id, patch = {}) {
+  if (patch.status !== undefined && patch.status !== 'open' && patch.status !== 'resolved') {
+    throw new Error(`유효하지 않은 코멘트 상태입니다: ${patch.status}`);
   }
   const data = loadComments(root);
   const target = data.comments.find((c) => c.id === id);
   if (!target) return null;
-  target.status = status;
+  if (patch.status !== undefined) {
+    target.status = patch.status;
+  }
+  if (typeof patch.note === 'string' && patch.note.trim()) {
+    target.note = patch.note.trim();
+  }
+  if (typeof patch.label === 'string') {
+    target.label = patch.label.trim();
+  }
+  if (Array.isArray(patch.studioCards)) {
+    const cards = patch.studioCards.map((x) => String(x)).filter(Boolean);
+    if (cards.length > 0) target.studioCards = cards;
+    else delete target.studioCards;
+  }
   saveComments(root, data);
   return target;
+}
+
+/**
+ * Update a comment's status ('open' | 'resolved').
+ */
+export function updateCommentStatus(root, id, status) {
+  return updateComment(root, id, { status });
+}
+
+/**
+ * Delete a comment by ID and persist .deck/comments.json.
+ */
+export function deleteComment(root, id) {
+  const data = loadComments(root);
+  const idx = data.comments.findIndex((c) => c.id === id);
+  if (idx === -1) return null;
+  const [removed] = data.comments.splice(idx, 1);
+  saveComments(root, data);
+  return removed;
 }
 
 /**
@@ -140,6 +176,9 @@ export function formatCommentsForCli(comments) {
         `[${c.id}] (${c.status}) ${c.file} · slideId=${c.slideId} · step=${c.step}`,
         `  selector: ${c.selector} | rect: x=${r.x}, y=${r.y}, w=${r.w}, h=${r.h}`,
       ];
+      if (c.label) {
+        lines.push(`  target: ${c.label}`);
+      }
       if (c.text) {
         lines.push(`  text: "${c.text}"`);
       }

@@ -1,4 +1,4 @@
-<!-- LAYOUT: 60:40 비대칭 + 부유 텔레메트리(.float-callout) | 좌: SVG 실시간 루프 파이프라인 / 우: 3단계 Dim & Hold 카드 -->
+<!-- LAYOUT: 60:40 비대칭 + 부유 텔레메트리(.float-callout) | 좌: 미니 화면 아이콘 3단계 애니메이션 흐름 / 우: 비개발자용 3단계 카드 -->
 <style>
   .wf-grid {
     display: grid;
@@ -20,7 +20,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 21px;
+    font-size: 20px;
     color: var(--muted-on-dark);
   }
   .wf-caption strong {
@@ -58,7 +58,7 @@
     background: var(--surface);
     border: 2px solid var(--line);
     border-radius: 12px;
-    padding: 24px 28px;
+    padding: 22px 26px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -68,6 +68,22 @@
     border-color: var(--accent);
     box-shadow: 0 0 0 4px var(--accent-soft);
   }
+  .wf-step-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .wf-step-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
   .wf-step-tag {
     font-size: 18px;
     font-weight: 700;
@@ -75,7 +91,7 @@
   }
   .wf-card h2 {
     margin: 0;
-    font-size: 27px;
+    font-size: 26px;
     color: var(--ink);
   }
   .wf-card p {
@@ -87,33 +103,36 @@
 </style>
 
 <section data-steps="2">
-  <h1 slot="title">역할을 나눈 <em>단방향 파이프라인</em>으로 소스 오염 없이 제작합니다</h1>
-  <p slot="source">deck-studio 아키텍처 · 브라우저(프리뷰·지시)와 AI 에이전트(파일 편집) 분리 원칙</p>
+  <h1 slot="title">딱 <em>3단계</em> — 화면에서 고르고 붙여넣으면 <em>자동으로 완성</em>됩니다</h1>
+  <p slot="source">deck-studio 기본 사용 흐름 · 코딩 없이 브라우저 클릭과 AI 대화만으로 제작</p>
 
   <div class="safe wf-grid">
     <div class="wf-stage fu" data-s="0">
       <div class="wf-caption">
-        <strong>실시간 단방향 순환 구조</strong>
-        <span>클릭 시 Step 1 → Step 2 경로가 그려집니다</span>
+        <strong>클릭하면 순서대로 불이 들어옵니다</strong>
+        <span>1단계 선택 → 2단계 AI 전달 → 3단계 자동 완성</span>
       </div>
 
-      <svg style="width: 100%; height: 610px" viewBox="0 0 960 560">
-        <path id="wf-bg-loop" class="flow-dash" d="M290 130 H670" stroke="var(--accent-2)" stroke-opacity="0.45" stroke-width="3" fill="none" />
-        <path class="flow-dash" d="M340 435 H160 V190" stroke="var(--ok)" stroke-opacity="0.55" stroke-width="3" fill="none" />
+      <svg style="width: 100%; height: 610px" viewBox="0 0 960 560" aria-label="3단계 사용 흐름 애니메이션 도식">
+        <path id="wf-bg-loop" class="flow-dash" d="M310 140 H650" stroke="var(--accent-2)" stroke-opacity="0.45" stroke-width="3" fill="none" />
+        <path class="flow-dash" d="M320 435 H170 V230" stroke="var(--ok)" stroke-opacity="0.55" stroke-width="3" fill="none" />
 
-        <rect x="30" y="70" width="260" height="120" rx="14" fill="var(--surface-dark-2)" stroke="var(--accent-2)" stroke-width="2.5" />
-        <circle class="pulse-ring" cx="62" cy="96" r="10" fill="none" stroke="var(--ok)" stroke-width="2" />
-        <circle cx="62" cy="96" r="5" fill="var(--ok)" />
-        <text x="166" y="122" text-anchor="middle" fill="var(--accent-2)" font-size="22" font-weight="700">1. 홈 &amp; 뷰어</text>
-        <text x="160" y="156" text-anchor="middle" fill="var(--ink-on-dark)" font-size="19">테마 조합 · 지시 복사</text>
+        <!-- Node 1: Mini slide window -->
+        <rect x="30" y="56" width="280" height="168" rx="14" fill="var(--surface-dark-2)" stroke="var(--accent-2)" stroke-width="2.5" />
+        <rect x="52" y="76" width="108" height="70" rx="8" fill="var(--surface-dark)" stroke="var(--line-dark)" stroke-width="1.5" />
+        <circle class="pulse-ring" cx="132" cy="108" r="14" fill="none" stroke="var(--hot)" stroke-width="2.5" />
+        <circle cx="132" cy="108" r="8" fill="var(--hot)" />
+        <rect x="172" y="84" width="116" height="32" rx="8" fill="var(--accent)" />
 
-        <rect x="670" y="70" width="260" height="120" rx="14" fill="var(--surface-dark-2)" stroke="var(--accent)" stroke-width="2.5" />
-        <text x="800" y="122" text-anchor="middle" fill="var(--accent-2)" font-size="22" font-weight="700">2. AI 에이전트</text>
-        <text x="800" y="156" text-anchor="middle" fill="var(--ink-on-dark)" font-size="19">지정 파일 편집 + 검증</text>
+        <!-- Node 2: AI Chat window -->
+        <rect x="650" y="56" width="280" height="168" rx="14" fill="var(--surface-dark-2)" stroke="var(--accent)" stroke-width="2.5" />
+        <rect x="676" y="78" width="228" height="44" rx="10" fill="var(--surface-dark)" stroke="var(--accent-2)" stroke-width="1.5" />
+        <rect x="738" y="132" width="104" height="30" rx="8" fill="var(--accent-soft)" stroke="var(--accent-2)" stroke-width="1.5" />
 
-        <rect x="340" y="370" width="280" height="130" rx="14" fill="var(--surface-dark-2)" stroke="var(--warn)" stroke-width="2.5" />
-        <text x="480" y="424" text-anchor="middle" fill="var(--warn)" font-size="22" font-weight="700">3. 실시간 반영 &amp; 빌드</text>
-        <text x="480" y="460" text-anchor="middle" fill="var(--ink-on-dark)" font-size="19">SSE 리로드 → dist/deck.html</text>
+        <!-- Node 3: Updated deck + HTML file -->
+        <rect x="320" y="356" width="320" height="156" rx="14" fill="var(--surface-dark-2)" stroke="var(--warn)" stroke-width="2.5" />
+        <rect x="346" y="378" width="84" height="62" rx="8" fill="var(--surface-dark)" stroke="var(--ok)" stroke-width="2" />
+        <polyline points="372,409 384,421 406,396" fill="none" stroke="var(--ok)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
 
         <g class="mvg">
           <circle r="7" fill="var(--accent-2)">
@@ -123,48 +142,85 @@
           </circle>
         </g>
 
-        <path class="dr-halo fi" data-s="1" d="M290 130 H646" stroke-width="14" />
-        <path id="wf-route-1" class="dr" data-s="1" pathLength="1" d="M290 130 H646" stroke="var(--accent)" stroke-width="8" fill="none" />
-        <path class="cm-loop" data-for-dr="wf-route-1" data-s="1" pathLength="1" d="M290 130 H646" stroke="var(--accent-2)" stroke-width="8" fill="none" />
-        <polygon class="arr" data-for-dr="wf-route-1" data-s="1" points="646,116 670,130 646,144" fill="var(--accent-2)" />
+        <!-- Step 1 route -->
+        <path class="dr-halo fi" data-s="1" d="M310 140 H626" stroke-width="14" />
+        <path id="wf-route-1" class="dr" data-s="1" pathLength="1" d="M310 140 H626" stroke="var(--accent)" stroke-width="8" fill="none" />
+        <path class="cm-loop" data-for-dr="wf-route-1" data-s="1" pathLength="1" d="M310 140 H626" stroke="var(--accent-2)" stroke-width="8" fill="none" />
+        <polygon class="arr" data-for-dr="wf-route-1" data-s="1" points="626,126 650,140 626,154" fill="var(--accent-2)" />
         <g class="after-dr" data-after-dr="wf-route-1" data-s="1">
-          <rect x="370" y="54" width="220" height="44" rx="8" fill="var(--accent)" />
-          <text x="480" y="83" text-anchor="middle" fill="var(--ink-on-dark)" font-size="19" font-weight="700">지정 슬라이드 전달</text>
+          <rect x="374" y="60" width="212" height="44" rx="8" fill="var(--accent)" />
         </g>
 
-        <path class="dr-halo fi" data-s="2" d="M800 190 V435 H644" stroke-width="13" />
-        <path id="wf-route-2" class="dr" data-s="2" pathLength="1" d="M800 190 V435 H644" stroke="var(--hot)" stroke-width="7" fill="none" />
-        <path class="cm-loop" data-for-dr="wf-route-2" data-s="2" pathLength="1" d="M800 190 V435 H644" stroke="var(--warn)" stroke-width="7" fill="none" />
-        <polygon class="arr" data-for-dr="wf-route-2" data-s="2" points="644,421 620,435 644,449" fill="var(--warn)" />
+        <!-- Step 2 route -->
+        <path class="dr-halo fi" data-s="2" d="M790 224 V435 H664" stroke-width="13" />
+        <path id="wf-route-2" class="dr" data-s="2" pathLength="1" d="M790 224 V435 H664" stroke="var(--hot)" stroke-width="7" fill="none" />
+        <path class="cm-loop" data-for-dr="wf-route-2" data-s="2" pathLength="1" d="M790 224 V435 H664" stroke="var(--warn)" stroke-width="7" fill="none" />
+        <polygon class="arr" data-for-dr="wf-route-2" data-s="2" points="664,421 640,435 664,449" fill="var(--warn)" />
         <g class="after-dr" data-after-dr="wf-route-2" data-s="2">
-          <rect x="692" y="292" width="216" height="44" rx="8" fill="var(--hot)" />
-          <text x="800" y="321" text-anchor="middle" fill="var(--ink-on-dark)" font-size="19" font-weight="700">상태 보존 SSE 리로드</text>
+          <rect x="684" y="294" width="214" height="44" rx="8" fill="var(--hot)" />
         </g>
 
-        <text x="175" y="320" fill="var(--ok)" font-size="18" font-weight="700">0.2초 프리뷰 갱신</text>
+        <!-- All SVG text painted last (W19) -->
+        <text x="230" y="106" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">지시 복사</text>
+        <text x="170" y="178" text-anchor="middle" fill="var(--accent-2)" font-size="21" font-weight="700">1. 화면에서 고르기</text>
+        <text x="170" y="206" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">핀 찍기 + 카드 선택</text>
+
+        <text x="790" y="106" text-anchor="middle" fill="var(--accent-2)" font-size="18" font-weight="700">AI 채팅창</text>
+        <text x="790" y="153" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">Ctrl + V</text>
+        <text x="790" y="198" text-anchor="middle" fill="var(--ink-on-dark)" font-size="20" font-weight="700">2. 그대로 붙여넣기</text>
+
+        <text x="526" y="405" text-anchor="middle" fill="var(--warn)" font-size="21" font-weight="700">3. 자동 완성 &amp; 저장</text>
+        <text x="526" y="434" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">화면 즉시 변경 → 파일 1개</text>
+        <text x="480" y="482" text-anchor="middle" fill="var(--ok)" font-size="18" font-weight="700">deck.html 완성</text>
+
+        <g class="after-dr" data-after-dr="wf-route-1" data-s="1">
+          <text x="480" y="89" text-anchor="middle" fill="var(--ink-on-dark)" font-size="19" font-weight="700">고칠 장표만 전달</text>
+        </g>
+        <g class="after-dr" data-after-dr="wf-route-2" data-s="2">
+          <text x="791" y="323" text-anchor="middle" fill="var(--ink-on-dark)" font-size="19" font-weight="700">저장 즉시 화면 반영</text>
+        </g>
+
+        <text x="180" y="330" text-anchor="middle" fill="var(--ok)" font-size="19" font-weight="700">바로 눈으로 확인</text>
       </svg>
 
       <div class="float-callout wf-float fu" data-s="0" style="--d: 180ms">
         <strong class="num" data-count="0.2" data-dec="1">0.2</strong>
-        <span>초 SSE 반영<br />원본 HTML 무오염</span>
+        <span>초 만에 화면 반영<br />다른 장표는 그대로 안전</span>
       </div>
     </div>
 
     <div class="wf-cards">
       <article class="wf-card fu" data-s="0" data-hi="0" data-dim="1-2">
-        <span class="wf-step-tag">STEP 0 · 출발점</span>
-        <h2>홈에서 테마 잡고 뷰어 열기</h2>
-        <p>Color Hunt·이미지로 팔레트를 맞추면 파생 다크·틴트 변수까지 자동 생성됩니다.</p>
+        <div class="wf-step-head">
+          <span class="wf-step-ico" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="9.5" cy="10" r="1.5" fill="currentColor"/><circle cx="14.5" cy="10" r="1.5" fill="currentColor"/><circle cx="12" cy="14.5" r="1.5" fill="currentColor"/></svg>
+          </span>
+          <span class="wf-step-tag">STEP 0 · 색 고르기</span>
+        </div>
+        <h2>홈에서 색만 고르면 준비 끝</h2>
+        <p>사진이나 색 링크를 넣으면 발표 전체 분위기가 자동으로 맞춰집니다.</p>
       </article>
+
       <article class="wf-card fu" data-s="0" data-hi="1" data-dim="0,2">
-        <span class="wf-step-tag">STEP 1 · AI 정밀 지시</span>
-        <h2>대상 페이지 잠그고 지시 복사</h2>
-        <p>지정한 슬라이드 파일명과 코멘트를 묶어 다른 장표가 망가지지 않게 전달합니다.</p>
+        <div class="wf-step-head">
+          <span class="wf-step-ico" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+          </span>
+          <span class="wf-step-tag">STEP 1 · 찍고 복사</span>
+        </div>
+        <h2>바꿀 곳 찍고 카드 골라 복사</h2>
+        <p>고칠 위치에 핀을 찍고 201종 카드에서 효과를 골라 복사합니다.</p>
       </article>
+
       <article class="wf-card fu" data-s="0" data-hi="2" data-dim="0-1">
-        <span class="wf-step-tag">STEP 2 · 자동 반영 &amp; 빌드</span>
-        <h2>저장 즉시 리로드, 끝엔 HTML 저장</h2>
-        <p>수정이 끝나면 보고 있던 장표·스텝 그대로 갱신되고 단일 HTML로 저장합니다.</p>
+        <div class="wf-step-head">
+          <span class="wf-step-ico" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span class="wf-step-tag">STEP 2 · 붙여넣기 끝</span>
+        </div>
+        <h2>AI에 붙여넣으면 바로 반영</h2>
+        <p>화면이 알아서 바뀌고, 다 끝나면 파일 1개로 저장합니다.</p>
       </article>
     </div>
   </div>
@@ -172,9 +228,9 @@
 
 <template class="slide-note">
 말할 것
-deck-studio는 브라우저에서 DOM을 직접 뜯어고쳐 저장하지 않는 대신, 사람은 의도와 위치만 정확히 짚고 AI가 소스 파일을 고치는 단방향 파이프라인입니다.
-우측 아래에 걸쳐 떠 있는 카드(.float-callout)처럼 프레임 경계를 깨는 입체 레이어도 기본 CSS 유틸리티로 바로 쓸 수 있습니다.
+사용법은 아주 단순합니다. 사람은 화면에서 원하는 색과 위치를 고르고, AI 채팅창에 그대로 붙여넣기만 하면 됩니다.
+고치겠다고 고른 페이지만 수정되므로 다른 페이지가 망가질 걱정이 없습니다.
 
 질문 대비
-모든 다크 서피스 색상이 var(--surface-dark)와 var(--accent-2)에 묶여 있어 어떤 테마를 입혀도 도식 색상이 조화롭게 따라옵니다.
+AI가 수정을 저장하면 브라우저 화면이 새로고침 없이 0.2초 만에 자동으로 바뀝니다.
 </template>

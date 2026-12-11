@@ -1,13 +1,13 @@
-<!-- LAYOUT: 좌측 실물 스튜디오 목업 UI + 우측 프롬프트 잠금 미리보기 & 하단 4-KPI 카운트업 스트립 -->
+<!-- LAYOUT: 좌측 실물 스튜디오 목업 + 라이브 4종 미니 애니메이션 카드 / 우측 3단계 시각 가이드 & 하단 4-KPI 스트립 -->
 <style>
   .ps-demo-wrap {
     display: grid;
-    grid-template-rows: 1fr 204px;
-    gap: 26px;
+    grid-template-rows: 1fr 188px;
+    gap: 24px;
   }
   .ps-top-cols {
     display: grid;
-    grid-template-columns: 1.05fr 1fr;
+    grid-template-columns: 1.08fr 1fr;
     gap: 28px;
   }
   .ps-mock-ui {
@@ -15,21 +15,26 @@
     color: var(--ink-on-dark);
     border: 1.5px solid var(--line-dark);
     border-radius: 14px;
-    padding: 26px 30px;
+    padding: 22px 26px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
+  }
+  .ps-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
   .ps-scope-mock {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    gap: 8px;
   }
   .ps-sc-btn {
-    padding: 10px 12px;
+    padding: 8px 10px;
     border-radius: 8px;
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 700;
     text-align: center;
     background: var(--surface-dark-2);
@@ -41,40 +46,154 @@
     border-color: var(--accent-2);
     color: var(--accent-2);
   }
-  .ps-cmt-mock {
+  .ps-pin-banner {
     background: var(--surface-dark-2);
-    border: 1px solid var(--line-dark);
+    border: 1.5px solid var(--hot);
     border-radius: 10px;
-    padding: 14px 18px;
+    padding: 10px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    font-size: 19px;
+    font-size: 18px;
+    font-weight: 700;
   }
-  .ps-pin-chip {
+  .ps-pin-left {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 4px 12px;
-    border-radius: 999px;
+    gap: 10px;
+    color: var(--ink-on-dark);
+  }
+  .ps-pin-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
     background: var(--hot);
     color: var(--ink-on-dark);
-    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ps-mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .ps-mtab {
+    padding: 7px 6px;
+    border-radius: 7px;
     font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    background: var(--surface-dark-2);
+    border: 1px solid var(--line-dark);
+    color: var(--muted-on-dark);
+    white-space: nowrap;
+  }
+  .ps-mtab.on {
+    background: var(--accent);
+    border-color: var(--accent-2);
+    color: var(--ink-on-dark);
+  }
+  .ps-mini-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .ps-mini-card {
+    background: var(--surface-dark-2);
+    border: 1px solid var(--line-dark);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ps-mini-card.sel {
+    border-color: var(--accent-2);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .ps-mini-stage {
+    height: 46px;
+    border-radius: 7px;
+    background: var(--surface-dark);
+    border: 1px solid var(--line-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .ps-mini-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink-on-dark);
+  }
+  .demo-reveal-bar {
+    width: 110px;
+    height: 10px;
+    border-radius: 5px;
+    background: var(--accent-2);
+    animation: demo-mask-bar 2.8s ease-in-out infinite;
+  }
+  @keyframes demo-mask-bar {
+    0%, 15% { transform: translateY(20px); opacity: 0.2; }
+    45%, 80% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(20px); opacity: 0.2; }
+  }
+  .demo-aurora-box {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 50%, var(--accent-2), transparent 65%), radial-gradient(circle at 75% 50%, var(--accent), transparent 65%);
+    opacity: 0.55;
+    animation: demo-aurora-move 3.4s ease-in-out infinite alternate;
+  }
+  @keyframes demo-aurora-move {
+    from { transform: translateX(-14%); }
+    to { transform: translateX(14%); }
+  }
+  .demo-spring-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--ok);
+    animation: demo-spring-slide 2.4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+  }
+  @keyframes demo-spring-slide {
+    from { transform: translateX(-46px); }
+    to { transform: translateX(46px); }
+  }
+  .ps-foot-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .ps-fbtn {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    background: var(--hot);
+    color: var(--ink-on-dark);
+  }
+  .ps-fbtn.blue {
+    background: var(--accent);
   }
   .ps-preview-card {
     background: var(--surface);
     border: 1.5px solid var(--line);
     border-radius: 14px;
-    padding: 26px 30px;
+    padding: 24px 28px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 14px;
   }
   .ps-preview-card h2 {
-    margin: 0;
+    margin: 6px 0 0;
     font-size: 28px;
     color: var(--ink);
   }
@@ -83,10 +202,9 @@
     color: var(--ink-on-dark);
     border: 1px solid var(--line-dark);
     border-radius: 10px;
-    padding: 18px 20px;
-    font-family: var(--mono);
+    padding: 16px 20px;
     font-size: 18px;
-    line-height: 1.5;
+    line-height: 1.55;
   }
   .kpi-strip {
     display: grid;
@@ -97,14 +215,14 @@
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 12px;
-    padding: 22px 26px;
+    padding: 20px 24px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
   }
   .kpi-num {
-    font-size: 58px;
+    font-size: 54px;
     font-weight: 800;
     line-height: 1;
     color: var(--accent);
@@ -121,15 +239,15 @@
 </style>
 
 <section data-steps="1">
-  <h1 slot="title"><em>페이지 지정 · 코멘트 연동</em>부터 <em>플러그인 생성</em>까지 스튜디오에서 조합합니다</h1>
-  <p slot="source">상단 바 [수정 지시 복사] 버튼 · ★ 즐겨찾기(localStorage) · 165종 호버 카드 &amp; 인터랙션 생성기</p>
+  <h1 slot="title">원하는 곳을 <em>핀으로 찍고</em>, <em>201종 카드</em>에서 골라 AI에 지시하세요</h1>
+  <p slot="source">상단 바 [수정 지시 복사] · 4개 탭(즐겨찾기 · 빠른 의도 · 세부 도감 · 코멘트) · 실시간 움직임 미리보기</p>
 
   <div class="safe ps-demo-wrap">
     <div class="ps-top-cols">
       <div class="ps-mock-ui fu" data-s="0">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong style="font-size:24px;color:var(--accent-2)">AI 수정 지시 스튜디오 제어부</strong>
-          <span style="font-size:18px;color:var(--ok);font-weight:700">★ 즐겨찾기 · 미리보기</span>
+        <div class="ps-head-row">
+          <strong style="font-size:22px;color:var(--accent-2)">AI 수정 지시 스튜디오 화면</strong>
+          <span style="font-size:18px;color:var(--ok);font-weight:700">미리보고 바로 선택</span>
         </div>
 
         <div class="ps-scope-mock">
@@ -138,53 +256,116 @@
           <div class="ps-sc-btn">전체 덱 구성</div>
         </div>
 
-        <svg style="width:100%;height:120px" viewBox="0 0 720 110">
-          <rect x="8" y="18" width="200" height="72" rx="10" fill="var(--surface-dark-2)" stroke="var(--accent-2)" stroke-width="2" />
-          <text x="108" y="61" text-anchor="middle" fill="var(--ink-on-dark)" font-size="19" font-weight="700">☆ 카드 + 코멘트</text>
-          <path class="flow-dash" d="M214 54 H478" stroke="var(--accent-2)" stroke-width="3" fill="none" />
-          <polygon points="474,44 494,54 474,64" fill="var(--accent-2)" />
-          <rect x="502" y="18" width="210" height="72" rx="10" fill="var(--surface-dark-2)" stroke="var(--ok)" stroke-width="2" />
-          <text x="607" y="61" text-anchor="middle" fill="var(--ok)" font-size="19" font-weight="700">프롬프트 잠금</text>
-        </svg>
+        <div class="ps-pin-banner">
+          <span class="ps-pin-left">
+            <span class="ps-pin-dot" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>
+            </span>
+            <span>핀 지정됨: 우측 그래프 영역</span>
+          </span>
+          <span style="font-size:18px;color:var(--accent-2)">자동 연결</span>
+        </div>
 
-        <div class="ps-cmt-mock">
-          <span class="ps-pin-chip">+ 핀 코멘트 찍기</span>
-          <span>대상 페이지만 / 전체 코멘트 체크 선택 연동</span>
+        <div class="ps-mode-tabs">
+          <div class="ps-mtab">즐겨찾기</div>
+          <div class="ps-mtab">빠른 의도</div>
+          <div class="ps-mtab on">세부 도감</div>
+          <div class="ps-mtab">코멘트 (2)</div>
+        </div>
+
+        <div class="ps-mini-cards">
+          <div class="ps-mini-card sel">
+            <div class="ps-mini-stage"><div class="demo-reveal-bar"></div></div>
+            <div class="ps-mini-title">텍스트 리빌 효과</div>
+          </div>
+          <div class="ps-mini-card">
+            <div class="ps-mini-stage"><div class="demo-aurora-box"></div></div>
+            <div class="ps-mini-title">오로라 배경 분위기</div>
+          </div>
+          <div class="ps-mini-card">
+            <div class="ps-mini-stage">
+              <svg width="130" height="36" viewBox="0 0 130 36" aria-hidden="true">
+                <polyline points="10,28 48,18 86,22 120,8" fill="none" stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round" />
+                <circle cx="120" cy="8" r="4.5" fill="var(--ok)" />
+              </svg>
+            </div>
+            <div class="ps-mini-title">흐르는 추세선 차트</div>
+          </div>
+          <div class="ps-mini-card">
+            <div class="ps-mini-stage"><div class="demo-spring-dot"></div></div>
+            <div class="ps-mini-title">탄성 스프링 모션</div>
+          </div>
+        </div>
+
+        <div class="ps-foot-btns">
+          <div class="ps-fbtn">이 위치에 코멘트 남기기</div>
+          <div class="ps-fbtn blue">지시문 복사</div>
         </div>
       </div>
 
       <div class="ps-preview-card fu" data-s="1">
         <div>
-          <span style="font-size:18px;font-weight:700;color:var(--accent)">STEP 1 · 복사되는 실제 지시문 구조</span>
-          <h2 style="margin-top:8px">타 슬라이드 수정을 원천 차단</h2>
+          <span style="font-size:18px;font-weight:700;color:var(--accent)">STEP 1 · 클릭 3번으로 AI 지시 완료</span>
+          <h2>이렇게 고르면 그대로 전달됩니다</h2>
         </div>
 
-        <div class="ps-code-out">[수정 대상 페이지 — 아래 지정 파일만 수정]<br />- #4 "페이지 지정" -&gt; slides/prompt-studio.html<br />[원하는 표현] 1. [HTML 지속 모션] 2. [의미 4색]<br />[연동 코멘트] [c_0001] 우측 차트에 인터랙션 추가</div>
+        <svg style="width:100%;height:210px" viewBox="0 0 680 200" aria-label="핀 찍기에서 지시 복사까지 3단계 그림">
+          <rect x="10" y="20" width="186" height="156" rx="12" fill="var(--surface-tint)" stroke="var(--hot)" stroke-width="2" />
+          <rect x="247" y="20" width="186" height="156" rx="12" fill="var(--surface-tint)" stroke="var(--accent)" stroke-width="2" />
+          <rect x="484" y="20" width="186" height="156" rx="12" fill="var(--surface-dark)" stroke="var(--ok)" stroke-width="2" />
 
-        <div style="font-size:19px;color:var(--muted)">인터랙션 도구 탭에서 <strong>+ 도구 생성</strong>을 누르면 플러그인 파일까지 1클릭 생성됩니다.</div>
+          <path class="flow-dash" d="M200 98 H238" stroke="var(--accent)" stroke-width="3" fill="none" />
+          <polygon points="234,90 247,98 234,106" fill="var(--accent)" />
+          <path class="flow-dash" d="M437 98 H475" stroke="var(--ok)" stroke-width="3" fill="none" />
+          <polygon points="471,90 484,98 471,106" fill="var(--ok)" />
+
+          <circle class="pulse-ring" cx="103" cy="72" r="16" fill="none" stroke="var(--hot)" stroke-width="2.5" />
+          <circle cx="103" cy="72" r="10" fill="var(--hot)" />
+
+          <rect x="275" y="48" width="130" height="44" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
+          <polyline points="558,72 572,86 598,58" fill="none" stroke="var(--ok)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+
+          <!-- Text painted last (W19) -->
+          <text x="103" y="126" text-anchor="middle" fill="var(--ink)" font-size="19" font-weight="700">1. 핀으로 콕 지정</text>
+          <text x="103" y="152" text-anchor="middle" fill="var(--muted)" font-size="18">고칠 곳 선택</text>
+
+          <text x="340" y="77" text-anchor="middle" fill="var(--accent)" font-size="18" font-weight="700">카드 고르기</text>
+          <text x="340" y="126" text-anchor="middle" fill="var(--ink)" font-size="19" font-weight="700">2. 코멘트 저장</text>
+          <text x="340" y="152" text-anchor="middle" fill="var(--muted)" font-size="18">지시 자동 첨부</text>
+
+          <text x="577" y="126" text-anchor="middle" fill="var(--ok)" font-size="19" font-weight="700">3. 복사 → 붙여넣기</text>
+          <text x="577" y="152" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">AI가 화면 수정</text>
+        </svg>
+
+        <div class="ps-code-out">
+          <strong style="color:var(--accent-2)">실제 복사되는 요청 예시</strong><br />
+          - 수정 페이지: #4번 장표만 수정 (다른 장표 보존)<br />
+          - 지정 위치: 우측 그래프 영역 (핀 메모 포함)<br />
+          - 원하는 효과: [텍스트 리빌] + [탄성 스프링 모션]
+        </div>
       </div>
     </div>
 
     <div class="kpi-strip fu" data-s="0" style="--d: 120ms">
       <div class="kpi-box">
-        <div class="kpi-num num" data-count="165">165</div>
-        <div class="kpi-label">총 호버 표현 카드</div>
-        <div class="kpi-sub">전체 6 + 의도 30 + 도감 129</div>
+        <div class="kpi-num num" data-count="201">201</div>
+        <div class="kpi-label">움직이는 표현 카드</div>
+        <div class="kpi-sub">전체 6 · 의도 33 · 도감 162</div>
       </div>
       <div class="kpi-box">
-        <div class="kpi-num num" style="color:var(--ok)" data-count="12">12</div>
-        <div class="kpi-label">인터랙션 도구 카드</div>
-        <div class="kpi-sub">탭 · 계산기 · 필터 + 1클릭 생성</div>
+        <div class="kpi-num num" style="color:var(--ok)" data-count="15">15</div>
+        <div class="kpi-label">직접 누르는 위젯</div>
+        <div class="kpi-sub">탭 · 계산기 · 전후 슬라이더</div>
       </div>
       <div class="kpi-box">
-        <div class="kpi-num num" style="color:var(--hot)" data-count="18">18</div>
-        <div class="kpi-label">HTML 지속 모션</div>
-        <div class="kpi-sub">PPT 불가 SVG · CSS 연출</div>
+        <div class="kpi-num num" style="color:var(--hot)" data-count="24">24</div>
+        <div class="kpi-label">지속 모션 · 배경</div>
+        <div class="kpi-sub">오로라 · 빛 흐름 · 글자 연출</div>
       </div>
       <div class="kpi-box">
-        <div class="kpi-num num" style="color:var(--warn)" data-count="0">0</div>
-        <div class="kpi-label">외부 npm 의존성</div>
-        <div class="kpi-sub">Node.js v20+ 순수 ESM</div>
+        <div class="kpi-num num" style="color:var(--warn)" data-count="1">1</div>
+        <div class="kpi-label">저장되는 HTML 파일</div>
+        <div class="kpi-sub">별도 프로그램 설치 불필요</div>
       </div>
     </div>
   </div>
@@ -192,10 +373,9 @@
 
 <template class="slide-note">
 말할 것
-프롬프트 스튜디오에서 가장 중요한 점은 '내가 보고 있는 페이지만 정확히 고치게 만드는 것'입니다.
-현재 페이지·페이지 선택·전체 덱 3가지 모드를 고르면 복사되는 프롬프트 맨 위에 수정 허용 파일명이 잠깁니다.
-또한 인터랙션 도구 탭에서는 버튼을 한 번 눌러 실제 작동하는 JS 플러그인 뼈대를 바로 만들 수 있습니다.
+오른쪽 상단 [수정 지시 복사]를 누르면 열리는 스튜디오에는 총 201종의 표현 카드가 움직이는 미리보기와 함께 정리되어 있습니다.
+고치고 싶은 위치에 핀을 찍어 두면, 카드를 고른 뒤 [이 위치에 코멘트 남기기]나 [지시문 복사] 한 번으로 정확한 위치와 효과가 함께 전달됩니다.
 
 질문 대비
-하단 4개 지표는 data-count로 진입 시 숫자가 카운트업되며 ?still 캡처 모드에서는 즉시 158, 12, 18, 0 최종값이 출력됩니다.
+맨 오른쪽 [코멘트] 탭에서 화면에 남겨 둔 메모를 모아 보고 한 번에 복사하거나 완료·삭제할 수 있습니다.
 </template>

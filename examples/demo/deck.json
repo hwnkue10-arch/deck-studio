@@ -44,42 +44,42 @@
       "id": "workflow",
       "file": "slides/workflow.html",
       "chapter": "원리",
-      "title": "단방향 작업 흐름",
+      "title": "3단계 사용 흐름",
       "transition": "zoom"
     },
     {
       "id": "theme-hub",
       "file": "slides/theme-hub.html",
       "chapter": "테마",
-      "title": "외부 팔레트·테마 어댑터",
+      "title": "색상·분위기 자동 맞춤",
       "transition": "slide"
     },
     {
       "id": "prompt-studio",
       "file": "slides/prompt-studio.html",
       "chapter": "스튜디오",
-      "title": "페이지 지정 · 코멘트 & 165종 스튜디오",
+      "title": "핀 찍기 · 201종 AI 스튜디오",
       "transition": "lift"
     },
     {
       "id": "visual-power",
       "file": "slides/visual-power.html",
       "chapter": "인터랙션",
-      "title": "실시간 인터랙션 · 차트 플레이그라운드",
+      "title": "직접 눌러보는 인터랙션 화면",
       "transition": "slide"
     },
     {
       "id": "inspector-tools",
       "file": "slides/inspector-tools.html",
-      "chapter": "인스펙터",
-      "title": "스포트라이트 · Alt+클릭 · 코멘트",
+      "chapter": "점검",
+      "title": "코멘트 · 돋보기 · 자동 점검",
       "transition": "wipe"
     },
     {
       "id": "shortcuts-build",
       "file": "slides/shortcuts-build.html",
-      "chapter": "빌드",
-      "title": "단축키 & 단일 HTML 저장",
+      "chapter": "공유",
+      "title": "발표 단축키 & 파일 1개 저장",
       "transition": "lift"
     },
     {
