@@ -2202,38 +2202,38 @@
     {
       id: 'bg-beams',
       category: 'backdrop',
-      title: '빛 빔 레이어',
+      title: '그리드 빛 빔 배경',
       tag: '.bg-beams',
-      desc: '대각선 방향으로 스며드는 기하학 빛줄기(Beams) 배경',
+      desc: '어두운 격자 선을 따라 가로·세로로 스치는 네온 빛 빔(Beams) 배경',
       thumbHtml:
         '<div class="ps-scn ps-anim-beams">' +
-        '  <div class="ps-bm-ray r1"></div><div class="ps-bm-ray r2"></div><div class="ps-bm-ray r3"></div>' +
+        '  <div class="ps-bm-ray h1"></div><div class="ps-bm-ray h2"></div><div class="ps-bm-ray v1"></div>' +
         '</div>',
-      prompt: '표지나 핵심 메시지 장표 배경에 runtime/base.css의 <div class="bg-beams"></div>를 배치해 대각선 빛줄기로 시선을 중앙으로 모아줘.',
+      prompt: '표지나 핵심 메시지 장표 배경에 runtime/base.css의 <div class="bg-beams"></div>를 배치해 어두운 격자 선 위를 가르는 네온 빛줄기로 세련된 깊이감을 만들어줘.',
     },
     {
       id: 'bg-blob',
       category: 'backdrop',
       title: '유기적 블롭 형태',
       tag: '.bg-blob',
-      desc: '부드럽게 일렁이는 반투명 유기체 실루엣이 여백을 채움',
+      desc: '부드럽게 일렁이는 2중 반투명 유기체 실루엣이 여백을 채움',
       thumbHtml:
         '<div class="ps-scn ps-anim-blob">' +
-        '  <div class="ps-blb-shape"></div>' +
+        '  <div class="ps-blb-shape a"></div><div class="ps-blb-shape b"></div>' +
         '</div>',
-      prompt: '빈 여백이나 우측 상단 코너 배경에 runtime/base.css의 <div class="bg-blob"></div>를 배치해 부드럽게 형태가 변하는 유기적 포인트를 더해줘.',
+      prompt: '빈 여백이나 우측 상단 코너 배경에 runtime/base.css의 <div class="bg-blob"></div>를 배치해 부드럽게 형태가 변하는 2중 유기적 포인트를 더해줘.',
     },
     {
       id: 'bg-glow-orb',
       category: 'backdrop',
       title: '글로우 오브 포인트',
       tag: '.bg-glow-orb',
-      desc: '핵심 시각 자료 뒤에서 은은히 발광하는 원형 라이트 오브',
+      desc: '핵심 시각 자료 뒤에서 은은히 발광하는 듀얼 라이트 오브',
       thumbHtml:
         '<div class="ps-scn ps-anim-orb">' +
-        '  <div class="ps-orb-core"></div><div class="ps-orb-card"></div>' +
+        '  <div class="ps-orb-core a"></div><div class="ps-orb-core b"></div>' +
         '</div>',
-      prompt: '강조 카드나 제품/다이어그램 뒤 배경에 runtime/base.css의 <div class="bg-glow-orb"></div>를 배치해 집중 조명 효과를 만들어줘.',
+      prompt: '강조 카드나 제품/다이어그램 뒤 배경에 runtime/base.css의 <div class="bg-glow-orb"></div>를 배치해 듀얼 집중 조명 효과를 만들어줘.',
     },
     {
       id: 'bg-starfield-particles',
@@ -3491,13 +3491,13 @@
       '@keyframes dsPsMeshA{from{transform:translate(0,0) scale(.95)}to{transform:translate(30px,14px) scale(1.18)}}',
       '@keyframes dsPsMeshB{from{transform:translate(0,0) scale(1.05)}to{transform:translate(-28px,-14px) scale(.92)}}',
 
-      '.ps-au-band{position:absolute;inset:14px -18px;border-radius:999px;filter:blur(10px);opacity:.6;}',
-      '.ps-au-band.a{background:linear-gradient(90deg,#1D4FBF,#38BDF8,#22C55E);transform:rotate(-8deg);}',
-      '.ps-au-band.b{inset:24px -18px 8px;background:linear-gradient(90deg,#8B5CF6,#38BDF8,#0EA5E9);opacity:.45;transform:rotate(6deg);}',
+      '.ps-au-band{position:absolute;inset:2px -12px 16px;border-radius:999px;filter:blur(9px);opacity:.72;}',
+      '.ps-au-band.a{background:linear-gradient(105deg,transparent 8%,#22C55E 28%,#38BDF8 52%,transparent 76%);transform:skewY(-6deg);}',
+      '.ps-au-band.b{inset:8px -12px 10px;background:linear-gradient(75deg,transparent 24%,#8B5CF6 48%,#38BDF8 74%,transparent 92%);opacity:.56;transform:skewY(5deg);}',
       '.ps-card:hover .ps-au-band.a,.ps-card.selected .ps-au-band.a{animation:dsPsAuroraA 2s ease-in-out infinite alternate;}',
       '.ps-card:hover .ps-au-band.b,.ps-card.selected .ps-au-band.b{animation:dsPsAuroraB 2.2s ease-in-out infinite alternate;}',
-      '@keyframes dsPsAuroraA{from{transform:translateX(-14px) rotate(-8deg) scaleY(.9)}to{transform:translateX(14px) rotate(-4deg) scaleY(1.22)}}',
-      '@keyframes dsPsAuroraB{from{transform:translateX(12px) rotate(6deg)}to{transform:translateX(-12px) rotate(2deg)}}',
+      '@keyframes dsPsAuroraA{from{transform:translateX(-12px) skewY(-6deg) scaleY(.92)}to{transform:translateX(12px) skewY(-2deg) scaleY(1.14)}}',
+      '@keyframes dsPsAuroraB{from{transform:translateX(10px) skewY(5deg)}to{transform:translateX(-10px) skewY(2deg)}}',
 
       '.ps-anim-grain{font-size:11px;font-weight:800;letter-spacing:.16em;color:#CBD5E1;}',
       '.ps-gr-noise{position:absolute;inset:-12px;background-image:radial-gradient(#94A3B8 1px,transparent 1px),radial-gradient(#38BDF8 1px,transparent 1px);background-size:7px 7px,11px 11px;background-position:0 0,3px 4px;opacity:.28;}',
@@ -3509,20 +3509,31 @@
       '.ps-dg-glow{position:absolute;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,0.48),transparent 70%);left:24%;top:18%;pointer-events:none;}',
       '.ps-card:hover .ps-dg-glow,.ps-card.selected .ps-dg-glow{animation:dsPsSpotMove 1.6s ease-in-out infinite alternate;}',
 
-      '.ps-bm-ray{position:absolute;top:-24%;bottom:-24%;width:18px;background:linear-gradient(90deg,transparent,rgba(56,189,248,0.46),transparent);transform:rotate(24deg);}',
-      '.ps-bm-ray.r1{left:22%;}.ps-bm-ray.r2{left:48%;width:22px;}.ps-bm-ray.r3{left:74%;}',
-      '.ps-card:hover .ps-bm-ray,.ps-card.selected .ps-bm-ray{animation:dsPsBeamSweep 1.6s ease-in-out infinite alternate;}',
-      '.ps-card:hover .ps-bm-ray.r2,.ps-card.selected .ps-bm-ray.r2{animation-delay:.25s;}.ps-card:hover .ps-bm-ray.r3,.ps-card.selected .ps-bm-ray.r3{animation-delay:.5s;}',
-      '@keyframes dsPsBeamSweep{from{opacity:.25;transform:translateX(-10px) rotate(24deg)}to{opacity:.95;transform:translateX(12px) rotate(24deg)}}',
+      '.ps-anim-beams{background-color:#070E1C;background-image:linear-gradient(to right,rgba(56,189,248,0.12) 1px,transparent 1px),linear-gradient(to bottom,rgba(56,189,248,0.12) 1px,transparent 1px);background-size:18px 18px;}',
+      '.ps-bm-ray{position:absolute;border-radius:999px;}',
+      '.ps-bm-ray.h1{left:0;top:18px;width:44px;height:2px;background:linear-gradient(90deg,transparent,#38BDF8,#FFFFFF);box-shadow:0 0 6px #38BDF8;}',
+      '.ps-bm-ray.h2{left:20px;top:36px;width:38px;height:2px;background:linear-gradient(90deg,transparent,#818CF8,#E0F2FE);box-shadow:0 0 6px #818CF8;}',
+      '.ps-bm-ray.v1{left:54px;top:0;width:2px;height:30px;background:linear-gradient(180deg,transparent,#38BDF8,#FFFFFF);box-shadow:0 0 6px #38BDF8;}',
+      '.ps-card:hover .ps-bm-ray.h1,.ps-card.selected .ps-bm-ray.h1{animation:dsPsBeamH 1.5s linear infinite;}',
+      '.ps-card:hover .ps-bm-ray.h2,.ps-card.selected .ps-bm-ray.h2{animation:dsPsBeamH 1.8s linear infinite .45s;}',
+      '.ps-card:hover .ps-bm-ray.v1,.ps-card.selected .ps-bm-ray.v1{animation:dsPsBeamV 1.6s linear infinite .2s;}',
+      '@keyframes dsPsBeamH{0%{transform:translateX(-46px);opacity:0}15%,85%{opacity:1}100%{transform:translateX(145px);opacity:0}}',
+      '@keyframes dsPsBeamV{0%{transform:translateY(-32px);opacity:0}15%,85%{opacity:1}100%{transform:translateY(68px);opacity:0}}',
 
-      '.ps-blb-shape{width:56px;height:42px;background:linear-gradient(135deg,#1D4FBF,#38BDF8);border-radius:42% 58% 60% 40%/46% 40% 60% 54%;opacity:.82;}',
-      '.ps-card:hover .ps-blb-shape,.ps-card.selected .ps-blb-shape{animation:dsPsBlobMorph 2s ease-in-out infinite alternate;}',
-      '@keyframes dsPsBlobMorph{0%{border-radius:42% 58% 60% 40%/46% 40% 60% 54%;transform:rotate(0deg) scale(1)}50%{border-radius:60% 40% 44% 56%/36% 62% 38% 64%;transform:rotate(12deg) scale(1.08)}100%{border-radius:36% 64% 52% 48%/58% 36% 64% 42%;transform:rotate(-8deg) scale(.98)}}',
+      '.ps-anim-blob{position:relative;}',
+      '.ps-blb-shape{position:absolute;border-radius:44% 56% 58% 42%/46% 40% 60% 54%;}',
+      '.ps-blb-shape.a{width:46px;height:36px;left:22%;top:10%;background:#6366F1;opacity:.82;}',
+      '.ps-blb-shape.b{width:34px;height:28px;right:20%;bottom:10%;background:#38BDF8;opacity:.76;border-radius:58% 42% 46% 54%/38% 58% 42% 62%;}',
+      '.ps-card:hover .ps-blb-shape.a,.ps-card.selected .ps-blb-shape.a{animation:dsPsBlobMorph 2s ease-in-out infinite alternate;}',
+      '.ps-card:hover .ps-blb-shape.b,.ps-card.selected .ps-blb-shape.b{animation:dsPsBlobMorph 1.8s ease-in-out infinite alternate-reverse;}',
+      '@keyframes dsPsBlobMorph{0%{border-radius:42% 58% 60% 40%/46% 40% 60% 54%;transform:rotate(0deg) scale(1)}50%{border-radius:60% 40% 44% 56%/36% 62% 38% 64%;transform:rotate(10deg) scale(1.07)}100%{border-radius:36% 64% 52% 48%/58% 36% 64% 42%;transform:rotate(-8deg) scale(.97)}}',
 
-      '.ps-anim-orb{position:relative;}',
-      '.ps-orb-core{position:absolute;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#38BDF8 0%,rgba(29,79,191,0.45) 55%,transparent 74%);filter:blur(2px);}',
-      '.ps-orb-card{position:relative;z-index:1;width:62px;height:32px;border-radius:5px;background:rgba(15,23,42,0.72);border:1px solid rgba(56,189,248,0.5);}',
-      '.ps-card:hover .ps-orb-core,.ps-card.selected .ps-orb-core{animation:dsPsSpotMove 1.7s ease-in-out infinite alternate;}',
+      '.ps-anim-orb{position:relative;background:#070E1C;}',
+      '.ps-orb-core{position:absolute;border-radius:50%;filter:blur(1px);}',
+      '.ps-orb-core.a{width:42px;height:42px;left:22%;top:8%;background:radial-gradient(circle,#E0F2FE 0%,#6366F1 42%,transparent 74%);}',
+      '.ps-orb-core.b{width:32px;height:32px;right:22%;bottom:8%;background:radial-gradient(circle,#FFFFFF 0%,#38BDF8 44%,transparent 74%);opacity:.88;}',
+      '.ps-card:hover .ps-orb-core.a,.ps-card.selected .ps-orb-core.a{animation:dsPsPop 1.6s ease-in-out infinite alternate;}',
+      '.ps-card:hover .ps-orb-core.b,.ps-card.selected .ps-orb-core.b{animation:dsPsPop 1.6s ease-in-out infinite alternate .35s;}',
 
       '.ps-anim-stars i{position:absolute;width:4px;height:4px;border-radius:50%;background:#E0F2FE;display:block;}',
       '.ps-anim-stars .s1{left:16%;top:24%}.ps-anim-stars .s2{left:36%;top:62%;width:5px;height:5px;background:#38BDF8}.ps-anim-stars .s3{left:56%;top:20%}.ps-anim-stars .s4{left:78%;top:54%;background:#FACC15}.ps-anim-stars .s5{left:28%;top:76%}.ps-anim-stars .s6{left:68%;top:72%;width:3px;height:3px;}.ps-anim-stars .s7{left:84%;top:26%;width:3px;height:3px;background:#38BDF8}',
@@ -3546,10 +3557,10 @@
       '.ps-card:hover .ps-ty-blur span,.ps-card.selected .ps-ty-blur span{animation:dsPsBlurIn 1.6s ease-in-out infinite alternate;}',
       '@keyframes dsPsBlurIn{0%{filter:blur(7px);opacity:.15;transform:scale(1.12)}65%,100%{filter:blur(0);opacity:1;transform:scale(1)}}',
 
-      '.ps-ty-high span{position:relative;display:inline-block;padding:1px 7px;z-index:1;}',
-      '.ps-ty-high span::before{content:"";position:absolute;left:0;right:0;bottom:2px;height:48%;background:rgba(56,189,248,0.45);border-radius:2px;z-index:-1;transform-origin:left center;}',
+      '.ps-ty-high span{position:relative;display:inline-block;padding:1px 8px;z-index:1;}',
+      '.ps-ty-high span::before{content:"";position:absolute;left:-2px;right:-2px;bottom:1px;height:40%;background:linear-gradient(95deg,rgba(245,158,11,0.52),rgba(250,204,21,0.72));border-radius:2px 5px 2px 4px;z-index:-1;transform-origin:left center;transform:skewX(-12deg) rotate(-0.6deg) scaleX(1);}',
       '.ps-card:hover .ps-ty-high span::before,.ps-card.selected .ps-ty-high span::before{animation:dsPsHlSweep 1.5s cubic-bezier(0.16,1,0.3,1) infinite;}',
-      '@keyframes dsPsHlSweep{0%{transform:scaleX(0)}45%,80%{transform:scaleX(1)}100%{transform:scaleX(0)}}',
+      '@keyframes dsPsHlSweep{0%{transform:skewX(-12deg) rotate(-0.6deg) scaleX(0)}45%,80%{transform:skewX(-12deg) rotate(-0.6deg) scaleX(1)}100%{transform:skewX(-12deg) rotate(-0.6deg) scaleX(0)}}',
 
       '.ps-ty-shimmer span{letter-spacing:.08em;background:linear-gradient(110deg,#64748B 0%,#64748B 36%,#FFFFFF 50%,#38BDF8 56%,#64748B 72%,#64748B 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;background-position:50% 0;}',
       '.ps-card:hover .ps-ty-shimmer span,.ps-card.selected .ps-ty-shimmer span{animation:dsPsTextShimmer 1.5s linear infinite;}',

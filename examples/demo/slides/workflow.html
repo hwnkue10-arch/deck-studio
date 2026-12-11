@@ -115,7 +115,7 @@
 
       <svg style="width: 100%; height: 610px" viewBox="0 0 960 560" aria-label="3단계 사용 흐름 애니메이션 도식">
         <path id="wf-bg-loop" class="flow-dash" d="M310 140 H650" stroke="var(--accent-2)" stroke-opacity="0.45" stroke-width="3" fill="none" />
-        <path class="flow-dash" d="M320 435 H170 V230" stroke="var(--ok)" stroke-opacity="0.55" stroke-width="3" fill="none" />
+        <path class="flow-dash" d="M280 432 H170 V230" stroke="var(--ok)" stroke-opacity="0.55" stroke-width="3" fill="none" />
 
         <!-- Node 1: Mini slide window -->
         <rect x="30" y="56" width="280" height="168" rx="14" fill="var(--surface-dark-2)" stroke="var(--accent-2)" stroke-width="2.5" />
@@ -129,10 +129,13 @@
         <rect x="676" y="78" width="228" height="44" rx="10" fill="var(--surface-dark)" stroke="var(--accent-2)" stroke-width="1.5" />
         <rect x="738" y="132" width="104" height="30" rx="8" fill="var(--accent-soft)" stroke="var(--accent-2)" stroke-width="1.5" />
 
-        <!-- Node 3: Updated deck + HTML file -->
-        <rect x="320" y="356" width="320" height="156" rx="14" fill="var(--surface-dark-2)" stroke="var(--warn)" stroke-width="2.5" />
-        <rect x="346" y="378" width="84" height="62" rx="8" fill="var(--surface-dark)" stroke="var(--ok)" stroke-width="2" />
-        <polyline points="372,409 384,421 406,396" fill="none" stroke="var(--ok)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Node 3: Updated deck + HTML file (widened so check icon and text never overlap) -->
+        <rect x="280" y="350" width="400" height="164" rx="14" fill="var(--surface-dark-2)" stroke="var(--warn)" stroke-width="2.5" />
+        <rect x="304" y="384" width="66" height="66" rx="12" fill="var(--surface-dark)" stroke="var(--ok)" stroke-width="2" />
+        <polyline points="320,417 332,429 354,403" fill="none" stroke="var(--ok)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+
+        <!-- Pill behind return caption so dashed line does not slice through text -->
+        <rect x="82" y="302" width="176" height="38" rx="8" fill="var(--surface-dark)" stroke="var(--ok)" stroke-width="1.5" />
 
         <g class="mvg">
           <circle r="7" fill="var(--accent-2)">
@@ -152,10 +155,10 @@
         </g>
 
         <!-- Step 2 route -->
-        <path class="dr-halo fi" data-s="2" d="M790 224 V435 H664" stroke-width="13" />
-        <path id="wf-route-2" class="dr" data-s="2" pathLength="1" d="M790 224 V435 H664" stroke="var(--hot)" stroke-width="7" fill="none" />
-        <path class="cm-loop" data-for-dr="wf-route-2" data-s="2" pathLength="1" d="M790 224 V435 H664" stroke="var(--warn)" stroke-width="7" fill="none" />
-        <polygon class="arr" data-for-dr="wf-route-2" data-s="2" points="664,421 640,435 664,449" fill="var(--warn)" />
+        <path class="dr-halo fi" data-s="2" d="M790 224 V432 H704" stroke-width="13" />
+        <path id="wf-route-2" class="dr" data-s="2" pathLength="1" d="M790 224 V432 H704" stroke="var(--hot)" stroke-width="7" fill="none" />
+        <path class="cm-loop" data-for-dr="wf-route-2" data-s="2" pathLength="1" d="M790 224 V432 H704" stroke="var(--warn)" stroke-width="7" fill="none" />
+        <polygon class="arr" data-for-dr="wf-route-2" data-s="2" points="704,418 680,432 704,446" fill="var(--warn)" />
         <g class="after-dr" data-after-dr="wf-route-2" data-s="2">
           <rect x="684" y="294" width="214" height="44" rx="8" fill="var(--hot)" />
         </g>
@@ -169,9 +172,9 @@
         <text x="790" y="153" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">Ctrl + V</text>
         <text x="790" y="198" text-anchor="middle" fill="var(--ink-on-dark)" font-size="20" font-weight="700">2. 그대로 붙여넣기</text>
 
-        <text x="526" y="405" text-anchor="middle" fill="var(--warn)" font-size="21" font-weight="700">3. 자동 완성 &amp; 저장</text>
-        <text x="526" y="434" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">화면 즉시 변경 → 파일 1개</text>
-        <text x="480" y="482" text-anchor="middle" fill="var(--ok)" font-size="18" font-weight="700">deck.html 완성</text>
+        <text x="390" y="404" text-anchor="start" fill="var(--warn)" font-size="21" font-weight="700">3. 자동 완성 &amp; 저장</text>
+        <text x="390" y="436" text-anchor="start" fill="var(--ink-on-dark)" font-size="18">화면 즉시 변경 → 파일 1개</text>
+        <text x="390" y="476" text-anchor="start" fill="var(--ok)" font-size="18" font-weight="700">deck.html 완성</text>
 
         <g class="after-dr" data-after-dr="wf-route-1" data-s="1">
           <text x="480" y="89" text-anchor="middle" fill="var(--ink-on-dark)" font-size="19" font-weight="700">고칠 장표만 전달</text>
@@ -180,7 +183,7 @@
           <text x="791" y="323" text-anchor="middle" fill="var(--ink-on-dark)" font-size="19" font-weight="700">저장 즉시 화면 반영</text>
         </g>
 
-        <text x="180" y="330" text-anchor="middle" fill="var(--ok)" font-size="19" font-weight="700">바로 눈으로 확인</text>
+        <text x="170" y="327" text-anchor="middle" fill="var(--ok)" font-size="18" font-weight="700">바로 눈으로 확인</text>
       </svg>
 
       <div class="float-callout wf-float fu" data-s="0" style="--d: 180ms">

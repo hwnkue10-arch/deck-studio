@@ -47,7 +47,7 @@
     gap: 6px;
     flex-wrap: wrap;
   }
-  .kbd {
+  .key-card .kbd {
     display: inline-block;
     padding: 5px 12px;
     border-radius: 7px;
@@ -56,7 +56,9 @@
     font-family: var(--mono);
     font-size: 18px;
     font-weight: 700;
-    border-bottom: 3px solid var(--accent);
+    border: 1px solid var(--line-dark);
+    border-bottom: 3px solid var(--accent-2);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
   }
   .key-ico {
     color: var(--accent);
@@ -66,7 +68,7 @@
     font-size: 20px;
     color: var(--ink);
   }
-  .key-card span {
+  .key-card .key-desc {
     font-size: 18px;
     color: var(--muted);
   }
@@ -126,7 +128,7 @@
               </span>
             </div>
             <strong>다음 단계 · 다음 장</strong>
-            <span>클릭해도 다음으로 진행</span>
+            <span class="key-desc">클릭해도 다음으로 진행</span>
           </div>
 
           <div class="key-card">
@@ -137,7 +139,7 @@
               </span>
             </div>
             <strong>이전으로 돌아가기</strong>
-            <span>직전 강조 화면 복원</span>
+            <span class="key-desc">직전 강조 화면 복원</span>
           </div>
 
           <div class="key-card">
@@ -148,7 +150,7 @@
               </span>
             </div>
             <strong>커서 2배 돋보기</strong>
-            <span>작은 표·숫자 크게 비추기</span>
+            <span class="key-desc">작은 표·숫자 크게 비추기</span>
           </div>
 
           <div class="key-card">
@@ -159,7 +161,7 @@
               </span>
             </div>
             <strong>전체 장표 한눈에</strong>
-            <span>원하는 페이지로 점프</span>
+            <span class="key-desc">원하는 페이지로 점프</span>
           </div>
 
           <div class="key-card">
@@ -170,7 +172,7 @@
               </span>
             </div>
             <strong>발표자 노트 · 타이머</strong>
-            <span>나만 보는 대본·시간 창</span>
+            <span class="key-desc">나만 보는 대본·시간 창</span>
           </div>
 
           <div class="key-card">
@@ -181,7 +183,7 @@
               </span>
             </div>
             <strong>전체화면 · 화면 가리기</strong>
-            <span>잠깐 검게 가릴 땐 B</span>
+            <span class="key-desc">잠깐 검게 가릴 땐 B</span>
           </div>
         </div>
       </div>
