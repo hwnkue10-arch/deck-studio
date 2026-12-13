@@ -424,5 +424,11 @@ test('Engine native declarative widgets and Studio UX helpers are wired', () => 
   ]) {
     assert.ok(studioSrc.includes(tocId), `prompt-studio.js should include ${tocId}`);
   }
+  const defs = new Set([...studioSrc.matchAll(/@keyframes\s+(dsPs[A-Za-z0-9_]+)/g)].map((m) => m[1]));
+  const refs = new Set([...studioSrc.matchAll(/animation\s*:\s*(dsPs[A-Za-z0-9_]+)/g)].map((m) => m[1]));
+  assert.ok(refs.size > 0);
+  for (const r of refs) {
+    assert.ok(defs.has(r), `Missing @keyframes definition for ${r} in prompt-studio.js`);
+  }
   assert.equal(studioSrc.includes('Chart.js·기본차트'), false);
 });

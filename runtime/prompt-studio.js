@@ -92,7 +92,7 @@
       thumbHtml:
         '<div class="ps-scn ps-anim-toc-track">' +
         '  <div class="ps-toc-rail"><div class="ps-toc-fill"></div></div>' +
-        '  <div class="ps-toc-nodes"><i></i><i></i><i></i></div>' +
+        '  <div class="ps-toc-nodes"><i class="n1"></i><i class="n2"></i><i class="n3"></i></div>' +
         '  <div class="ps-toc-runner"></div>' +
         '</div>',
       prompt: '현재 덱의 주제·산업·분위기에 맞춰 정형화된 네모 목차 대신 창의적인 시각 메타포(예: 신호·회로 노드, 상승 곡선 트랙, 노선도, 타임라인 레일, 분야 특화 아이콘 주행 트랙 등 주제에 가장 어울리는 형태를 자율 발상)로 목차와 전체 진행 트랙을 설계해줘. deck.json의 slides[].chapter를 흐름에 맞게 정리하고, 각 슬라이드에 runtime/engine.js 내장 data-progress-track="chapter"(또는 슬라이드 기준), [data-track-fill], [data-track-marker](주제 맞춤 SVG 마커), [data-track-stop="챕터명"]을 배치해 장표가 바뀔 때마다 마커가 이전 위치에서 현재 위치로 부드럽게 이동하며 클릭 점프도 동작하게 구성해줘.',
@@ -354,7 +354,7 @@
       thumbHtml:
         '<div class="ps-scn ps-anim-toc-track">' +
         '  <div class="ps-toc-rail"><div class="ps-toc-fill"></div></div>' +
-        '  <div class="ps-toc-nodes"><i></i><i></i><i></i></div>' +
+        '  <div class="ps-toc-nodes"><i class="n1"></i><i class="n2"></i><i class="n3"></i></div>' +
         '  <div class="ps-toc-runner"></div>' +
         '</div>',
       prompt: '이 목차·내비게이션 영역을 뻔한 텍스트 목록으로 두지 말고, 발표 주제와 목적에 가장 어울리는 목차 스타일(벤토 모듈 보드, 에디토리얼 숫자 목차, 노선도·분기 맵, 방사형 궤도 허브, 도메인 메타포 진행 트랙, 챕터 포커스 디바이더, 플로팅 유리 독, 계층 브레드크럼, 클릭 펼침 아젠다 등)을 스스로 판단해 세련되게 설계해줘. 장표 간 이동이나 진행 연동이 필요하면 runtime/engine.js의 data-progress-track, [data-track-fill], [data-track-marker], [data-track-stop]으로 부드러운 이동과 클릭 점프까지 구현해줘.',
@@ -733,7 +733,7 @@
       thumbHtml:
         '<div class="ps-scn ps-anim-toc-track">' +
         '  <div class="ps-toc-rail"><div class="ps-toc-fill"></div></div>' +
-        '  <div class="ps-toc-nodes"><i></i><i></i><i></i></div>' +
+        '  <div class="ps-toc-nodes"><i class="n1"></i><i class="n2"></i><i class="n3"></i></div>' +
         '  <div class="ps-toc-runner"></div>' +
         '</div>',
       prompt: '발표 주제에 어울리는 시각적 트랙(예: 도로·노선·회로·상승 곡선·공정 레일 등 주제 맞춤 자유 디자인) 안에 runtime/engine.js 내장 data-progress-track="chapter"(또는 "slide"), [data-track-fill], [data-track-marker](주제를 상징하는 인라인 SVG 마커), [data-track-stop="챕터명"]을 배치해 장표가 바뀔 때마다 마커가 부드럽게 이동하고 클릭 점프도 되게 해줘.',
@@ -792,8 +792,8 @@
       thumbHtml:
         '<div class="ps-scn ps-anim-toc-orb">' +
         '  <div class="ps-to-ring"></div>' +
+        '  <div class="ps-to-orbit"><i class="ps-to-sat a"></i><i class="ps-to-sat b"></i><i class="ps-to-sat c"></i></div>' +
         '  <div class="ps-to-core"></div>' +
-        '  <i class="ps-to-sat a"></i><i class="ps-to-sat b"></i><i class="ps-to-sat c"></i>' +
         '</div>',
       prompt: '가운데 원형 허브에 전체 핵심 주제를 두고, 동심원 궤도 라인을 따라 각 챕터 노드가 방사형으로 연결되는 목차 장표를 설계해줘. SVG 연결선은 .flow-dash로 은은히 흐르고 각 노드는 [data-track-stop]으로 바로 이동하게 해줘.',
     },
@@ -805,9 +805,9 @@
       desc: '전체 목차 중 지금 들어가는 현재 챕터만 선명히 밝히고 나머지는 흐리게 처리',
       thumbHtml:
         '<div class="ps-scn ps-anim-toc-focus">' +
-        '  <div class="ps-tf-item dim"></div>' +
-        '  <div class="ps-tf-item on"></div>' +
-        '  <div class="ps-tf-item dim"></div>' +
+        '  <div class="ps-tf-item f1 on"></div>' +
+        '  <div class="ps-tf-item f2"></div>' +
+        '  <div class="ps-tf-item f3"></div>' +
         '</div>',
       prompt: '컨설팅 덱의 섹션 디바이더(bleed)처럼 전체 목차 목록을 동일 구조로 유지하되, 현재 진입한 챕터만 var(--accent) 배지·밝은 카드(.hi)로 선명하게 돋보이고 나머지 지나간/예정 챕터는 data-dim 또는 낮은 투명도로 정리해 청중에게 현재 위치를 각인시켜줘.',
     },
@@ -819,7 +819,7 @@
       desc: '하단·상단 반투명 유리 알약 바 안에서 현재 챕터가 강조되고 클릭 점프',
       thumbHtml:
         '<div class="ps-scn ps-anim-toc-dock">' +
-        '  <div class="ps-tdk-bar"><i></i><i class="on"></i><i></i><i></i></div>' +
+        '  <div class="ps-tdk-bar"><span class="ps-tdk-pill"></span><i></i><i></i><i></i><i></i></div>' +
         '</div>',
       prompt: '슬라이드 하단 또는 측면 여백에 반투명 유리 알약 바(.glass-card) 형태의 플로팅 챕터 독을 배치하고, 현재 활성 챕터 알약만 var(--accent)로 강조하며 각 알약에 [data-track-stop] 클릭 이동을 연결해 깔끔한 앱형 내비게이션을 만들어줘.',
     },
@@ -831,7 +831,7 @@
       desc: '상위 파트 > 현재 챕터 > 세부 단계 경로를 수평 스텝퍼로 명확히 표시',
       thumbHtml:
         '<div class="ps-scn ps-anim-toc-crumb">' +
-        '  <span class="ps-tcr done"></span><b>›</b><span class="ps-tcr now"></span><b>›</b><span class="ps-tcr"></span>' +
+        '  <span class="ps-tcr c1 done"></span><b>›</b><span class="ps-tcr c2 now"></span><b>›</b><span class="ps-tcr c3"></span>' +
         '</div>',
       prompt: '슬라이드 상단이나 본문 상단에 "전체 > 현재 챕터 > 세부 주제" 또는 번호 원형 스텝퍼(완료·진행중·대기) 형태의 브레드크럼 경로 바를 넣어 깊은 구조 발표에서도 청중이 길을 잃지 않게 해줘.',
     },
@@ -843,10 +843,10 @@
       desc: '각 섹션의 대표 미니 와이어프레임·핵심 지표를 카드 썸네일로 모아 점프',
       thumbHtml:
         '<div class="ps-scn ps-anim-toc-grid">' +
-        '  <div class="ps-tg-card"><span class="m"></span></div>' +
-        '  <div class="ps-tg-card hi"><span class="m"></span></div>' +
-        '  <div class="ps-tg-card"><span class="m"></span></div>' +
-        '  <div class="ps-tg-card"><span class="m"></span></div>' +
+        '  <div class="ps-tg-card g1 hi"><span class="m"></span></div>' +
+        '  <div class="ps-tg-card g2"><span class="m"></span></div>' +
+        '  <div class="ps-tg-card g3"><span class="m"></span></div>' +
+        '  <div class="ps-tg-card g4"><span class="m"></span></div>' +
         '</div>',
       prompt: '각 챕터 카드 안에 제목뿐 아니라 그 챕터가 다룰 그래프·구조·수치를 상징하는 미니 와이어프레임/스파크라인 미리보기를 함께 담은 Summary Grid 목차를 만들고, 카드 클릭([data-track-stop])으로 해당 섹션으로 바로 점프하게 해줘.',
     },
@@ -858,7 +858,7 @@
       desc: '챕터를 클릭하면 세부 소주제·발표 시간·핵심 질문이 우측/하단에 즉시 전환',
       thumbHtml:
         '<div class="ps-scn ps-anim-toc-acc">' +
-        '  <div class="ps-ta-list"><i class="on"></i><i></i><i></i></div>' +
+        '  <div class="ps-ta-list"><i class="a1 on"></i><i class="a2"></i><i class="a3"></i></div>' +
         '  <div class="ps-ta-detail"><span></span><span class="s"></span></div>' +
         '</div>',
       prompt: 'runtime/engine.js 내장 data-tabs / [data-tab-btn] / [data-tab-panel]을 활용해 좌측 챕터 목차를 누를 때마다 우측 상세 패널에 해당 챕터의 핵심 질문, 포함 장표, 예상 소요 시간이 즉시 전환되는 인터랙티브 아젠다 슬라이드를 만들어줘(바로 이동 버튼에는 [data-track-stop] 병행 가능).',
@@ -3187,73 +3187,115 @@
       '.ps-toc-fill{height:100%;width:22%;border-radius:999px;background:linear-gradient(90deg,#0284C7,#38BDF8,#34D399);}',
       '.ps-toc-nodes{position:relative;width:100%;display:flex;justify-content:space-between;padding:0 16px;z-index:1;}',
       '.ps-toc-nodes i{display:block;width:8px;height:8px;border-radius:50%;background:#0F172A;border:2px solid #475569;}',
-      '.ps-toc-nodes i:first-child{border-color:#38BDF8;}',
+      '.ps-toc-nodes i.n1{border-color:#38BDF8;}',
       '.ps-toc-runner{position:absolute;left:18px;top:52%;width:12px;height:12px;border-radius:3px;background:#38BDF8;border:2px solid #F8FAFC;box-shadow:0 0 10px rgba(56,189,248,0.8);transform:translate(-50%,-50%) rotate(45deg);z-index:2;}',
-      '@keyframes dsPsTocFill{0%{width:12%;}65%{width:84%;}100%{width:84%;}}',
-      '@keyframes dsPsTocRun{0%{left:20px;}65%{left:calc(100% - 20px);}100%{left:calc(100% - 20px);}}',
-      '.ps-card:hover .ps-toc-fill,.ps-card.selected .ps-toc-fill{animation:dsPsTocFill 1.8s cubic-bezier(0.22,1,0.36,1) infinite alternate;}',
-      '.ps-card:hover .ps-toc-runner,.ps-card.selected .ps-toc-runner{animation:dsPsTocRun 1.8s cubic-bezier(0.22,1,0.36,1) infinite alternate;}',
+      '@keyframes dsPsTocFill{0%{width:12%;}50%{width:50%;}85%,100%{width:86%;}}',
+      '@keyframes dsPsTocRun{0%{left:20px;}50%{left:50%;}85%,100%{left:calc(100% - 20px);}}',
+      '@keyframes dsPsTocNode1{0%,28%{border-color:#38BDF8;background:#38BDF8;transform:scale(1.25);}35%,100%{border-color:#0284C7;background:#0F172A;transform:scale(1);}}',
+      '@keyframes dsPsTocNode2{0%,32%{border-color:#475569;background:#0F172A;transform:scale(1);}42%,64%{border-color:#38BDF8;background:#38BDF8;transform:scale(1.25);}72%,100%{border-color:#0284C7;background:#0F172A;transform:scale(1);}}',
+      '@keyframes dsPsTocNode3{0%,66%{border-color:#475569;background:#0F172A;transform:scale(1);}78%,100%{border-color:#34D399;background:#34D399;transform:scale(1.28);}}',
+      '.ps-card:hover .ps-toc-fill,.ps-card.selected .ps-toc-fill{animation:dsPsTocFill 2.1s cubic-bezier(0.22,1,0.36,1) infinite alternate;}',
+      '.ps-card:hover .ps-toc-runner,.ps-card.selected .ps-toc-runner{animation:dsPsTocRun 2.1s cubic-bezier(0.22,1,0.36,1) infinite alternate;}',
+      '.ps-card:hover .ps-toc-nodes .n1,.ps-card.selected .ps-toc-nodes .n1{animation:dsPsTocNode1 2.1s ease infinite alternate;}',
+      '.ps-card:hover .ps-toc-nodes .n2,.ps-card.selected .ps-toc-nodes .n2{animation:dsPsTocNode2 2.1s ease infinite alternate;}',
+      '.ps-card:hover .ps-toc-nodes .n3,.ps-card.selected .ps-toc-nodes .n3{animation:dsPsTocNode3 2.1s ease infinite alternate;}',
 
-      /* TOC Category Previews (9 additional distinct animations) */
+      /* 2. Bento TOC */
       '.ps-anim-toc-bento{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:8px 10px;}',
-      '.ps-tb{border-radius:4px;background:#17253D;border:1px solid #334155;padding:4px 5px;display:flex;align-items:center;justify-content:space-between;transition:border-color .25s;}',
+      '.ps-tb{border-radius:4px;background:#17253D;border:1px solid #334155;padding:4px 5px;display:flex;align-items:center;justify-content:space-between;}',
       '.ps-tb.big{grid-row:span 2;flex-direction:column;align-items:flex-start;justify-content:space-between;border-color:#38BDF8;}',
       '.ps-tb i{font-style:normal;font-size:8px;font-weight:800;color:#38BDF8;font-family:ui-monospace,Consolas,monospace;}',
       '.ps-tb.big span{display:block;width:100%;height:4px;border-radius:2px;background:#475569;}',
-      '.ps-card:hover .ps-tb.sm.a,.ps-card.selected .ps-tb.sm.a{animation:dsPsNodePulse 1.4s ease infinite;}',
-      '.ps-card:hover .ps-tb.sm.b,.ps-card.selected .ps-tb.sm.b{animation:dsPsNodePulse 1.4s ease .45s infinite;}',
+      '@keyframes dsPsTocBento1{0%,30%{border-color:#38BDF8;background:#1B3459;transform:scale(1.03);}36%,100%{border-color:#334155;background:#17253D;transform:scale(1);}}',
+      '@keyframes dsPsTocBento2{0%,30%{border-color:#334155;background:#17253D;transform:scale(1);}36%,64%{border-color:#38BDF8;background:#1B3459;transform:scale(1.04);}70%,100%{border-color:#334155;background:#17253D;transform:scale(1);}}',
+      '@keyframes dsPsTocBento3{0%,64%{border-color:#334155;background:#17253D;transform:scale(1);}70%,100%{border-color:#34D399;background:#13382E;transform:scale(1.04);}}',
+      '.ps-card:hover .ps-tb.big,.ps-card.selected .ps-tb.big{animation:dsPsTocBento1 2.2s ease infinite;}',
+      '.ps-card:hover .ps-tb.sm.a,.ps-card.selected .ps-tb.sm.a{animation:dsPsTocBento2 2.2s ease infinite;}',
+      '.ps-card:hover .ps-tb.sm.b,.ps-card.selected .ps-tb.sm.b{animation:dsPsTocBento3 2.2s ease infinite;}',
 
+      /* 3. Editorial Index */
       '.ps-anim-toc-ed{flex-direction:column;gap:5px;padding:9px 14px;}',
       '.ps-te-row{width:100%;display:flex;align-items:center;gap:6px;padding-bottom:3px;border-bottom:1px solid #1E293B;}',
       '.ps-te-row b{font-size:9px;color:#64748B;font-family:ui-monospace,Consolas,monospace;}',
       '.ps-te-row.hi b{color:#38BDF8;}',
       '.ps-te-row span{flex:1;height:4px;border-radius:2px;background:#334155;}',
       '.ps-te-row.hi span{background:#38BDF8;}',
-      '.ps-card:hover .ps-te-row:nth-child(2),.ps-card.selected .ps-te-row:nth-child(2){border-bottom-color:#38BDF8;}',
-      '.ps-card:hover .ps-te-row:nth-child(2) b,.ps-card.selected .ps-te-row:nth-child(2) b{color:#34D399;}',
-      '.ps-card:hover .ps-te-row:nth-child(2) span,.ps-card.selected .ps-te-row:nth-child(2) span{background:#34D399;}',
+      '@keyframes dsPsTocEd1{0%,30%{transform:translateX(4px);border-bottom-color:#38BDF8;opacity:1;}38%,100%{transform:translateX(0);border-bottom-color:#1E293B;opacity:.45;}}',
+      '@keyframes dsPsTocEd2{0%,32%{transform:translateX(0);border-bottom-color:#1E293B;opacity:.45;}38%,64%{transform:translateX(4px);border-bottom-color:#38BDF8;opacity:1;}72%,100%{transform:translateX(0);border-bottom-color:#1E293B;opacity:.45;}}',
+      '@keyframes dsPsTocEd3{0%,66%{transform:translateX(0);border-bottom-color:#1E293B;opacity:.45;}72%,100%{transform:translateX(4px);border-bottom-color:#34D399;opacity:1;}}',
+      '.ps-card:hover .ps-te-row:nth-child(1),.ps-card.selected .ps-te-row:nth-child(1){animation:dsPsTocEd1 2.2s ease infinite;}',
+      '.ps-card:hover .ps-te-row:nth-child(2),.ps-card.selected .ps-te-row:nth-child(2){animation:dsPsTocEd2 2.2s ease infinite;}',
+      '.ps-card:hover .ps-te-row:nth-child(3),.ps-card.selected .ps-te-row:nth-child(3){animation:dsPsTocEd3 2.2s ease infinite;}',
 
+      /* 4. Route Map */
       '.ps-anim-toc-route .ps-tr-line{fill:none;stroke:#38BDF8;stroke-width:2.4;stroke-dasharray:1;stroke-dashoffset:0;}',
-      '.ps-anim-toc-route .ps-tr-sub{fill:none;stroke:#34D399;stroke-width:2;stroke-dasharray:3 2;}',
-      '.ps-tr-nd{fill:#0F172A;stroke:#38BDF8;stroke-width:2;}',
+      '.ps-anim-toc-route .ps-tr-sub{fill:none;stroke:#34D399;stroke-width:2;stroke-dasharray:4 4;stroke-dashoffset:28;}',
+      '.ps-tr-nd{fill:#0F172A;stroke:#38BDF8;stroke-width:2;transform-box:fill-box;transform-origin:center;}',
       '.ps-tr-nd.on{fill:#38BDF8;} .ps-tr-nd.hi{stroke:#34D399;fill:#34D399;}',
-      '.ps-card:hover .ps-tr-line,.ps-card.selected .ps-tr-line{animation:dsPsDraw 1.8s ease infinite;}',
+      '@keyframes dsPsTocRouteNd{0%,100%{transform:scale(1);}50%{transform:scale(1.38);}}',
+      '.ps-card:hover .ps-tr-line,.ps-card.selected .ps-tr-line{animation:dsPsStrokeDraw 1.8s ease infinite;}',
+      '.ps-card:hover .ps-tr-sub,.ps-card.selected .ps-tr-sub{animation:dsPsFlowDash 1.4s linear infinite;}',
+      '.ps-card:hover .ps-tr-nd,.ps-card.selected .ps-tr-nd{animation:dsPsTocRouteNd 1.8s ease infinite;}',
 
+      /* 5. Orbital Hub */
       '.ps-anim-toc-orb{position:relative;}',
-      '.ps-to-ring{width:46px;height:46px;border-radius:50%;border:1.5px dashed #38BDF8;opacity:.7;}',
+      '.ps-to-ring{width:46px;height:46px;border-radius:50%;border:1.5px dashed #38BDF8;opacity:.72;}',
+      '.ps-to-orbit{position:absolute;width:46px;height:46px;}',
       '.ps-to-core{position:absolute;width:14px;height:14px;border-radius:50%;background:#1D4FBF;border:2px solid #38BDF8;}',
-      '.ps-to-sat{position:absolute;display:block;width:7px;height:7px;border-radius:50%;background:#34D399;box-shadow:0 0 6px rgba(52,211,153,.8);}',
-      '.ps-to-sat.a{top:10px;left:50%;transform:translateX(-50%);}',
-      '.ps-to-sat.b{bottom:12px;left:28%;background:#38BDF8;}',
-      '.ps-to-sat.c{bottom:12px;right:28%;background:#FBBF24;}',
-      '.ps-card:hover .ps-to-ring,.ps-card.selected .ps-to-ring{animation:dsPsSpin 4s linear infinite;}',
+      '.ps-to-sat{position:absolute;display:block;width:7px;height:7px;border-radius:50%;background:#34D399;box-shadow:0 0 8px rgba(52,211,153,.9);}',
+      '.ps-to-sat.a{top:-3px;left:50%;transform:translateX(-50%);}',
+      '.ps-to-sat.b{bottom:4px;left:2px;background:#38BDF8;box-shadow:0 0 8px rgba(56,189,248,.9);}',
+      '.ps-to-sat.c{bottom:4px;right:2px;background:#FBBF24;box-shadow:0 0 8px rgba(251,191,36,.9);}',
+      '@keyframes dsPsTocCore{0%,100%{transform:scale(1);box-shadow:0 0 4px rgba(56,189,248,.4);}50%{transform:scale(1.18);box-shadow:0 0 12px rgba(56,189,248,.9);}}',
+      '.ps-card:hover .ps-to-orbit,.ps-card.selected .ps-to-orbit{animation:dsPsSpin 3.4s linear infinite;}',
+      '.ps-card:hover .ps-to-ring,.ps-card.selected .ps-to-ring{animation:dsPsSpin 5s linear infinite reverse;}',
+      '.ps-card:hover .ps-to-core,.ps-card.selected .ps-to-core{animation:dsPsTocCore 1.5s ease infinite;}',
 
+      /* 6. Section Focus Divider */
       '.ps-anim-toc-focus{flex-direction:column;gap:5px;padding:9px 16px;}',
-      '.ps-tf-item{width:100%;height:10px;border-radius:4px;background:#17253D;border:1px solid #334155;}',
-      '.ps-tf-item.dim{opacity:.35;}',
-      '.ps-tf-item.on{background:#1D4FBF;border-color:#38BDF8;box-shadow:0 0 8px rgba(56,189,248,.45);transform:scale(1.04);}',
-      '.ps-card:hover .ps-tf-item.on,.ps-card.selected .ps-tf-item.on{animation:dsPsPulse 1.2s ease infinite alternate;}',
+      '.ps-tf-item{width:100%;height:10px;border-radius:4px;background:#17253D;border:1px solid #334155;opacity:.32;}',
+      '.ps-tf-item.on{background:#1D4FBF;border-color:#38BDF8;opacity:1;transform:scale(1.04);box-shadow:0 0 8px rgba(56,189,248,.45);}',
+      '@keyframes dsPsTocFocus1{0%,30%{opacity:1;transform:scale(1.06);background:#1D4FBF;border-color:#38BDF8;box-shadow:0 0 10px rgba(56,189,248,.6);}36%,100%{opacity:.28;transform:scale(.98);background:#17253D;border-color:#334155;box-shadow:none;}}',
+      '@keyframes dsPsTocFocus2{0%,30%{opacity:.28;transform:scale(.98);background:#17253D;border-color:#334155;box-shadow:none;}36%,64%{opacity:1;transform:scale(1.06);background:#1D4FBF;border-color:#38BDF8;box-shadow:0 0 10px rgba(56,189,248,.6);}70%,100%{opacity:.28;transform:scale(.98);background:#17253D;border-color:#334155;box-shadow:none;}}',
+      '@keyframes dsPsTocFocus3{0%,64%{opacity:.28;transform:scale(.98);background:#17253D;border-color:#334155;box-shadow:none;}70%,100%{opacity:1;transform:scale(1.06);background:#13382E;border-color:#34D399;box-shadow:0 0 10px rgba(52,211,153,.6);}}',
+      '.ps-card:hover .ps-tf-item.f1,.ps-card.selected .ps-tf-item.f1{animation:dsPsTocFocus1 2.2s ease infinite;}',
+      '.ps-card:hover .ps-tf-item.f2,.ps-card.selected .ps-tf-item.f2{animation:dsPsTocFocus2 2.2s ease infinite;}',
+      '.ps-card:hover .ps-tf-item.f3,.ps-card.selected .ps-tf-item.f3{animation:dsPsTocFocus3 2.2s ease infinite;}',
 
-      '.ps-anim-toc-dock{align-items:flex-end;padding-bottom:10px;}',
-      '.ps-tdk-bar{display:flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;background:rgba(15,23,42,.85);border:1px solid #38BDF8;box-shadow:0 4px 12px rgba(0,0,0,.35);}',
-      '.ps-tdk-bar i{display:block;width:12px;height:5px;border-radius:999px;background:#475569;transition:width .25s,background .25s;}',
-      '.ps-tdk-bar i.on{width:20px;background:#38BDF8;}',
-      '.ps-card:hover .ps-tdk-bar i.on,.ps-card.selected .ps-tdk-bar i.on{background:#34D399;width:24px;}',
+      /* 7. Floating Glass Dock */
+      '.ps-anim-toc-dock{align-items:flex-end;padding-bottom:11px;}',
+      '.ps-tdk-bar{position:relative;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(15,23,42,.9);border:1px solid #38BDF8;box-shadow:0 4px 12px rgba(0,0,0,.35);}',
+      '.ps-tdk-pill{position:absolute;left:7px;top:3px;bottom:3px;width:18px;border-radius:999px;background:rgba(56,189,248,.35);border:1px solid #38BDF8;box-shadow:0 0 8px rgba(56,189,248,.6);}',
+      '.ps-tdk-bar i{position:relative;z-index:1;display:block;width:14px;height:5px;border-radius:999px;background:#64748B;}',
+      '@keyframes dsPsTocDockSlide{0%,18%{left:6px;}35%,55%{left:26px;}72%,100%{left:66px;}}',
+      '.ps-card:hover .ps-tdk-pill,.ps-card.selected .ps-tdk-pill{animation:dsPsTocDockSlide 2.2s cubic-bezier(0.22,1,0.36,1) infinite alternate;}',
 
+      /* 8. Breadcrumb Stepper */
       '.ps-anim-toc-crumb{gap:4px;padding:0 12px;}',
       '.ps-tcr{height:10px;flex:1;border-radius:999px;background:#1E293B;border:1px solid #334155;}',
       '.ps-tcr.done{background:#0F2942;border-color:#0284C7;}',
       '.ps-tcr.now{background:#1D4FBF;border-color:#38BDF8;flex:1.4;}',
       '.ps-anim-toc-crumb b{font-size:11px;color:#64748B;}',
-      '.ps-card:hover .ps-tcr.now,.ps-card.selected .ps-tcr.now{animation:dsPsPulse 1.2s ease infinite alternate;}',
+      '@keyframes dsPsTocCrumb1{0%,28%{background:#1D4FBF;border-color:#38BDF8;box-shadow:0 0 8px rgba(56,189,248,.6);}35%,100%{background:#0F2942;border-color:#0284C7;box-shadow:none;}}',
+      '@keyframes dsPsTocCrumb2{0%,32%{background:#1E293B;border-color:#334155;box-shadow:none;}38%,66%{background:#1D4FBF;border-color:#38BDF8;box-shadow:0 0 8px rgba(56,189,248,.6);}72%,100%{background:#0F2942;border-color:#0284C7;box-shadow:none;}}',
+      '@keyframes dsPsTocCrumb3{0%,68%{background:#1E293B;border-color:#334155;box-shadow:none;}74%,100%{background:#13382E;border-color:#34D399;box-shadow:0 0 8px rgba(52,211,153,.6);}}',
+      '.ps-card:hover .ps-tcr.c1,.ps-card.selected .ps-tcr.c1{animation:dsPsTocCrumb1 2.1s ease infinite;}',
+      '.ps-card:hover .ps-tcr.c2,.ps-card.selected .ps-tcr.c2{animation:dsPsTocCrumb2 2.1s ease infinite;}',
+      '.ps-card:hover .ps-tcr.c3,.ps-card.selected .ps-tcr.c3{animation:dsPsTocCrumb3 2.1s ease infinite;}',
 
+      /* 9. Summary Grid */
       '.ps-anim-toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px 12px;}',
       '.ps-tg-card{border-radius:4px;background:#17253D;border:1px solid #334155;padding:4px;display:flex;align-items:flex-end;}',
       '.ps-tg-card.hi{border-color:#38BDF8;background:#0F2942;}',
       '.ps-tg-card .m{display:block;width:65%;height:4px;border-radius:2px;background:#475569;}',
       '.ps-tg-card.hi .m{background:#38BDF8;width:85%;}',
-      '.ps-card:hover .ps-tg-card,.ps-card.selected .ps-tg-card{animation:dsPsPop 1.4s ease infinite alternate;}',
+      '@keyframes dsPsTocGridStep{0%,100%{transform:scale(1);border-color:#334155;background:#17253D;box-shadow:none;}25%{transform:scale(1.08);border-color:#38BDF8;background:#1B3459;box-shadow:0 0 8px rgba(56,189,248,.55);}50%{transform:scale(1);border-color:#334155;background:#17253D;box-shadow:none;}}',
+      '.ps-card:hover .ps-tg-card.g1,.ps-card.selected .ps-tg-card.g1{animation:dsPsTocGridStep 2.4s ease 0s infinite;}',
+      '.ps-card:hover .ps-tg-card.g2,.ps-card.selected .ps-tg-card.g2{animation:dsPsTocGridStep 2.4s ease .6s infinite;}',
+      '.ps-card:hover .ps-tg-card.g3,.ps-card.selected .ps-tg-card.g3{animation:dsPsTocGridStep 2.4s ease 1.2s infinite;}',
+      '.ps-card:hover .ps-tg-card.g4,.ps-card.selected .ps-tg-card.g4{animation:dsPsTocGridStep 2.4s ease 1.8s infinite;}',
 
+      /* 10. Accordion Agenda */
       '.ps-anim-toc-acc{gap:6px;padding:8px 10px;}',
       '.ps-ta-list{width:42%;display:flex;flex-direction:column;gap:4px;}',
       '.ps-ta-list i{display:block;height:10px;border-radius:3px;background:#1E293B;border:1px solid #334155;}',
@@ -3261,7 +3303,11 @@
       '.ps-ta-detail{flex:1;height:42px;border-radius:4px;background:#17253D;border:1px solid #38BDF8;padding:6px;display:flex;flex-direction:column;gap:5px;justify-content:center;}',
       '.ps-ta-detail span{display:block;height:4px;width:90%;border-radius:2px;background:#38BDF8;}',
       '.ps-ta-detail span.s{width:62%;background:#64748B;}',
-      '.ps-card:hover .ps-ta-detail,.ps-card.selected .ps-ta-detail{animation:dsPsSlide 1.4s ease infinite alternate;}',
+      '@keyframes dsPsTocAccDetail{0%,100%{transform:translateX(0);opacity:1;border-color:#38BDF8;}48%{transform:translateX(5px);opacity:.45;}55%{transform:translateX(0);opacity:1;border-color:#34D399;}}',
+      '.ps-card:hover .ps-ta-list .a1,.ps-card.selected .ps-ta-list .a1{animation:dsPsTocFocus1 2.2s ease infinite;}',
+      '.ps-card:hover .ps-ta-list .a2,.ps-card.selected .ps-ta-list .a2{animation:dsPsTocFocus2 2.2s ease infinite;}',
+      '.ps-card:hover .ps-ta-list .a3,.ps-card.selected .ps-ta-list .a3{animation:dsPsTocFocus3 2.2s ease infinite;}',
+      '.ps-card:hover .ps-ta-detail,.ps-card.selected .ps-ta-detail{animation:dsPsTocAccDetail 2.2s ease infinite;}',
 
       '.ps-cy-ring{fill:none;stroke:#38BDF8;stroke-width:2.8;} .ps-cy-dot{fill:#FACC15;}',
       '.ps-card:hover .ps-cy-rot,.ps-card.selected .ps-cy-rot{animation:dsPsSpin 2.4s linear infinite;}',
@@ -3822,6 +3868,7 @@
       /* Keyframes */
       '@keyframes dsPsPop{from{transform:scale(0.96)}to{transform:scale(1.05)}}',
       '@keyframes dsPsLift{from{transform:translateY(3px);opacity:.75}to{transform:translateY(-2px);opacity:1}}',
+      '@keyframes dsPsFloat{from{transform:translate3d(-3px,4px,0) scale(.92);opacity:.68}to{transform:translate3d(4px,-5px,0) scale(1.12);opacity:1}}',
       '@keyframes dsPsSlideR{from{transform:translateX(-3px)}to{transform:translateX(3px)}}',
       '@keyframes dsPsPulseBar{from{opacity:.55;transform:scaleX(.94)}to{opacity:1;transform:scaleX(1)}}',
       '@keyframes dsPsStepGlow{0%,100%{border-color:#334155;box-shadow:none}45%{border-color:#38BDF8;box-shadow:0 0 8px rgba(56,189,248,.45)}}',
