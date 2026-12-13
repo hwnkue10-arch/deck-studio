@@ -47,6 +47,7 @@
   var presenterWin = null;
   var gridBuilt = false;
   var savedPrintState = null;
+  var lastChapterText = '';
 
   function hashTitle(str) {
     var h = 2166136261;
@@ -801,6 +802,9 @@
         nextSec.classList.remove('no-child-anim');
         mountPluginIfNeeded(nextSec);
         initSvgLabels(nextSec);
+        try {
+          animateChapterPill(nextSec, hasPrev ? prevSec : null, true);
+        } catch (_) {}
 
         leaveTimer = setTimeout(function () {
           prevSec.classList.remove('leaving');
@@ -829,6 +833,9 @@
         void nextSec.offsetWidth;
         nextSec.classList.add('active');
         mountPluginIfNeeded(nextSec);
+        try {
+          animateChapterPill(nextSec, hasPrev ? prevSec : null, false);
+        } catch (_) {}
 
         if (animate) {
           document.documentElement.classList.remove('no-anim');
@@ -1611,6 +1618,77 @@
     }
   }
 
+  function initChapterNav() {
+    var items = stage.querySelectorAll('.deck-chapters .ch-item');
+    var list = meta && Array.isArray(meta.slides) ? meta.slides : [];
+    for (var i = 0; i < items.length; i++) {
+      (function (item) {
+        item.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var label = (item.textContent || '').trim();
+          if (!label) return;
+          for (var j = 0; j < list.length; j++) {
+            if (String(list[j].chapter || '').trim() === label) {
+              go(j, 0, { animate: true });
+              return;
+            }
+          }
+        });
+      })(items[i]);
+    }
+  }
+
+  function animateChapterPill(nextSec, prevSec, animate) {
+    if (!nextSec) return;
+    var nextNav = nextSec.querySelector('.deck-chapters');
+    if (!nextNav) {
+      lastChapterText = '';
+      return;
+    }
+    var toItem = nextNav.querySelector('.ch-item.is-active');
+    if (!toItem) return;
+    var pill = nextNav.querySelector('.ch-pill');
+    if (!pill) {
+      pill = document.createElement('span');
+      pill.className = 'ch-pill';
+      pill.setAttribute('aria-hidden', 'true');
+      nextNav.insertBefore(pill, nextNav.firstChild);
+    }
+    nextNav.classList.add('has-pill');
+
+    var prevActive = prevSec ? prevSec.querySelector('.deck-chapters .ch-item.is-active') : null;
+    var prevText = prevActive ? (prevActive.textContent || '').trim() : lastChapterText;
+    var fromItem = null;
+    if (prevText) {
+      var allItems = nextNav.querySelectorAll('.ch-item');
+      for (var i = 0; i < allItems.length; i++) {
+        if ((allItems[i].textContent || '').trim() === prevText) {
+          fromItem = allItems[i];
+          break;
+        }
+      }
+    }
+
+    var toLeft = toItem.offsetLeft;
+    var toWidth = toItem.offsetWidth;
+    if (animate && !isStill && !reducedMotion() && fromItem && fromItem !== toItem) {
+      pill.style.transition = 'none';
+      pill.style.transform = 'translateX(' + fromItem.offsetLeft + 'px)';
+      pill.style.width = fromItem.offsetWidth + 'px';
+      void pill.offsetWidth;
+      pill.style.transition = '';
+      pill.style.transform = 'translateX(' + toLeft + 'px)';
+      pill.style.width = toWidth + 'px';
+    } else {
+      pill.style.transition = 'none';
+      pill.style.transform = 'translateX(' + toLeft + 'px)';
+      pill.style.width = toWidth + 'px';
+      void pill.offsetWidth;
+      pill.style.transition = '';
+    }
+    lastChapterText = (toItem.textContent || '').trim();
+  }
+
   // Stage pointer navigation
   document.addEventListener('click', function (e) {
     if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -1618,7 +1696,7 @@
       e.target &&
       typeof e.target.closest === 'function' &&
       e.target.closest(
-        '[data-deck-ui], [data-interactive], [data-compare], [data-tab-btn], [data-lightbox], [data-confetti], [data-ripple], [data-scramble="click"], button, input, select, textarea, a, label'
+        '[data-deck-ui], [data-interactive], [data-compare], [data-tab-btn], [data-lightbox], [data-confetti], [data-ripple], [data-scramble="click"], .ch-item, button, input, select, textarea, a, label'
       )
     ) {
       return;
@@ -1686,6 +1764,9 @@
     initRoutes();
     try {
       initDeclarativeWidgets();
+    } catch (_) {}
+    try {
+      initChapterNav();
     } catch (_) {}
     initSvgLabels();
     if (typeof MutationObserver === 'function') {

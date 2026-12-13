@@ -379,9 +379,13 @@ test('Engine native declarative widgets and Studio UX helpers are wired', () => 
     '..'
   );
   const engineSrc = fs.readFileSync(path.join(baseDir, 'runtime', 'engine.js'), 'utf8');
+  const baseCssSrc = fs.readFileSync(path.join(baseDir, 'runtime', 'base.css'), 'utf8');
   const studioSrc = fs.readFileSync(path.join(baseDir, 'runtime', 'prompt-studio.js'), 'utf8');
   assert.match(engineSrc, /function\s+reducedMotion\s*\(\)/);
   assert.match(engineSrc, /function\s+runAutoConfettiIn\s*\(/);
+  assert.match(engineSrc, /function\s+animateChapterPill\s*\(/);
+  assert.match(engineSrc, /function\s+initChapterNav\s*\(/);
+  assert.ok(baseCssSrc.includes('.ch-pill'));
   assert.ok(engineSrc.includes('data-confetti="auto"'));
   for (const attr of [
     'data-tilt',
