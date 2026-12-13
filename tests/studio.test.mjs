@@ -385,8 +385,12 @@ test('Engine native declarative widgets and Studio UX helpers are wired', () => 
   assert.match(engineSrc, /function\s+runAutoConfettiIn\s*\(/);
   assert.match(engineSrc, /function\s+animateChapterPill\s*\(/);
   assert.match(engineSrc, /function\s+initChapterNav\s*\(/);
+  assert.match(engineSrc, /function\s+animateProgressTracks\s*\(/);
+  assert.match(engineSrc, /function\s+initProgressTracks\s*\(/);
   assert.ok(baseCssSrc.includes('.ch-pill'));
+  assert.ok(baseCssSrc.includes('[data-progress-track]'));
   assert.ok(engineSrc.includes('data-confetti="auto"'));
+  assert.ok(engineSrc.includes('data-progress-track'));
   for (const attr of [
     'data-tilt',
     'data-spotlight',
@@ -403,5 +407,8 @@ test('Engine native declarative widgets and Studio UX helpers are wired', () => 
   assert.ok(studioSrc.includes('ds-ps-data'));
   assert.ok(studioSrc.includes('ds-ps-copy-cmt-cmd'));
   assert.ok(studioSrc.includes('플러그인 예외 허용'));
+  assert.ok(studioSrc.includes('deck-thematic-toc-track'));
+  assert.ok(studioSrc.includes('intent-creative-toc'));
+  assert.ok(studioSrc.includes('layout-thematic-progress-track'));
   assert.equal(studioSrc.includes('Chart.js·기본차트'), false);
 });

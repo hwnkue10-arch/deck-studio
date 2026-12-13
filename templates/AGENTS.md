@@ -15,7 +15,7 @@
   - **SVG/레이어 모션:** `.dr`, `.cm-loop`, `.flow-dash`, `.pulse-ring`, `.scan-beam`, `.hero-wedge`, `.float-callout`, `.morph-card`, `<animateMotion data-go="K" begin="indefinite">`, `.svg-label`(항상 선보다 마지막에 그려 가림 방지 `W19`)
   - **배경 레이어 (`runtime/base.css`):** `.bg-mesh`, `.bg-aurora`, `.bg-dot-grid`, `.bg-grain`, `.bg-beams`, `.bg-blob`, `.bg-glow-orb`, `.bg-particles`, `.bg-starfield`
   - **타이포·미디어·이징 (`runtime/base.css`):** `.txt-mask`, `.txt-blur`, `.txt-track`, `.txt-highlight`, `.txt-shimmer`, `.txt-typewriter`, `.txt-flip`, `.txt-wave`, `.txt-glitch`, `.txt-flap`, `.txt-marquee`, `.img-kenburns`, `.img-halftone`, `.glass-card`, `.glass-btn`, `.btn-roll`, `.btn-fill`, `--ease-expo/spring/bounce/back-in`
-  - **선언형 인터랙션 (`runtime/engine.js`, 별도 JS 불필요):** `data-tilt`, `data-spotlight`+`data-spot-card`, `data-compare`(`.ds-compare`), `data-tabs`+`data-tab-btn`/`data-tab-panel`, `data-scramble`, `data-ripple`, `data-magnetic`, `data-lightbox`, `data-confetti` (그 외 커스텀 제어에는 `data-interactive`)
+  - **선언형 인터랙션 (`runtime/engine.js`, 별도 JS 불필요):** `data-tilt`, `data-spotlight`+`data-spot-card`, `data-compare`(`.ds-compare`), `data-tabs`+`data-tab-btn`/`data-tab-panel`, `data-progress-track`(`data-track-fill`/`data-track-marker`/`data-track-stop`), `data-scramble`, `data-ripple`, `data-magnetic`, `data-lightbox`, `data-confetti` (그 외 커스텀 제어에는 `data-interactive`)
   - **전환 효과:** `data-transition="fade|slide|lift|zoom|wipe|blur|none"` (또는 `deck.json` `transition`)
 - **여백 균형 *(권장)*:** 카드·패널 내부가 텍스트 요약으로 과도하게 비어 보일 때는 문장을 늘리기보다 맥락에 맞는 기하학 인포그래픽·미니 도식·단색 SVG 아이콘 등으로 자연스럽게 보완하는 것을 권장합니다(단, 의도적 여백이 효과적인 표지·미니멀 장표에서는 자유롭게 판단).
 - `standard` 레이아웃 장표에는 `<h1 slot="title">`과 `<p slot="source">`를 작성해 공통 헤더·푸터가 자동 조립되게 합니다.

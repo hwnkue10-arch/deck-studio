@@ -1498,6 +1498,29 @@ svg tspan {
   cursor: zoom-in;
 }
 
+[data-progress-track] {
+  position: relative;
+}
+
+[data-track-fill] {
+  width: var(--track-pct, 0%);
+  transition: width 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: width;
+}
+
+[data-track-marker] {
+  position: absolute;
+  left: var(--track-pct, 0%);
+  transform: translateX(-50%);
+  transition: left 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: left;
+}
+
+[data-track-stop],
+[data-track-slide] {
+  cursor: pointer;
+}
+
 #deck-lightbox-overlay {
   position: fixed;
   inset: 0;

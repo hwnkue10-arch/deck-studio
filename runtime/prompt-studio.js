@@ -83,6 +83,20 @@
         '</div>',
       prompt: '전체 덱에 대해 node cli/deck.mjs validate(및 capture 가능 시 전체 장표 스텝 감사)를 실행해 오류·오버플로·텍스트 잘림·WCAG 대비(4.5:1)·data-print-show 누락을 전수 수정하고 완벽히 마감해줘.',
     },
+    {
+      id: 'deck-thematic-toc-track',
+      category: 'deck',
+      title: '주제 맞춤 창의적 목차 · 진행 트랙',
+      tag: 'Creative TOC',
+      desc: '발표 주제에 어울리는 시각 메타포로 전 장표 목차·진행 트랙과 이동 마커 설계',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-toc-track">' +
+        '  <div class="ps-toc-rail"><div class="ps-toc-fill"></div></div>' +
+        '  <div class="ps-toc-nodes"><i></i><i></i><i></i></div>' +
+        '  <div class="ps-toc-runner"></div>' +
+        '</div>',
+      prompt: '현재 덱의 주제·산업·분위기에 맞춰 정형화된 네모 목차 대신 창의적인 시각 메타포(예: 신호·회로 노드, 상승 곡선 트랙, 노선도, 타임라인 레일, 분야 특화 아이콘 주행 트랙 등 주제에 가장 어울리는 형태를 자율 발상)로 목차와 전체 진행 트랙을 설계해줘. deck.json의 slides[].chapter를 흐름에 맞게 정리하고, 각 슬라이드에 runtime/engine.js 내장 data-progress-track="chapter"(또는 슬라이드 기준), [data-track-fill], [data-track-marker](주제 맞춤 SVG 마커), [data-track-stop="챕터명"]을 배치해 장표가 바뀔 때마다 마커가 이전 위치에서 현재 위치로 부드럽게 이동하며 클릭 점프도 동작하게 구성해줘.',
+    },
   ];
 
   var INTENT_CATEGORIES = [
@@ -330,6 +344,20 @@
         '  <div class="ps-iv-l"></div><div class="ps-iv-r"></div>' +
         '</div>',
       prompt: '현재 덱의 CSS 테마 변수(--canvas, --surface, --header-bg, --accent 등)를 유지한 채, 이 장표만 다크 강조 섹션 또는 고대비 포인트 중심으로 분위기 리듬을 변주해줘(색상 대비 WCAG 4.5:1 이상 준수).',
+    },
+    {
+      id: 'intent-creative-toc',
+      category: 'lay',
+      title: '주제 맞춤 목차 · 진행 연출',
+      tag: 'Creative TOC',
+      desc: '단순 글자 목록 대신 발표 주제에 맞는 창의적 목차·진행 트랙으로 재해석',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-toc-track">' +
+        '  <div class="ps-toc-rail"><div class="ps-toc-fill"></div></div>' +
+        '  <div class="ps-toc-nodes"><i></i><i></i><i></i></div>' +
+        '  <div class="ps-toc-runner"></div>' +
+        '</div>',
+      prompt: '이 목차·진행 영역을 단순한 텍스트 나열이 아니라 발표 주제와 내용에 가장 어울리는 시각적 메타포(예: 경로 노선도, 공정/회로 파이프라인, 성장 궤적 곡선, 분야별 이동 아이콘 트랙 등 맥락 맞춤 자율 설계)로 재구성해줘. 진행도 연동이나 단계 전환 이동이 어울리면 runtime/engine.js의 data-progress-track, [data-track-fill], [data-track-marker], [data-track-stop]을 활용해 부드럽게 이동하고 클릭 점프도 되게 만들어줘.',
     },
 
     // edit (6)
@@ -692,6 +720,20 @@
         '  <div class="ps-bx ps-sb-main"></div>' +
         '</div>',
       prompt: '좌측 25% 영역에 목차·진행 단계 인디케이터를 고정하고 우측 75% 본문 영역에 상세 내용을 배치해 현재 맥락이 한눈에 보이게 해줘.',
+    },
+    {
+      id: 'layout-thematic-progress-track',
+      category: 'layout',
+      title: '도메인 맞춤 목차 · 진행 트랙',
+      tag: 'data-progress-track',
+      desc: '주제별 아이콘·마커가 장표 전환마다 부드럽게 이동하는 맞춤형 진행 트랙',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-toc-track">' +
+        '  <div class="ps-toc-rail"><div class="ps-toc-fill"></div></div>' +
+        '  <div class="ps-toc-nodes"><i></i><i></i><i></i></div>' +
+        '  <div class="ps-toc-runner"></div>' +
+        '</div>',
+      prompt: '발표 주제에 어울리는 시각적 트랙(경로·노선·곡선·레일·파이프라인 등 주제 특성에 맞춰 자유롭게 디자인) 안에 runtime/engine.js 내장 data-progress-track="chapter"(또는 "slide"), [data-track-fill], [data-track-marker](주제를 상징하는 인라인 SVG 마커), [data-track-stop="챕터명"]을 조합해 목차 진행 바를 만들어줘. 페이지가 넘어갈 때 마커가 이전 위치에서 현재 위치까지 자연스럽게 이동하고, 각 정거장을 누르면 해당 장표로 점프하게 구성해줘.',
     },
 
     // 2. chartjs (16)
@@ -3011,6 +3053,18 @@
       '.ps-td{width:11px;height:11px;border-radius:50%;background:#0F172A;border:2px solid #38BDF8;}',
       '.ps-card:hover .ps-tm-fill,.ps-card.selected .ps-tm-fill{animation:dsPsWidthSweep 1.6s ease infinite;}',
       '.ps-card:hover .ps-td,.ps-card.selected .ps-td{animation:dsPsPop 1.6s ease infinite;}',
+
+      '.ps-anim-toc-track{position:relative;}',
+      '.ps-toc-rail{position:absolute;left:16px;right:16px;top:52%;height:4px;border-radius:999px;background:#1E293B;transform:translateY(-50%);overflow:hidden;}',
+      '.ps-toc-fill{height:100%;width:22%;border-radius:999px;background:linear-gradient(90deg,#0284C7,#38BDF8,#34D399);}',
+      '.ps-toc-nodes{position:relative;width:100%;display:flex;justify-content:space-between;padding:0 16px;z-index:1;}',
+      '.ps-toc-nodes i{display:block;width:8px;height:8px;border-radius:50%;background:#0F172A;border:2px solid #475569;}',
+      '.ps-toc-nodes i:first-child{border-color:#38BDF8;}',
+      '.ps-toc-runner{position:absolute;left:18px;top:52%;width:12px;height:12px;border-radius:3px;background:#38BDF8;border:2px solid #F8FAFC;box-shadow:0 0 10px rgba(56,189,248,0.8);transform:translate(-50%,-50%) rotate(45deg);z-index:2;}',
+      '@keyframes dsPsTocFill{0%{width:12%;}65%{width:84%;}100%{width:84%;}}',
+      '@keyframes dsPsTocRun{0%{left:20px;}65%{left:calc(100% - 20px);}100%{left:calc(100% - 20px);}}',
+      '.ps-card:hover .ps-toc-fill,.ps-card.selected .ps-toc-fill{animation:dsPsTocFill 1.8s cubic-bezier(0.22,1,0.36,1) infinite alternate;}',
+      '.ps-card:hover .ps-toc-runner,.ps-card.selected .ps-toc-runner{animation:dsPsTocRun 1.8s cubic-bezier(0.22,1,0.36,1) infinite alternate;}',
 
       '.ps-cy-ring{fill:none;stroke:#38BDF8;stroke-width:2.8;} .ps-cy-dot{fill:#FACC15;}',
       '.ps-card:hover .ps-cy-rot,.ps-card.selected .ps-cy-rot{animation:dsPsSpin 2.4s linear infinite;}',

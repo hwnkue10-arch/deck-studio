@@ -48,6 +48,7 @@
   var gridBuilt = false;
   var savedPrintState = null;
   var lastChapterText = '';
+  var lastTrackPct = null;
 
   function hashTitle(str) {
     var h = 2166136261;
@@ -805,6 +806,9 @@
         try {
           animateChapterPill(nextSec, hasPrev ? prevSec : null, true);
         } catch (_) {}
+        try {
+          animateProgressTracks(nextSec, nextIndex, true);
+        } catch (_) {}
 
         leaveTimer = setTimeout(function () {
           prevSec.classList.remove('leaving');
@@ -835,6 +839,9 @@
         mountPluginIfNeeded(nextSec);
         try {
           animateChapterPill(nextSec, hasPrev ? prevSec : null, false);
+        } catch (_) {}
+        try {
+          animateProgressTracks(nextSec, nextIndex, false);
         } catch (_) {}
 
         if (animate) {
@@ -1689,6 +1696,93 @@
     lastChapterText = (toItem.textContent || '').trim();
   }
 
+  function resolveTrackPct(trackEl, slideIndex) {
+    if (trackEl.hasAttribute('data-track-pct')) {
+      var explicit = parseFloat(trackEl.getAttribute('data-track-pct'));
+      if (!isNaN(explicit)) {
+        return Math.max(0, Math.min(100, explicit));
+      }
+    }
+    var mode = (trackEl.getAttribute('data-progress-track') || '').trim();
+    var list = meta && Array.isArray(meta.slides) ? meta.slides : [];
+    if (mode === 'chapter' && list.length > 0 && list[slideIndex]) {
+      var curCh = String(list[slideIndex].chapter || '').trim();
+      var unique = [];
+      for (var i = 0; i < list.length; i++) {
+        var ch = String(list[i].chapter || '').trim();
+        if (ch && unique.indexOf(ch) === -1) unique.push(ch);
+      }
+      var chIdx = unique.indexOf(curCh);
+      if (chIdx !== -1) {
+        return unique.length <= 1 ? 100 : (chIdx / (unique.length - 1)) * 100;
+      }
+    }
+    return sections.length <= 1 ? 100 : (slideIndex / (sections.length - 1)) * 100;
+  }
+
+  function initProgressTracks() {
+    var list = meta && Array.isArray(meta.slides) ? meta.slides : [];
+    var stops = stage.querySelectorAll('[data-track-stop]');
+    for (var i = 0; i < stops.length; i++) {
+      (function (el) {
+        el.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var targetCh = (el.getAttribute('data-track-stop') || '').trim();
+          if (!targetCh) return;
+          for (var j = 0; j < list.length; j++) {
+            if (String(list[j].chapter || '').trim() === targetCh) {
+              go(j, 0, { animate: true });
+              return;
+            }
+          }
+        });
+      })(stops[i]);
+    }
+    var slideBtns = stage.querySelectorAll('[data-track-slide]');
+    for (var k = 0; k < slideBtns.length; k++) {
+      (function (el) {
+        el.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var no = parseInt(el.getAttribute('data-track-slide') || '', 10);
+          if (!isNaN(no) && no >= 1 && no <= sections.length) {
+            go(no - 1, 0, { animate: true });
+          }
+        });
+      })(slideBtns[k]);
+    }
+  }
+
+  function animateProgressTracks(nextSec, slideIndex, animate) {
+    if (!nextSec) return;
+    var tracks = nextSec.querySelectorAll('[data-progress-track]');
+    if (!tracks || tracks.length === 0) return;
+    var latest = null;
+    for (var i = 0; i < tracks.length; i++) {
+      var track = tracks[i];
+      var nextPct = resolveTrackPct(track, slideIndex);
+      var fill = track.querySelector('[data-track-fill]');
+      var marker = track.querySelector('[data-track-marker]');
+      if (animate && !isStill && !reducedMotion() && lastTrackPct !== null && Math.abs(lastTrackPct - nextPct) > 0.01) {
+        if (fill) fill.style.transition = 'none';
+        if (marker) marker.style.transition = 'none';
+        track.style.setProperty('--track-pct', lastTrackPct.toFixed(2) + '%');
+        void track.offsetWidth;
+        if (fill) fill.style.transition = '';
+        if (marker) marker.style.transition = '';
+        track.style.setProperty('--track-pct', nextPct.toFixed(2) + '%');
+      } else {
+        if (fill) fill.style.transition = 'none';
+        if (marker) marker.style.transition = 'none';
+        track.style.setProperty('--track-pct', nextPct.toFixed(2) + '%');
+        void track.offsetWidth;
+        if (fill) fill.style.transition = '';
+        if (marker) marker.style.transition = '';
+      }
+      latest = nextPct;
+    }
+    if (latest !== null) lastTrackPct = latest;
+  }
+
   // Stage pointer navigation
   document.addEventListener('click', function (e) {
     if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -1696,7 +1790,7 @@
       e.target &&
       typeof e.target.closest === 'function' &&
       e.target.closest(
-        '[data-deck-ui], [data-interactive], [data-compare], [data-tab-btn], [data-lightbox], [data-confetti], [data-ripple], [data-scramble="click"], .ch-item, button, input, select, textarea, a, label'
+        '[data-deck-ui], [data-interactive], [data-compare], [data-tab-btn], [data-lightbox], [data-confetti], [data-ripple], [data-scramble="click"], .ch-item, [data-track-stop], [data-track-slide], button, input, select, textarea, a, label'
       )
     ) {
       return;
@@ -1767,6 +1861,9 @@
     } catch (_) {}
     try {
       initChapterNav();
+    } catch (_) {}
+    try {
+      initProgressTracks();
     } catch (_) {}
     initSvgLabels();
     if (typeof MutationObserver === 'function') {
