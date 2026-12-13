@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { compileDeck } from './compiler.mjs';
 import { validateDeck } from './validator.mjs';
 import { formatDiag } from './lib/diagnostics.mjs';
@@ -203,6 +204,17 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
         watchers.push(w);
       } catch {
         // Fallback if recursive watch not supported
+      }
+    }
+    const pkgRuntimeDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'runtime');
+    if (fs.existsSync(pkgRuntimeDir) && path.resolve(absRoot, 'runtime') !== pkgRuntimeDir) {
+      try {
+        const pw = fs.watch(pkgRuntimeDir, { recursive: true }, (_event, filename) => {
+          triggerChange(filename ? path.join('runtime', filename) : 'runtime');
+        });
+        watchers.push(pw);
+      } catch {
+        // ignore
       }
     }
     try {

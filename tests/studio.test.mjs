@@ -409,6 +409,20 @@ test('Engine native declarative widgets and Studio UX helpers are wired', () => 
   assert.ok(studioSrc.includes('플러그인 예외 허용'));
   assert.ok(studioSrc.includes('deck-thematic-toc-track'));
   assert.ok(studioSrc.includes('intent-creative-toc'));
-  assert.ok(studioSrc.includes('layout-thematic-progress-track'));
+  assert.ok(studioSrc.includes('목차·내비게이션'));
+  for (const tocId of [
+    'toc-metaphor-track',
+    'toc-bento-index',
+    'toc-editorial-index',
+    'toc-route-map',
+    'toc-orbital-hub',
+    'toc-divider-focus',
+    'toc-floating-dock',
+    'toc-breadcrumb-stepper',
+    'toc-summary-grid',
+    'toc-accordion-agenda',
+  ]) {
+    assert.ok(studioSrc.includes(tocId), `prompt-studio.js should include ${tocId}`);
+  }
   assert.equal(studioSrc.includes('Chart.js·기본차트'), false);
 });

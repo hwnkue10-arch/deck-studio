@@ -348,16 +348,16 @@
     {
       id: 'intent-creative-toc',
       category: 'lay',
-      title: '주제 맞춤 목차 · 진행 연출',
-      tag: 'Creative TOC',
-      desc: '단순 글자 목록 대신 발표 주제에 맞는 창의적 목차·진행 트랙으로 재해석',
+      title: '주제 맞춤 목차 · 진행 연출 (AI 자율 설계)',
+      tag: 'Auto TOC',
+      desc: 'AI가 발표 성격에 맞춰 벤토·에디토리얼·노선도·궤도·진행 트랙 중 최적의 목차 디자인을 자율 선택·설계',
       thumbHtml:
         '<div class="ps-scn ps-anim-toc-track">' +
         '  <div class="ps-toc-rail"><div class="ps-toc-fill"></div></div>' +
         '  <div class="ps-toc-nodes"><i></i><i></i><i></i></div>' +
         '  <div class="ps-toc-runner"></div>' +
         '</div>',
-      prompt: '이 목차·진행 영역을 단순한 텍스트 나열이 아니라 발표 주제와 내용에 가장 어울리는 시각적 메타포(예: 경로 노선도, 공정/회로 파이프라인, 성장 궤적 곡선, 분야별 이동 아이콘 트랙 등 맥락 맞춤 자율 설계)로 재구성해줘. 진행도 연동이나 단계 전환 이동이 어울리면 runtime/engine.js의 data-progress-track, [data-track-fill], [data-track-marker], [data-track-stop]을 활용해 부드럽게 이동하고 클릭 점프도 되게 만들어줘.',
+      prompt: '이 목차·내비게이션 영역을 뻔한 텍스트 목록으로 두지 말고, 발표 주제와 목적에 가장 어울리는 목차 스타일(벤토 모듈 보드, 에디토리얼 숫자 목차, 노선도·분기 맵, 방사형 궤도 허브, 도메인 메타포 진행 트랙, 챕터 포커스 디바이더, 플로팅 유리 독, 계층 브레드크럼, 클릭 펼침 아젠다 등)을 스스로 판단해 세련되게 설계해줘. 장표 간 이동이나 진행 연동이 필요하면 runtime/engine.js의 data-progress-track, [data-track-fill], [data-track-marker], [data-track-stop]으로 부드러운 이동과 클릭 점프까지 구현해줘.',
     },
 
     // edit (6)
@@ -557,6 +557,7 @@
     { id: 'diagram', label: '구조·도식·UML' },
     { id: 'framework', label: '전략·프레임워크' },
     { id: 'layout', label: '레이아웃' },
+    { id: 'toc', label: '목차·내비게이션' },
     { id: 'backdrop', label: '배경·분위기' },
     { id: 'typography', label: '타이포·글자모션' },
     { id: 'gallery', label: '이미지·갤러리' },
@@ -721,19 +722,146 @@
         '</div>',
       prompt: '좌측 25% 영역에 목차·진행 단계 인디케이터를 고정하고 우측 75% 본문 영역에 상세 내용을 배치해 현재 맥락이 한눈에 보이게 해줘.',
     },
+
+    // 1.5. toc (10)
     {
-      id: 'layout-thematic-progress-track',
-      category: 'layout',
-      title: '도메인 맞춤 목차 · 진행 트랙',
+      id: 'toc-metaphor-track',
+      category: 'toc',
+      title: '도메인 메타포 진행 트랙',
       tag: 'data-progress-track',
-      desc: '주제별 아이콘·마커가 장표 전환마다 부드럽게 이동하는 맞춤형 진행 트랙',
+      desc: '발표 주제에 맞춘 트랙 위를 전용 SVG 마커가 장표 전환마다 부드럽게 이동',
       thumbHtml:
         '<div class="ps-scn ps-anim-toc-track">' +
         '  <div class="ps-toc-rail"><div class="ps-toc-fill"></div></div>' +
         '  <div class="ps-toc-nodes"><i></i><i></i><i></i></div>' +
         '  <div class="ps-toc-runner"></div>' +
         '</div>',
-      prompt: '발표 주제에 어울리는 시각적 트랙(경로·노선·곡선·레일·파이프라인 등 주제 특성에 맞춰 자유롭게 디자인) 안에 runtime/engine.js 내장 data-progress-track="chapter"(또는 "slide"), [data-track-fill], [data-track-marker](주제를 상징하는 인라인 SVG 마커), [data-track-stop="챕터명"]을 조합해 목차 진행 바를 만들어줘. 페이지가 넘어갈 때 마커가 이전 위치에서 현재 위치까지 자연스럽게 이동하고, 각 정거장을 누르면 해당 장표로 점프하게 구성해줘.',
+      prompt: '발표 주제에 어울리는 시각적 트랙(예: 도로·노선·회로·상승 곡선·공정 레일 등 주제 맞춤 자유 디자인) 안에 runtime/engine.js 내장 data-progress-track="chapter"(또는 "slide"), [data-track-fill], [data-track-marker](주제를 상징하는 인라인 SVG 마커), [data-track-stop="챕터명"]을 배치해 장표가 바뀔 때마다 마커가 부드럽게 이동하고 클릭 점프도 되게 해줘.',
+    },
+    {
+      id: 'toc-bento-index',
+      category: 'toc',
+      title: '벤토 모듈형 목차 보드',
+      tag: 'Bento TOC',
+      desc: '비중이 다른 모듈 카드 격자에 대형 번호(01~04)·부제·클릭 점프 배치',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-toc-bento">' +
+        '  <div class="ps-tb big"><i>01</i><span></span></div>' +
+        '  <div class="ps-tb sm a"><i>02</i></div>' +
+        '  <div class="ps-tb sm b"><i>03</i></div>' +
+        '</div>',
+      prompt: '전체 목차를 균등 리스트 대신 비중별 크기가 다른 벤토(Bento) 카드 격자로 구성해줘. 핵심 챕터 카드는 넓게, 보조 챕터는 컴팩트하게 배치하고 대형 숫자(01, 02...), 1줄 요약, [data-track-stop="챕터명"] 클릭 점프를 연결해줘.',
+    },
+    {
+      id: 'toc-editorial-index',
+      category: 'toc',
+      title: '매거진 에디토리얼 숫자 목차',
+      tag: 'Editorial Index',
+      desc: '대형 세리프/디스플레이 번호와 헤어라인 구분선 중심의 여백 미학 목차',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-toc-ed">' +
+        '  <div class="ps-te-row hi"><b>01</b><span></span></div>' +
+        '  <div class="ps-te-row"><b>02</b><span></span></div>' +
+        '  <div class="ps-te-row"><b>03</b><span></span></div>' +
+        '</div>',
+      prompt: '화보집·매거진 인덱스처럼 얇은 1px 헤어라인 구분선과 좌측 대형 번호(01~05), 넉넉한 여백으로 구성된 에디토리얼 목차 장표를 설계해줘. hover 및 활성 항목에는 --accent 하이라이트 선과 챕터 이동([data-track-stop])을 넣어줘.',
+    },
+    {
+      id: 'toc-route-map',
+      category: 'toc',
+      title: '노선도 · 분기 맵 목차',
+      tag: 'Route Map',
+      desc: '지하철 노선도처럼 정거장 노드와 꺾임 선이 챕터 흐름·분기 관계를 연결',
+      thumbHtml:
+        '<svg class="ps-scn ps-anim-toc-route" viewBox="0 0 120 64">' +
+        '  <path class="ps-tr-line" pathLength="1" d="M16 44 H48 L64 20 H104" />' +
+        '  <path class="ps-tr-sub" pathLength="1" d="M48 44 H96" />' +
+        '  <circle class="ps-tr-nd on" cx="16" cy="44" r="4.5" />' +
+        '  <circle class="ps-tr-nd" cx="48" cy="44" r="4.5" />' +
+        '  <circle class="ps-tr-nd" cx="64" cy="20" r="4.5" />' +
+        '  <circle class="ps-tr-nd hi" cx="104" cy="20" r="4.5" />' +
+        '</svg>',
+      prompt: '메트로 노선도나 흐름 지도처럼 꺾임 선(.dr/.flow-dash)과 정거장 노드 원형 배지로 챕터 간 선후 및 분기 구조를 시각화한 목차를 그려줘. 각 정거장 노드에 [data-track-stop] 클릭 점프를 달아 탐색할 수 있게 해줘.',
+    },
+    {
+      id: 'toc-orbital-hub',
+      category: 'toc',
+      title: '방사형 · 궤도 허브 목차',
+      tag: 'Orbital TOC',
+      desc: '중앙 핵심 비전 주위로 각 챕터 노드가 궤도·방사형으로 펼쳐진 구조',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-toc-orb">' +
+        '  <div class="ps-to-ring"></div>' +
+        '  <div class="ps-to-core"></div>' +
+        '  <i class="ps-to-sat a"></i><i class="ps-to-sat b"></i><i class="ps-to-sat c"></i>' +
+        '</div>',
+      prompt: '가운데 원형 허브에 전체 핵심 주제를 두고, 동심원 궤도 라인을 따라 각 챕터 노드가 방사형으로 연결되는 목차 장표를 설계해줘. SVG 연결선은 .flow-dash로 은은히 흐르고 각 노드는 [data-track-stop]으로 바로 이동하게 해줘.',
+    },
+    {
+      id: 'toc-divider-focus',
+      category: 'toc',
+      title: '챕터 전환 포커스 디바이더',
+      tag: 'Section Focus',
+      desc: '전체 목차 중 지금 들어가는 현재 챕터만 선명히 밝히고 나머지는 흐리게 처리',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-toc-focus">' +
+        '  <div class="ps-tf-item dim"></div>' +
+        '  <div class="ps-tf-item on"></div>' +
+        '  <div class="ps-tf-item dim"></div>' +
+        '</div>',
+      prompt: '컨설팅 덱의 섹션 디바이더(bleed)처럼 전체 목차 목록을 동일 구조로 유지하되, 현재 진입한 챕터만 var(--accent) 배지·밝은 카드(.hi)로 선명하게 돋보이고 나머지 지나간/예정 챕터는 data-dim 또는 낮은 투명도로 정리해 청중에게 현재 위치를 각인시켜줘.',
+    },
+    {
+      id: 'toc-floating-dock',
+      category: 'toc',
+      title: '플로팅 글래스 챕터 독',
+      tag: 'Floating Dock',
+      desc: '하단·상단 반투명 유리 알약 바 안에서 현재 챕터가 강조되고 클릭 점프',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-toc-dock">' +
+        '  <div class="ps-tdk-bar"><i></i><i class="on"></i><i></i><i></i></div>' +
+        '</div>',
+      prompt: '슬라이드 하단 또는 측면 여백에 반투명 유리 알약 바(.glass-card) 형태의 플로팅 챕터 독을 배치하고, 현재 활성 챕터 알약만 var(--accent)로 강조하며 각 알약에 [data-track-stop] 클릭 이동을 연결해 깔끔한 앱형 내비게이션을 만들어줘.',
+    },
+    {
+      id: 'toc-breadcrumb-stepper',
+      category: 'toc',
+      title: '계층 브레드크럼 · 스텝 바',
+      tag: 'Breadcrumb',
+      desc: '상위 파트 > 현재 챕터 > 세부 단계 경로를 수평 스텝퍼로 명확히 표시',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-toc-crumb">' +
+        '  <span class="ps-tcr done"></span><b>›</b><span class="ps-tcr now"></span><b>›</b><span class="ps-tcr"></span>' +
+        '</div>',
+      prompt: '슬라이드 상단이나 본문 상단에 "전체 > 현재 챕터 > 세부 주제" 또는 번호 원형 스텝퍼(완료·진행중·대기) 형태의 브레드크럼 경로 바를 넣어 깊은 구조 발표에서도 청중이 길을 잃지 않게 해줘.',
+    },
+    {
+      id: 'toc-summary-grid',
+      category: 'toc',
+      title: '미니 프리뷰 요약 목차 그리드',
+      tag: 'Summary Grid',
+      desc: '각 섹션의 대표 미니 와이어프레임·핵심 지표를 카드 썸네일로 모아 점프',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-toc-grid">' +
+        '  <div class="ps-tg-card"><span class="m"></span></div>' +
+        '  <div class="ps-tg-card hi"><span class="m"></span></div>' +
+        '  <div class="ps-tg-card"><span class="m"></span></div>' +
+        '  <div class="ps-tg-card"><span class="m"></span></div>' +
+        '</div>',
+      prompt: '각 챕터 카드 안에 제목뿐 아니라 그 챕터가 다룰 그래프·구조·수치를 상징하는 미니 와이어프레임/스파크라인 미리보기를 함께 담은 Summary Grid 목차를 만들고, 카드 클릭([data-track-stop])으로 해당 섹션으로 바로 점프하게 해줘.',
+    },
+    {
+      id: 'toc-accordion-agenda',
+      category: 'toc',
+      title: '클릭 펼침형 아젠다 목차',
+      tag: 'data-tabs TOC',
+      desc: '챕터를 클릭하면 세부 소주제·발표 시간·핵심 질문이 우측/하단에 즉시 전환',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-toc-acc">' +
+        '  <div class="ps-ta-list"><i class="on"></i><i></i><i></i></div>' +
+        '  <div class="ps-ta-detail"><span></span><span class="s"></span></div>' +
+        '</div>',
+      prompt: 'runtime/engine.js 내장 data-tabs / [data-tab-btn] / [data-tab-panel]을 활용해 좌측 챕터 목차를 누를 때마다 우측 상세 패널에 해당 챕터의 핵심 질문, 포함 장표, 예상 소요 시간이 즉시 전환되는 인터랙티브 아젠다 슬라이드를 만들어줘(바로 이동 버튼에는 [data-track-stop] 병행 가능).',
     },
 
     // 2. chartjs (16)
@@ -3065,6 +3193,75 @@
       '@keyframes dsPsTocRun{0%{left:20px;}65%{left:calc(100% - 20px);}100%{left:calc(100% - 20px);}}',
       '.ps-card:hover .ps-toc-fill,.ps-card.selected .ps-toc-fill{animation:dsPsTocFill 1.8s cubic-bezier(0.22,1,0.36,1) infinite alternate;}',
       '.ps-card:hover .ps-toc-runner,.ps-card.selected .ps-toc-runner{animation:dsPsTocRun 1.8s cubic-bezier(0.22,1,0.36,1) infinite alternate;}',
+
+      /* TOC Category Previews (9 additional distinct animations) */
+      '.ps-anim-toc-bento{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:8px 10px;}',
+      '.ps-tb{border-radius:4px;background:#17253D;border:1px solid #334155;padding:4px 5px;display:flex;align-items:center;justify-content:space-between;transition:border-color .25s;}',
+      '.ps-tb.big{grid-row:span 2;flex-direction:column;align-items:flex-start;justify-content:space-between;border-color:#38BDF8;}',
+      '.ps-tb i{font-style:normal;font-size:8px;font-weight:800;color:#38BDF8;font-family:ui-monospace,Consolas,monospace;}',
+      '.ps-tb.big span{display:block;width:100%;height:4px;border-radius:2px;background:#475569;}',
+      '.ps-card:hover .ps-tb.sm.a,.ps-card.selected .ps-tb.sm.a{animation:dsPsNodePulse 1.4s ease infinite;}',
+      '.ps-card:hover .ps-tb.sm.b,.ps-card.selected .ps-tb.sm.b{animation:dsPsNodePulse 1.4s ease .45s infinite;}',
+
+      '.ps-anim-toc-ed{flex-direction:column;gap:5px;padding:9px 14px;}',
+      '.ps-te-row{width:100%;display:flex;align-items:center;gap:6px;padding-bottom:3px;border-bottom:1px solid #1E293B;}',
+      '.ps-te-row b{font-size:9px;color:#64748B;font-family:ui-monospace,Consolas,monospace;}',
+      '.ps-te-row.hi b{color:#38BDF8;}',
+      '.ps-te-row span{flex:1;height:4px;border-radius:2px;background:#334155;}',
+      '.ps-te-row.hi span{background:#38BDF8;}',
+      '.ps-card:hover .ps-te-row:nth-child(2),.ps-card.selected .ps-te-row:nth-child(2){border-bottom-color:#38BDF8;}',
+      '.ps-card:hover .ps-te-row:nth-child(2) b,.ps-card.selected .ps-te-row:nth-child(2) b{color:#34D399;}',
+      '.ps-card:hover .ps-te-row:nth-child(2) span,.ps-card.selected .ps-te-row:nth-child(2) span{background:#34D399;}',
+
+      '.ps-anim-toc-route .ps-tr-line{fill:none;stroke:#38BDF8;stroke-width:2.4;stroke-dasharray:1;stroke-dashoffset:0;}',
+      '.ps-anim-toc-route .ps-tr-sub{fill:none;stroke:#34D399;stroke-width:2;stroke-dasharray:3 2;}',
+      '.ps-tr-nd{fill:#0F172A;stroke:#38BDF8;stroke-width:2;}',
+      '.ps-tr-nd.on{fill:#38BDF8;} .ps-tr-nd.hi{stroke:#34D399;fill:#34D399;}',
+      '.ps-card:hover .ps-tr-line,.ps-card.selected .ps-tr-line{animation:dsPsDraw 1.8s ease infinite;}',
+
+      '.ps-anim-toc-orb{position:relative;}',
+      '.ps-to-ring{width:46px;height:46px;border-radius:50%;border:1.5px dashed #38BDF8;opacity:.7;}',
+      '.ps-to-core{position:absolute;width:14px;height:14px;border-radius:50%;background:#1D4FBF;border:2px solid #38BDF8;}',
+      '.ps-to-sat{position:absolute;display:block;width:7px;height:7px;border-radius:50%;background:#34D399;box-shadow:0 0 6px rgba(52,211,153,.8);}',
+      '.ps-to-sat.a{top:10px;left:50%;transform:translateX(-50%);}',
+      '.ps-to-sat.b{bottom:12px;left:28%;background:#38BDF8;}',
+      '.ps-to-sat.c{bottom:12px;right:28%;background:#FBBF24;}',
+      '.ps-card:hover .ps-to-ring,.ps-card.selected .ps-to-ring{animation:dsPsSpin 4s linear infinite;}',
+
+      '.ps-anim-toc-focus{flex-direction:column;gap:5px;padding:9px 16px;}',
+      '.ps-tf-item{width:100%;height:10px;border-radius:4px;background:#17253D;border:1px solid #334155;}',
+      '.ps-tf-item.dim{opacity:.35;}',
+      '.ps-tf-item.on{background:#1D4FBF;border-color:#38BDF8;box-shadow:0 0 8px rgba(56,189,248,.45);transform:scale(1.04);}',
+      '.ps-card:hover .ps-tf-item.on,.ps-card.selected .ps-tf-item.on{animation:dsPsPulse 1.2s ease infinite alternate;}',
+
+      '.ps-anim-toc-dock{align-items:flex-end;padding-bottom:10px;}',
+      '.ps-tdk-bar{display:flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;background:rgba(15,23,42,.85);border:1px solid #38BDF8;box-shadow:0 4px 12px rgba(0,0,0,.35);}',
+      '.ps-tdk-bar i{display:block;width:12px;height:5px;border-radius:999px;background:#475569;transition:width .25s,background .25s;}',
+      '.ps-tdk-bar i.on{width:20px;background:#38BDF8;}',
+      '.ps-card:hover .ps-tdk-bar i.on,.ps-card.selected .ps-tdk-bar i.on{background:#34D399;width:24px;}',
+
+      '.ps-anim-toc-crumb{gap:4px;padding:0 12px;}',
+      '.ps-tcr{height:10px;flex:1;border-radius:999px;background:#1E293B;border:1px solid #334155;}',
+      '.ps-tcr.done{background:#0F2942;border-color:#0284C7;}',
+      '.ps-tcr.now{background:#1D4FBF;border-color:#38BDF8;flex:1.4;}',
+      '.ps-anim-toc-crumb b{font-size:11px;color:#64748B;}',
+      '.ps-card:hover .ps-tcr.now,.ps-card.selected .ps-tcr.now{animation:dsPsPulse 1.2s ease infinite alternate;}',
+
+      '.ps-anim-toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px 12px;}',
+      '.ps-tg-card{border-radius:4px;background:#17253D;border:1px solid #334155;padding:4px;display:flex;align-items:flex-end;}',
+      '.ps-tg-card.hi{border-color:#38BDF8;background:#0F2942;}',
+      '.ps-tg-card .m{display:block;width:65%;height:4px;border-radius:2px;background:#475569;}',
+      '.ps-tg-card.hi .m{background:#38BDF8;width:85%;}',
+      '.ps-card:hover .ps-tg-card,.ps-card.selected .ps-tg-card{animation:dsPsPop 1.4s ease infinite alternate;}',
+
+      '.ps-anim-toc-acc{gap:6px;padding:8px 10px;}',
+      '.ps-ta-list{width:42%;display:flex;flex-direction:column;gap:4px;}',
+      '.ps-ta-list i{display:block;height:10px;border-radius:3px;background:#1E293B;border:1px solid #334155;}',
+      '.ps-ta-list i.on{background:#1D4FBF;border-color:#38BDF8;}',
+      '.ps-ta-detail{flex:1;height:42px;border-radius:4px;background:#17253D;border:1px solid #38BDF8;padding:6px;display:flex;flex-direction:column;gap:5px;justify-content:center;}',
+      '.ps-ta-detail span{display:block;height:4px;width:90%;border-radius:2px;background:#38BDF8;}',
+      '.ps-ta-detail span.s{width:62%;background:#64748B;}',
+      '.ps-card:hover .ps-ta-detail,.ps-card.selected .ps-ta-detail{animation:dsPsSlide 1.4s ease infinite alternate;}',
 
       '.ps-cy-ring{fill:none;stroke:#38BDF8;stroke-width:2.8;} .ps-cy-dot{fill:#FACC15;}',
       '.ps-card:hover .ps-cy-rot,.ps-card.selected .ps-cy-rot{animation:dsPsSpin 2.4s linear infinite;}',
