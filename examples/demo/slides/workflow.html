@@ -1,4 +1,4 @@
-<!-- LAYOUT: 60:40 비대칭 | 좌: 직접 밀어보는 PPT vs HTML 전후 비교 와이퍼(data-compare) / 우: 3단계 사용법 카드 -->
+<!-- LAYOUT: 60:40 비대칭 | 좌: 스텝별 실시간 연동 애니메이션 일러스트(.only data-hi="0..2") / 우: 3단계 사용법 카드 -->
 <style>
   .wf-grid {
     display: grid;
@@ -14,8 +14,9 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 16px;
+    gap: 14px;
     color: var(--ink-on-dark);
+    overflow: hidden;
   }
   .wf-caption {
     display: flex;
@@ -28,31 +29,39 @@
     color: var(--accent-2);
     font-size: 23px;
   }
-  .wf-cmp {
+  .wf-scene-stack {
+    position: relative;
     flex: 1;
-    min-height: 520px;
+    min-height: 510px;
     border-radius: 14px;
     border: 1.5px solid var(--line-dark);
-    background: var(--canvas);
+    background: var(--surface-dark-2);
+    overflow: hidden;
   }
-  .cmp-pane {
-    width: 100%;
-    height: 100%;
-    padding: 30px 34px;
+  .wf-scene {
+    position: absolute;
+    inset: 0;
+    padding: 20px 24px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 18px;
+    gap: 12px;
+    transition: opacity 0.35s ease, transform 0.35s ease;
   }
-  .cmp-pane.ppt {
-    background: var(--canvas);
-    color: var(--ink);
+  .wf-scene.only:not(.hi) {
+    transform: translateY(10px);
   }
-  .cmp-pane.html {
-    background: var(--surface-dark-2);
-    color: var(--ink-on-dark);
+  .wf-scene.only.hi {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
   }
-  .cmp-tag {
+  .wf-scene-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .wf-badge {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -60,45 +69,31 @@
     border-radius: 999px;
     font-size: 18px;
     font-weight: 700;
-    align-self: flex-start;
-  }
-  .cmp-tag.ppt {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    color: var(--muted);
-  }
-  .cmp-tag.html {
     background: var(--accent-soft);
     border: 1px solid var(--accent-2);
     color: var(--accent-2);
   }
-  .ppt-box {
-    flex: 1;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+  .wf-scene-note {
+    font-size: 18px;
+    color: var(--muted-on-dark);
   }
-  .ppt-row {
-    padding: 16px 18px;
-    border-radius: 8px;
-    background: var(--surface-tint);
-    border: 1px solid var(--line);
-    font-size: 20px;
-    color: var(--muted);
-  }
-  .html-box {
+  .wf-svg-box {
     flex: 1;
     background: var(--surface-dark);
-    border: 1.5px solid var(--accent-2);
+    border: 1px solid var(--line-dark);
     border-radius: 12px;
-    padding: 20px;
+    padding: 12px;
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .wf-scene-foot {
+    display: flex;
     justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+    color: var(--ok);
+    font-weight: 700;
   }
   .wf-float {
     align-self: flex-end;
@@ -133,10 +128,12 @@
     flex-direction: column;
     justify-content: center;
     gap: 8px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
   }
   .wf-card.hi {
     border-color: var(--accent);
     box-shadow: 0 0 0 4px var(--accent-soft);
+    transform: translateX(-4px);
   }
   .wf-step-head {
     display: flex;
@@ -173,52 +170,155 @@
 </style>
 
 <section data-steps="2">
-  <h1 slot="title">가운데 막대를 밀어 <em>PPT와의 차이</em>를 확인하고 <em>3단계</em>로 바로 만드세요</h1>
-  <p slot="source">직접 드래그하는 전후 비교 위젯 · 색 고르기 → 핀 찍고 복사 → AI 자동 완성</p>
+  <h1 slot="title">누를 때마다 바뀌는 <em>3단계 화면</em>으로 사용 순서를 한눈에 보세요</h1>
+  <p slot="source">Space / 클릭으로 단계 넘기기 · 0. 색 고르기 → 1. 핀 찍고 복사 → 2. AI 0.2초 반영</p>
 
   <div class="safe wf-grid">
     <div class="wf-stage fu" data-s="0">
       <div class="wf-caption">
-        <strong>가운데 손잡이를 좌우로 끌어보세요</strong>
-        <span>정적 PPT vs 움직이는 HTML</span>
+        <strong>오른쪽 단계에 맞춰 그림이 바뀝니다</strong>
+        <span>화면을 클릭해 다음 단계 보기</span>
       </div>
 
-      <div class="ds-compare wf-cmp" data-compare="44">
-        <div class="ds-compare-before">
-          <div class="cmp-pane ppt">
-            <span class="cmp-tag ppt">기존 PPT · 정적인 글과 도형</span>
-            <div class="ppt-box">
-              <div class="ppt-row">1. 멈춰 있는 네모 상자</div>
-              <div class="ppt-row">2. 누를 수 없는 가짜 버튼</div>
-              <div class="ppt-row">3. 수정할 때마다 직접 위치 맞춤</div>
-            </div>
-            <div style="font-size:19px;color:var(--muted)">움직임·체험 없이 글로만 설명</div>
+      <div class="wf-scene-stack">
+        <!-- STEP 0: 색 고르기 -> 전체 테마 자동 연동 -->
+        <div class="wf-scene only" data-s="0" data-hi="0">
+          <div class="wf-scene-head">
+            <span class="wf-badge">STEP 0 · 사진 · 색 링크만 입력</span>
+            <span class="wf-scene-note">표지 · 그래프 · 카드 색상 자동 통일</span>
+          </div>
+          <div class="wf-svg-box">
+            <svg style="width:100%;height:340px" viewBox="0 0 900 340" aria-label="색 고르기 단계에서 사진과 색 코드가 3개 슬라이드 디자인으로 자동 반영되는 그림">
+              <rect x="24" y="54" width="236" height="232" rx="14" fill="var(--surface-dark-2)" stroke="var(--accent-2)" stroke-width="2" />
+              <rect x="44" y="88" width="196" height="44" rx="8" fill="var(--surface-dark)" stroke="var(--line-dark)" stroke-width="1.5" />
+              <circle cx="78" cy="182" r="24" fill="var(--accent)" stroke="var(--ink-on-dark)" stroke-width="2" />
+              <circle cx="142" cy="182" r="24" fill="var(--accent-2)" stroke="var(--ink-on-dark)" stroke-width="2" />
+              <circle cx="206" cy="182" r="24" fill="var(--ok)" stroke="var(--ink-on-dark)" stroke-width="2" />
+              <rect x="44" y="232" width="196" height="34" rx="8" fill="var(--accent)" />
+
+              <path id="wf-s0-p1" class="flow-dash" d="M266 112 H370 V68 H442" stroke="var(--accent-2)" stroke-width="3" fill="none" />
+              <path id="wf-s0-p2" class="flow-dash" d="M266 170 H442" stroke="var(--accent-2)" stroke-width="3" fill="none" />
+              <path id="wf-s0-p3" class="flow-dash" d="M266 228 H370 V272 H442" stroke="var(--ok)" stroke-width="3" fill="none" />
+
+              <circle r="5.5" fill="var(--accent-2)">
+                <animateMotion dur="2.1s" repeatCount="indefinite" path="M266 112 H370 V68 H442" />
+              </circle>
+              <circle r="5.5" fill="var(--warn)">
+                <animateMotion dur="1.7s" repeatCount="indefinite" path="M266 170 H442" />
+              </circle>
+              <circle r="5.5" fill="var(--ok)">
+                <animateMotion dur="2.3s" repeatCount="indefinite" path="M266 228 H370 V272 H442" />
+              </circle>
+
+              <rect x="454" y="24" width="420" height="86" rx="12" fill="var(--surface-dark-2)" stroke="var(--accent-2)" stroke-width="2" />
+              <rect x="474" y="44" width="120" height="46" rx="8" fill="var(--accent)" />
+              <rect x="454" y="128" width="420" height="86" rx="12" fill="var(--canvas)" stroke="var(--accent)" stroke-width="2" />
+              <rect x="474" y="152" width="120" height="38" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
+              <rect x="454" y="232" width="420" height="86" rx="12" fill="var(--surface-dark-2)" stroke="var(--ok)" stroke-width="2" />
+              <rect x="474" y="268" width="70" height="28" rx="6" fill="var(--accent-2)" />
+              <rect x="556" y="256" width="70" height="40" rx="6" fill="var(--ok)" />
+              <rect x="638" y="244" width="70" height="52" rx="6" fill="var(--warn)" />
+
+              <!-- SVG text painted last (W19) -->
+              <text x="142" y="116" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">로고 사진 · 색 링크</text>
+              <text x="142" y="255" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">자동 배색 계산</text>
+              <text x="614" y="74" fill="var(--ink-on-dark)" font-size="19" font-weight="700">어두운 표지 자동 맞춤</text>
+              <text x="614" y="178" fill="var(--ink)" font-size="19" font-weight="700">밝은 본문 카드 통일</text>
+              <text x="726" y="282" fill="var(--ok)" font-size="19" font-weight="700">그래프 색 연동</text>
+            </svg>
+          </div>
+          <div class="wf-scene-foot">
+            <span>직접 색 코드 찾을 필요 없음</span>
+            <span>글자 대비 자동 보장</span>
           </div>
         </div>
 
-        <div class="ds-compare-after">
-          <div class="cmp-pane html">
-            <span class="cmp-tag html">deck-studio HTML · 살아있는 화면</span>
-            <div class="html-box">
-              <svg style="width:100%;height:260px" viewBox="0 0 760 250" aria-label="실시간 흐름과 맥박 그래프">
-                <path class="flow-dash" d="M70 185 H260 L370 115 H680" stroke="var(--accent-2)" stroke-width="4" fill="none" />
-                <path id="wf-live-dr" class="dr" data-s="0" pathLength="1" d="M70 195 L230 148 L410 156 L660 66" stroke="var(--ok)" stroke-width="5" fill="none" />
-                <path class="cm-loop" data-for-dr="wf-live-dr" data-s="0" pathLength="1" d="M70 195 L230 148 L410 156 L660 66" stroke="var(--accent-2)" stroke-width="5" fill="none" />
-                <circle class="pulse-ring" cx="660" cy="66" r="16" fill="none" stroke="var(--ok)" stroke-width="2.5" />
-                <circle cx="660" cy="66" r="7" fill="var(--ok)" />
-                <text x="650" y="42" text-anchor="end" fill="var(--ok)" font-size="20" font-weight="700">실시간 흐름 · 클릭 작동</text>
-              </svg>
-              <div style="display:flex;justify-content:space-between;font-size:19px;color:var(--accent-2);font-weight:700">
-                <span>드래그 · 3D 틸트 · 확대 내장</span>
-                <span style="color:var(--ok)">0.2초 즉시 반영</span>
-              </div>
-            </div>
-            <div style="font-size:19px;color:var(--muted-on-dark)">발표 중에 직접 만지고 확대해 보여줌</div>
+        <!-- STEP 1: 핀 찍기 + 206종 스튜디오 카드 선택 -->
+        <div class="wf-scene only" data-s="0" data-hi="1">
+          <div class="wf-scene-head">
+            <span class="wf-badge" style="color:var(--hot);border-color:var(--hot)">STEP 1 · 핀 찍고 카드 선택</span>
+            <span class="wf-scene-note">움직임 미리보고 원하는 효과 클릭</span>
+          </div>
+          <div class="wf-svg-box">
+            <svg style="width:100%;height:340px" viewBox="0 0 900 340" aria-label="슬라이드 화면에 핀을 찍고 스튜디오 카드에서 움직임을 고르는 그림">
+              <rect x="24" y="34" width="400" height="272" rx="14" fill="var(--canvas)" stroke="var(--accent-2)" stroke-width="2" />
+              <rect x="44" y="54" width="360" height="44" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5" />
+              <rect x="44" y="114" width="170" height="170" rx="10" fill="var(--surface)" stroke="var(--hot)" stroke-width="2.5" />
+              <rect x="234" y="114" width="170" height="170" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5" />
+
+              <circle class="pulse-ring" cx="129" cy="198" r="24" fill="none" stroke="var(--hot)" stroke-width="2.5" />
+              <circle cx="129" cy="198" r="11" fill="var(--hot)" stroke="var(--surface)" stroke-width="3" />
+
+              <path class="flow-dash" d="M428 170 H494" stroke="var(--accent-2)" stroke-width="3.5" fill="none" />
+              <polygon points="488,162 504,170 488,178" fill="var(--accent-2)" />
+
+              <rect x="510" y="34" width="366" height="272" rx="14" fill="var(--surface-dark-2)" stroke="var(--accent-2)" stroke-width="2" />
+              <rect x="532" y="88" width="154" height="72" rx="10" fill="var(--surface-dark)" stroke="var(--accent-2)" stroke-width="2" />
+              <rect x="700" y="88" width="154" height="72" rx="10" fill="var(--surface-dark)" stroke="var(--line-dark)" stroke-width="1.5" />
+              <rect x="532" y="174" width="154" height="72" rx="10" fill="var(--surface-dark)" stroke="var(--line-dark)" stroke-width="1.5" />
+              <rect x="700" y="174" width="154" height="72" rx="10" fill="var(--surface-dark)" stroke="var(--line-dark)" stroke-width="1.5" />
+              <rect x="532" y="258" width="322" height="34" rx="8" fill="var(--accent)" />
+
+              <!-- SVG text painted last (W19) -->
+              <text x="129" y="150" text-anchor="middle" fill="var(--hot)" font-size="18" font-weight="800">여기에 핀 찍기</text>
+              <text x="319" y="204" text-anchor="middle" fill="var(--muted)" font-size="18">기본 카드</text>
+              <text x="693" y="66" text-anchor="middle" fill="var(--accent-2)" font-size="19" font-weight="700">206종 스튜디오 도감</text>
+              <text x="609" y="130" text-anchor="middle" fill="var(--accent-2)" font-size="18" font-weight="700">3D 틸트 카드</text>
+              <text x="777" y="130" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">전후 비교</text>
+              <text x="609" y="216" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">오로라 배경</text>
+              <text x="777" y="216" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">흐르는 도식</text>
+              <text x="693" y="281" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">코멘트 저장 · 지시 복사</text>
+            </svg>
+          </div>
+          <div class="wf-scene-foot">
+            <span>위치 좌표 자동 기록</span>
+            <span>미리보기 움직임 보고 선택</span>
           </div>
         </div>
 
-        <div class="ds-compare-handle"><span class="ds-compare-knob" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 7 4 12 9 17"/><polyline points="15 7 20 12 15 17"/><line x1="4" y1="12" x2="20" y2="12"/></svg></span></div>
-        <input type="range" class="ds-compare-range" min="10" max="90" value="44" aria-label="PPT와 HTML 비교 슬라이더" />
+        <!-- STEP 2: AI 반영 & 파일 1개 완성 -->
+        <div class="wf-scene only" data-s="0" data-hi="2" data-print-show="1">
+          <div class="wf-scene-head">
+            <span class="wf-badge" style="color:var(--ok);border-color:var(--ok)">STEP 2 · 붙여넣으면 0.2초 완성</span>
+            <span class="wf-scene-note">지정 페이지만 고쳐 파일 1개 저장</span>
+          </div>
+          <div class="wf-svg-box">
+            <svg style="width:100%;height:340px" viewBox="0 0 900 340" aria-label="복사한 지시를 AI 채팅에 붙여넣으면 화면이 즉시 바뀌고 deck.html 파일 1개로 저장되는 그림">
+              <rect x="24" y="64" width="236" height="212" rx="14" fill="var(--surface-dark-2)" stroke="var(--accent-2)" stroke-width="2" />
+              <rect x="44" y="112" width="196" height="44" rx="8" fill="var(--accent)" />
+              <rect x="44" y="172" width="196" height="80" rx="8" fill="var(--surface-dark)" stroke="var(--line-dark)" stroke-width="1.5" />
+
+              <path id="wf-s2-dr" class="dr" data-s="0" pathLength="1" d="M266 170 H356" stroke="var(--accent-2)" stroke-width="4" fill="none" />
+              <path class="cm-loop" data-for-dr="wf-s2-dr" data-s="0" pathLength="1" d="M266 170 H356" stroke="var(--ink-on-dark)" stroke-width="4" fill="none" />
+              <polygon points="350,162 366,170 350,178" fill="var(--accent-2)" />
+
+              <rect x="372" y="42" width="256" height="256" rx="14" fill="var(--surface-dark-2)" stroke="var(--ok)" stroke-width="2.5" />
+              <path class="flow-dash" d="M402 224 L468 182 L532 190 L598 118" stroke="var(--ok)" stroke-width="4" fill="none" />
+              <circle class="pulse-ring" cx="598" cy="118" r="14" fill="none" stroke="var(--ok)" stroke-width="2.5" />
+              <circle cx="598" cy="118" r="6" fill="var(--ok)" />
+
+              <path class="flow-dash" d="M634 170 H710" stroke="var(--ok)" stroke-width="4" fill="none" />
+              <polygon points="704,162 720,170 704,178" fill="var(--ok)" />
+
+              <rect x="726" y="88" width="150" height="164" rx="14" fill="var(--surface-dark-2)" stroke="var(--ok)" stroke-width="2.5" />
+              <polyline points="782,144 796,158 824,130" fill="none" stroke="var(--ok)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- SVG text painted last (W19) -->
+              <text x="142" y="96" text-anchor="middle" fill="var(--accent-2)" font-size="18" font-weight="700">AI 채팅창</text>
+              <text x="142" y="140" text-anchor="middle" fill="var(--ink-on-dark)" font-size="19" font-weight="800">Ctrl + V</text>
+              <text x="142" y="210" text-anchor="middle" fill="var(--muted-on-dark)" font-size="18">"코멘트 반영해"</text>
+              <text x="142" y="236" text-anchor="middle" fill="var(--muted-on-dark)" font-size="18">또는 지시 붙여넣기</text>
+              <text x="500" y="76" text-anchor="middle" fill="var(--ok)" font-size="19" font-weight="700">화면 즉시 변경</text>
+              <text x="500" y="276" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">다른 페이지 보호</text>
+              <text x="801" y="198" text-anchor="middle" fill="var(--ok)" font-size="20" font-weight="800">deck.html</text>
+              <text x="801" y="226" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18">파일 1개 완성</text>
+            </svg>
+          </div>
+          <div class="wf-scene-foot">
+            <span>수정 즉시 브라우저 자동 새로고침</span>
+            <span>파일 1개로 어디서나 실행</span>
+          </div>
+        </div>
       </div>
 
       <div class="float-callout wf-float">
@@ -266,9 +366,9 @@
 
 <template class="slide-note">
 말할 것
-왼쪽 손잡이(↔)를 직접 좌우로 끌어보시면 일반 PPT의 정적인 박스와 deck-studio의 살아있는 HTML 화면 차이를 바로 체감할 수 있습니다.
-사용법은 오른쪽 3단계처럼 색 고르기 → 위치 핀 찍고 카드 선택 → AI 반영 순으로 아주 단순합니다.
+이 페이지는 스페이스나 클릭으로 넘길 때마다 오른쪽 단계(0·1·2)에 맞춰 왼쪽 일러스트 화면이 함께 바뀝니다.
+0단계 색 고르기, 1단계 핀 찍고 206종 효과 선택, 2단계 AI 반영 후 단일 파일 완성 순서를 그림으로 바로 이해할 수 있습니다.
 
 질문 대비
-이 전후 비교 슬라이더 자체도 별도 코드 작성 없이 내장 기능(data-compare)만으로 동작합니다.
+오른쪽 강조와 왼쪽 장면 전환 모두 내장 스텝 엔진(.only + data-hi)만으로 구현되어 있습니다.
 </template>

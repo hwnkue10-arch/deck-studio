@@ -1,4 +1,4 @@
-<!-- LAYOUT: 풀블리드 테마 적응형 CTA | 스위스 배경 신호선 + 아이콘형 3단계 즉시 시작 카드 -->
+<!-- LAYOUT: 풀블리드 테마 적응형 CTA | 자동 축하 파티클(data-confetti="auto") + 아이콘형 3단계 즉시 시작 카드 -->
 <style>
   .end-wrap {
     position: relative;
@@ -78,21 +78,35 @@
     line-height: 1.55;
     color: var(--muted-on-dark);
   }
-  .end-cta-row {
+  .end-foot-bar {
     position: relative;
     z-index: 2;
     display: flex;
     align-items: center;
-    gap: 18px;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 24px;
+    border-radius: 14px;
+    background: var(--surface-dark-2);
+    border: 1px solid var(--line-dark);
   }
-  .end-cta-btn {
-    font-size: 21px;
-    padding: 15px 28px;
-    cursor: pointer;
-  }
-  .end-cta-note {
+  .end-foot-note {
     font-size: 19px;
     color: var(--muted-on-dark);
+  }
+  .end-foot-note strong {
+    color: var(--accent-2);
+  }
+  .end-replay-pill {
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--accent-2);
+    background: var(--accent-soft);
+    color: var(--accent-2);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
   }
 </style>
 
@@ -100,12 +114,12 @@
   <div class="end-wrap">
     <svg class="end-bg-svg" viewBox="0 0 1920 1080" aria-hidden="true">
       <path class="flow-dash" d="M 96 180 H 1520 L 1660 280 H 1920" stroke="var(--accent-2)" stroke-opacity="0.32" stroke-width="2.5" fill="none" />
-      <path id="end-arc" class="dr" data-s="0" pathLength="1" d="M 0 880 H 320 L 440 760 H 1824" stroke="var(--ok)" stroke-opacity="0.35" stroke-width="2.5" fill="none" />
-      <path class="cm-loop" data-for-dr="end-arc" data-s="0" pathLength="1" d="M 0 880 H 320 L 440 760 H 1824" stroke="var(--ok)" stroke-width="4" fill="none" />
-      <circle class="pulse-ring" cx="440" cy="760" r="12" fill="none" stroke="var(--ok)" stroke-width="2" />
+      <path id="end-arc" class="dr" data-s="0" pathLength="1" d="M 0 980 H 300 L 400 915 H 1824" stroke="var(--ok)" stroke-opacity="0.35" stroke-width="2.5" fill="none" />
+      <path class="cm-loop" data-for-dr="end-arc" data-s="0" pathLength="1" d="M 0 980 H 300 L 400 915 H 1824" stroke="var(--ok)" stroke-width="4" fill="none" />
+      <circle class="pulse-ring" cx="400" cy="915" r="12" fill="none" stroke="var(--ok)" stroke-width="2" />
     </svg>
 
-    <div class="end-head">
+    <div class="end-head" data-confetti="auto">
       <div class="end-kicker fu" data-s="0">READY TO START</div>
       <h1 class="end-title fu" data-s="0" style="--d: 90ms">
         <span class="txt-mask" data-s="0" style="--d: 120ms">이제 직접</span>
@@ -139,11 +153,11 @@
       </div>
     </div>
 
-    <div class="end-cta-row fu" data-s="0" style="--d: 260ms">
-      <button type="button" class="btn-roll end-cta-btn" data-confetti data-magnetic data-ripple>
-        <span class="btn-roll-win"><span class="btn-roll-track"><span>가이드 완주! 축하 효과 눌러보기</span><span>가이드 완주! 축하 효과 눌러보기</span></span></span>
-      </button>
-      <span class="end-cta-note">버튼을 누르면 축하 파티클이 터집니다</span>
+    <div class="end-foot-bar fu" data-s="0" style="--d: 260ms">
+      <div class="end-foot-note">
+        가이드 완주! 좌측 상단 <strong>[← 홈]</strong>으로 새 발표를 만들거나 <strong>[수정 지시 복사]</strong>를 눌러 206종 효과를 구경해 보세요.
+      </div>
+      <button type="button" class="end-replay-pill" data-confetti data-ripple>축하 효과 다시 보기</button>
     </div>
   </div>
 </section>
@@ -151,7 +165,7 @@
 <template class="slide-note">
 말할 것
 이상으로 deck-studio 사용 안내를 마칩니다.
-좌측 상단 [← 홈]을 눌러 새 발표자료를 만들거나, 상단 [수정 지시 복사]를 눌러 206종 움직임 카드를 직접 구경해 보세요.
+마지막 장에 들어오면 자동으로 축하 파티클이 터지며, 좌측 상단 [← 홈]을 눌러 바로 새 발표자료를 시작할 수 있습니다.
 
 질문 대비
 브라우저에서 고른 색상과 지시문만으로 AI가 자동으로 디자인 규칙을 맞춰 깔끔한 페이지를 만들어 줍니다.

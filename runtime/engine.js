@@ -17,6 +17,14 @@
   var isPresenter = params.has('presenter');
   var isHandout = params.has('handout');
 
+  function reducedMotion() {
+    try {
+      return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
   if (isStill) {
     document.documentElement.classList.add('still');
   }
@@ -865,7 +873,14 @@
 
     updateHash();
     updateHudAndNotes();
-    runScrambleIn(nextSec);
+    try {
+      runScrambleIn(nextSec);
+    } catch (_) {}
+    if (slideChanged && animate) {
+      try {
+        runAutoConfettiIn(nextSec);
+      } catch (_) {}
+    }
 
     if (!options.fromSync && !isStill) {
       broadcastSync(nextSec.getAttribute('data-slide-id'), nextStep);
@@ -1373,17 +1388,20 @@
     }
   }
 
-  function spawnConfetti(anchorEl) {
-    if (isStill || reducedMotion()) return;
+  function spawnConfetti(anchorEl, opts) {
+    if (!anchorEl || isStill || reducedMotion()) return;
+    var o = opts || {};
     var r = anchorEl.getBoundingClientRect();
-    var cx = r.left + r.width / 2;
-    var cy = r.top + r.height / 2;
+    var cx = r.left + r.width / 2 + (o.offsetX || 0);
+    var cy = r.top + r.height / 2 + (o.offsetY || 0);
+    var count = o.count || 24;
+    var spread = o.spread || 150;
     var colors = ['var(--accent-2)', 'var(--ok)', 'var(--warn)', 'var(--hot)'];
-    for (var i = 0; i < 24; i++) {
+    for (var i = 0; i < count; i++) {
       var bit = document.createElement('span');
       bit.className = 'ds-confetti-bit';
-      var angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.35;
-      var dist = 70 + Math.random() * 140;
+      var angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+      var dist = 80 + Math.random() * spread;
       bit.style.left = cx + 'px';
       bit.style.top = cy + 'px';
       bit.style.background = colors[i % colors.length];
@@ -1396,6 +1414,23 @@
           if (elBit.parentNode) elBit.parentNode.removeChild(elBit);
         }, 1100);
       })(bit);
+    }
+  }
+
+  function runAutoConfettiIn(sec) {
+    if (!sec || isStill || reducedMotion()) return;
+    var nodes = sec.querySelectorAll('[data-confetti="auto"]');
+    for (var i = 0; i < nodes.length; i++) {
+      (function (el) {
+        setTimeout(function () {
+          if (sections[state.index] !== sec || isStill || reducedMotion()) return;
+          spawnConfetti(el, { offsetX: -120, offsetY: -10, count: 22, spread: 170 });
+          setTimeout(function () {
+            if (sections[state.index] !== sec || isStill || reducedMotion()) return;
+            spawnConfetti(el, { offsetX: 120, offsetY: -10, count: 22, spread: 170 });
+          }, 140);
+        }, 380);
+      })(nodes[i]);
     }
   }
 
@@ -1649,7 +1684,9 @@
   fit();
   fontsGate().then(function () {
     initRoutes();
-    initDeclarativeWidgets();
+    try {
+      initDeclarativeWidgets();
+    } catch (_) {}
     initSvgLabels();
     if (typeof MutationObserver === 'function') {
       var themeObs = new MutationObserver(function () {
