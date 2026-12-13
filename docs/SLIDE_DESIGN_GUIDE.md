@@ -7,7 +7,7 @@
 
 ## 1. 에이전트 필수 작업 계약 (Workspace Rules)
 
-1. **수정 반경 격리:** 사용자가 지정한 슬라이드 파일(`slides/<slug>.html`)만 읽고 수정합니다. 요청 없이 `runtime/`, `cli/`, `dist/`, 다른 슬라이드 파일을 건드리지 않습니다. (플러그인 `runtime/plugins/` 또한 사용자의 명시적 요청 없이는 생성·수정하지 않습니다.)
+1. **수정 반경 격리:** 사용자가 지정한 슬라이드 파일(`slides/<slug>.html`)만 읽고 수정합니다. 요청 없이 `runtime/` 코어(`base.css`, `engine.js` 등), `cli/`, `dist/`, 다른 슬라이드 파일을 건드리지 않습니다. (`runtime/plugins/*.js` 작성 및 `deck.json` `plugins[]` 등록은 명시적 요청이나 `[플러그인 예외 허용]` 지시가 있을 때만 허용됩니다.)
 2. **에셋 단일 경로 규칙:** 이미지·폰트·영상은 `assets/images/`, `assets/fonts/`에 두고 HTML/CSS에서 `assets/images/파일명`(또는 `/assets/images/파일명`) 경로로만 참조합니다(`E10_BAD_ASSET_PATH`). 개발 소스(`slides/*.html`) 안에 `data:image/` 또는 `data:font/` Base64 문자열을 직접 삽입하지 않습니다(`W02_BASE64_IN_SRC`).
 3. **스크립트 금지 & 노트 규격:**
    - 슬라이드 조각 안에 `<script>` 태그나 `on*=` 인라인 이벤트 핸들러를 넣지 않습니다(`E02_FORBIDDEN_TAG`). 모든 스텝 전환·강조·카운트업은 런타임의 선언형 속성(`data-s`, `data-dim`, `data-hi`, `data-go`, `.only`, `data-count`)으로 구현합니다.
@@ -123,6 +123,17 @@ HTML 덱이 정적 PPT와 차별화되는 핵심 수단입니다. 장표당 **�
   - `.after-dr`: 특정 경로가 완전히 그려진 뒤 등장해야 하는 라벨·콜아웃에 `data-after-dr="<본선 id>"`를 지정합니다(`E13_DANGLING_REF`). 뒤로가기 시에는 지연 없이 즉시 복귀합니다.
 - **라이브 돋보기 줌(`Z` 키):** 발표·프리뷰 중 어느 위치에서나 `Z` 키를 누르면 커서 좌표를 중심으로 슬라이드를 **2× 확대**해 세부 도면·코드를 설명할 수 있습니다.
 - **방향 연동 페이지 전환 (`data-transition`):** `<section data-transition="fade|slide|lift|zoom|wipe|blur|none">` 또는 `deck.json`의 `transition` / `slides[].transition`으로 앞·뒤 이동 방향에 맞는 7종 슬라이드 전환을 지정할 수 있습니다. 모든 장표를 하나의 전환으로 통일하기보다 **표지 진입(`zoom`), 전개(`slide`·`lift`), 챕터 전환(`wipe`), 결론(`blur`)**처럼 2~3종을 스토리 리듬에 맞춰 절제되게 조합하는 것을 권장합니다.
+
+### 4.2.1 내장 배경·타이포·선언형 인터랙션 (`base.css` & `engine.js`)
+커스텀 `runtime/plugins/*.js`를 새로 작성하지 않고도 HTML 클래스·속성만으로 바로 작동하는 공식 내장 부품입니다(`?still`/인쇄 시 자동 정적 복원):
+- **배경 레이어 (`position:absolute; inset:0; z-index:0`):** `.bg-mesh`, `.bg-aurora`, `.bg-dot-grid`, `.bg-grain`, `.bg-beams`, `.bg-blob`, `.bg-glow-orb`, `.bg-particles`, `.bg-starfield`
+- **키네틱 타이포·미디어·버튼:** `.txt-mask`, `.txt-blur`, `.txt-track`, `.txt-highlight`, `.txt-shimmer`, `.txt-typewriter`, `.txt-flip`, `.txt-wave`, `.txt-glitch`, `.txt-flap`, `.txt-marquee`, `.img-kenburns`, `.img-halftone`, `.glass-card`, `.glass-btn`, `.btn-roll`, `.btn-fill`
+- **이징 토큰:** `--ease-expo`, `--ease-spring`, `--ease-bounce`, `--ease-back-in` (클래스 `.ease-*`)
+- **엔진 내장 선언형 인터랙션 (`data-*`):**
+  - `data-tilt` / `data-spotlight`+`data-spot-card` (마우스 3D 틸트·스포트라이트)
+  - `.ds-compare[data-compare="50"]` (`.ds-compare-before`, `.ds-compare-after`, `.ds-compare-handle`, `input.ds-compare-range` — 드래그 전후 비교)
+  - `[data-tabs]` + `[data-tab-btn="key"]` / `[data-tab-panel="key"]` (클릭 탭 스위처)
+  - `data-scramble` (진입/클릭 텍스트 디코딩) · `data-ripple` / `data-magnetic` (클릭 물결·자석) · `data-lightbox` (클릭 확대 모달) · `data-confetti` (축하 파티클)
 
 ### 4.3 눈이 편한 포커스 4종
 강조를 위해 빠른 깜빡임(`blink`)이나 과도한 블러를 쓰지 않고 아래 4가지 패턴 중 하나를 선택합니다.

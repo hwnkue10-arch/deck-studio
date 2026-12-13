@@ -44,14 +44,14 @@
       "id": "workflow",
       "file": "slides/workflow.html",
       "chapter": "원리",
-      "title": "3단계 사용 흐름",
+      "title": "PPT vs HTML 비교 & 3단계 사용법",
       "transition": "zoom"
     },
     {
       "id": "theme-hub",
       "file": "slides/theme-hub.html",
       "chapter": "테마",
-      "title": "색상·분위기 자동 맞춤",
+      "title": "클릭해 보는 테마 · 자동 배색",
       "transition": "slide"
     },
     {

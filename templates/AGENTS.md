@@ -4,14 +4,19 @@
 
 ## 1. 수정 반경 및 금지 사항
 - 사용자가 지정한 슬라이드 파일(`slides/<slug>.html`)만 읽고 수정합니다. (지시문에 `[수정 대상 범위 — 전체 덱]`이 명시된 경우에만 전체 슬라이드 및 `deck.json`을 다룹니다.)
-- `runtime/`, `cli/`, `dist/`, 다른 슬라이드 파일은 요청 없이 수정하지 않습니다.
+- `runtime/` 코어 파일(`base.css`, `engine.js` 등), `cli/`, `dist/`, 다른 슬라이드 파일은 요청 없이 수정하지 않습니다.
 - 슬라이드 내부에 `<script>`, `on*=` 인라인 핸들러, `data:image/`·`data:font/` Base64 문자열, `<section>`의 `display: none`을 넣지 않습니다.
-- `runtime/plugins/` 파일은 사용자의 명시적 요청 없이 생성·수정하지 않습니다.
+- `runtime/plugins/` 생성 및 `deck.json` `plugins[]` 등록은 사용자의 명시적 요청 또는 `[플러그인 예외 허용]` 지시가 있을 때만 수행합니다. (탭·전후 비교·3D 틸트·스포트라이트·스크램블·리플·라이트박스·컨페티는 `engine.js` 내장 `data-*` 속성으로 우선 구현)
 
 ## 2. 에셋, 색상 리듬 및 HTML 전용 모션
 - 이미지·폰트·영상은 `assets/images/`, `assets/fonts/`에 두고 `assets/images/파일명` 경로로만 참조합니다.
 - **60-30-10 + 파생 테마 & 의미 4색 원칙:** 고정 `#HEX` 남용(`W16`)을 피하고 `var(--canvas)`, `var(--surface)`, `var(--surface-dark)`, `var(--surface-dark-2)`, `var(--surface-tint)`, `var(--accent-soft)`, `var(--ink)`, `var(--ink-on-dark)`, `var(--accent)`, `var(--accent-2)`, 의미 4색(`var(--ok)`, `var(--warn)`, `var(--hot)`, `var(--bad)`)을 역할에 맞게 배분합니다.
-- **PPT 불가 HTML 모션 · 입체 레이어 · SVG 라벨 보호:** 단순 목록 나열(`W17`/`W18`) 대신 `.dr`, `.cm-loop`, `.flow-dash`, `.pulse-ring`, `.scan-beam`, `.hero-wedge`, `.float-callout`, `.morph-card`, `<animateMotion data-go="K" begin="indefinite">` 중 목적에 맞는 연출을 적용합니다. SVG 차트 수치 `<text>`는 항상 선/곡선보다 나중에 그리고(`.svg-label` — 런타임 자동 배경·두께 헤일로 계산 + 24px 이상 이격) 선에 가리지 않게 유지합니다(`W19`). 인터랙션 제어 요소에는 `data-interactive`를 붙이고, 필요 시 `data-transition="fade|slide|lift|zoom|wipe|blur|none"`(또는 `deck.json` `transition`)으로 스토리 리듬에 맞는 페이지 전환을 배치합니다.
+- **PPT 불가 HTML 모션 · 내장 배경/타이포 · 선언형 인터랙션:** 단순 목록 나열(`W17`/`W18`) 대신 아래 내장 프리미티브를 적극 활용합니다.
+  - **SVG/레이어 모션:** `.dr`, `.cm-loop`, `.flow-dash`, `.pulse-ring`, `.scan-beam`, `.hero-wedge`, `.float-callout`, `.morph-card`, `<animateMotion data-go="K" begin="indefinite">`, `.svg-label`(항상 선보다 마지막에 그려 가림 방지 `W19`)
+  - **배경 레이어 (`runtime/base.css`):** `.bg-mesh`, `.bg-aurora`, `.bg-dot-grid`, `.bg-grain`, `.bg-beams`, `.bg-blob`, `.bg-glow-orb`, `.bg-particles`, `.bg-starfield`
+  - **타이포·미디어·이징 (`runtime/base.css`):** `.txt-mask`, `.txt-blur`, `.txt-track`, `.txt-highlight`, `.txt-shimmer`, `.txt-typewriter`, `.txt-flip`, `.txt-wave`, `.txt-glitch`, `.txt-flap`, `.txt-marquee`, `.img-kenburns`, `.img-halftone`, `.glass-card`, `.glass-btn`, `.btn-roll`, `.btn-fill`, `--ease-expo/spring/bounce/back-in`
+  - **선언형 인터랙션 (`runtime/engine.js`, 별도 JS 불필요):** `data-tilt`, `data-spotlight`+`data-spot-card`, `data-compare`(`.ds-compare`), `data-tabs`+`data-tab-btn`/`data-tab-panel`, `data-scramble`, `data-ripple`, `data-magnetic`, `data-lightbox`, `data-confetti` (그 외 커스텀 제어에는 `data-interactive`)
+  - **전환 효과:** `data-transition="fade|slide|lift|zoom|wipe|blur|none"` (또는 `deck.json` `transition`)
 - **여백 균형 *(권장)*:** 카드·패널 내부가 텍스트 요약으로 과도하게 비어 보일 때는 문장을 늘리기보다 맥락에 맞는 기하학 인포그래픽·미니 도식·단색 SVG 아이콘 등으로 자연스럽게 보완하는 것을 권장합니다(단, 의도적 여백이 효과적인 표지·미니멀 장표에서는 자유롭게 판단).
 - `standard` 레이아웃 장표에는 `<h1 slot="title">`과 `<p slot="source">`를 작성해 공통 헤더·푸터가 자동 조립되게 합니다.
 - 발표자 노트는 `<template class="slide-note">`에 일반 텍스트로 작성합니다.

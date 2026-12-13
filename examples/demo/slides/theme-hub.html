@@ -1,4 +1,4 @@
-<!-- LAYOUT: 2단 테마 적응형 + 스텝 모핑 카드(.morph-card) | 좌: 사진/링크 넣기 → 16:9 미리보기 / 우: 자동 배색 전후 비교 & 8종 색상 맵 -->
+<!-- LAYOUT: 2단 테마 적응형 | 좌: 클릭해 보는 라이브 테마 스위처(data-tabs) / 우: 자동 배색 모핑 카드(.morph-card) -->
 <style>
   .theme-grid {
     display: grid;
@@ -30,41 +30,116 @@
   }
   .th-card h2 {
     margin: 8px 0 8px;
-    font-size: 29px;
+    font-size: 28px;
     line-height: 1.25;
   }
   .th-card p {
     margin: 0;
-    font-size: 20px;
+    font-size: 19px;
     line-height: 1.5;
     color: var(--muted);
   }
   .th-card.dark p {
     color: var(--muted-on-dark);
   }
-  .swatch-bar {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .sw-chip {
-    display: inline-flex;
-    align-items: center;
+  .th-btns {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
     gap: 8px;
-    padding: 8px 14px;
-    border-radius: 999px;
+  }
+  .th-btn {
+    padding: 9px 8px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line-dark);
     background: var(--surface-dark-2);
-    border: 1px solid var(--line-dark);
+    color: var(--ink-on-dark);
     font-size: 18px;
     font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .th-btn.is-on {
+    border-color: var(--accent-2);
+    background: var(--accent);
+  }
+  .th-preview-stage {
+    height: 270px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line-dark);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--canvas);
+    color: var(--ink);
+  }
+  .th-preview-stage.p-orange {
+    --accent: var(--hot);
+    --accent-2: var(--warn);
+  }
+  .th-preview-stage.p-green {
+    --accent: var(--ok);
+    --accent-2: var(--accent-2);
+  }
+  .th-preview-stage.p-dark {
+    background: var(--surface-dark-2);
     color: var(--ink-on-dark);
   }
-  .sw-dot {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    border: 1px solid var(--line);
+  .tp-head {
+    padding: 12px 18px;
+    background: var(--accent);
+    color: var(--ink-on-dark);
+    font-size: 19px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
   }
+  .tp-body {
+    flex: 1;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 14px;
+  }
+  .tp-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .th-preview-stage.p-dark .tp-card {
+    background: var(--surface-dark);
+    border-color: var(--line-dark);
+    color: var(--ink-on-dark);
+  }
+  .tp-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 110px;
+  }
+  .tp-bars i {
+    display: block;
+    flex: 1;
+    border-radius: 5px 5px 0 0;
+    background: var(--accent);
+  }
+  .tp-bars i.hi {
+    background: var(--accent-2);
+  }
+  .tp-dark-card {
+    background: var(--surface-dark);
+    color: var(--ink-on-dark);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid var(--accent-2);
+  }
+  /* Morph card driven by section[data-step] */
   .morph-demo {
     flex: 1;
     min-height: 0;
@@ -305,109 +380,136 @@
 </style>
 
 <section data-steps="1">
-  <h1 slot="title">마음에 드는 <em>사진·색상</em>만 넣으면 <em>전체 색감</em>이 자동 완성됩니다</h1>
-  <p slot="source">홈 화면 테마 도구 · 링크·색상 코드·캡처 사진으로 밝은/어두운 화면과 글자 대비 자동 맞춤</p>
+  <h1 slot="title">버튼을 눌러 <em>테마 변경</em>을 보고 <em>사진·색</em>으로 적용하세요</h1>
+  <p slot="source">홈 테마 도구 · 클릭 시 헤더·차트·다크 카드 배색 동시 전환</p>
 
   <div class="safe theme-grid">
-    <article class="th-card dark shimmer fu" data-s="0">
+    <article class="th-card dark fu" data-s="0" data-tabs>
       <div>
-        <span class="th-kicker">01 · 사진이나 색 링크 넣기</span>
-        <h2>넣자마자 16:9 미리보기 완성</h2>
-        <p>웹사이트 캡처 사진이나 색 링크를 끌어다 놓으면, 글자가 선명하게 보이도록 밝기까지 맞춰 줍니다.</p>
+        <span class="th-kicker">01 · 버튼 눌러 색상 변경</span>
+        <h2>색 하나로 슬라이드 전체 전환</h2>
+        <p>홈에서 사진·색 링크를 넣으면 밝고 어두운 화면이 함께 맞춰집니다.</p>
       </div>
 
-      <svg style="width:100%;height:260px" viewBox="0 0 680 245" aria-label="사진과 색상을 16:9 슬라이드에 즉시 적용하는 도식">
-        <!-- Input pills on left -->
-        <rect x="8" y="16" width="210" height="58" rx="10" fill="var(--surface-dark-2)" stroke="var(--accent-2)" stroke-width="2" />
-        <rect x="8" y="92" width="210" height="58" rx="10" fill="var(--surface-dark-2)" stroke="var(--accent)" stroke-width="2" />
-        <rect x="8" y="168" width="210" height="58" rx="10" fill="var(--surface-dark-2)" stroke="var(--ok)" stroke-width="2" />
+      <div class="th-btns" data-interactive="1">
+        <button type="button" class="th-btn is-on" data-tab-btn="blue" data-ripple>블루</button>
+        <button type="button" class="th-btn" data-tab-btn="orange" data-ripple>오렌지</button>
+        <button type="button" class="th-btn" data-tab-btn="green" data-ripple>그린</button>
+        <button type="button" class="th-btn" data-tab-btn="dark" data-ripple>다크</button>
+      </div>
 
-        <!-- Flow connectors -->
-        <path class="flow-dash" d="M222 45 H294 V121 H342" stroke="var(--accent-2)" stroke-width="2.5" fill="none" />
-        <path class="flow-dash" d="M222 121 H342" stroke="var(--accent)" stroke-width="2.5" fill="none" />
-        <path class="flow-dash" d="M222 197 H294 V121 H342" stroke="var(--ok)" stroke-width="2.5" fill="none" />
-        <polygon points="338,111 356,121 338,131" fill="var(--accent-2)" />
+      <div class="th-preview-stage is-on" data-tab-panel="blue">
+        <div class="tp-head"><span>블루 테마</span><span>4.5:1+</span></div>
+        <div class="tp-body">
+          <div class="tp-card">
+            <strong style="font-size:19px">막대 차트</strong>
+            <div class="tp-bars"><i style="height:45%"></i><i style="height:68%"></i><i class="hi" style="height:95%"></i></div>
+          </div>
+          <div class="tp-dark-card">
+            <strong style="font-size:19px;color:var(--accent-2)">다크 카드</strong>
+            <span style="font-size:18px;color:var(--ink-on-dark)">자동 동기</span>
+          </div>
+        </div>
+      </div>
 
-        <!-- Mini 16:9 Slide Preview on right -->
-        <rect x="364" y="16" width="306" height="210" rx="12" fill="var(--canvas)" stroke="var(--accent-2)" stroke-width="2.5" />
-        <rect x="364" y="16" width="306" height="36" rx="12" fill="var(--surface-dark)" />
-        <rect x="380" y="68" width="150" height="84" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5" />
-        <rect x="542" y="68" width="112" height="84" rx="8" fill="var(--surface-dark-2)" />
-        <rect x="396" y="106" width="22" height="34" rx="4" fill="var(--accent)" />
-        <rect x="428" y="92" width="22" height="48" rx="4" fill="var(--accent-2)" />
-        <rect x="460" y="80" width="22" height="60" rx="4" fill="var(--ok)" />
-        <rect x="380" y="170" width="274" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+      <div class="th-preview-stage p-orange" data-tab-panel="orange">
+        <div class="tp-head"><span>오렌지 테마</span><span>4.5:1+</span></div>
+        <div class="tp-body">
+          <div class="tp-card">
+            <strong style="font-size:19px">포인트 강조</strong>
+            <div class="tp-bars"><i style="height:55%"></i><i style="height:76%"></i><i class="hi" style="height:98%"></i></div>
+          </div>
+          <div class="tp-dark-card">
+            <strong style="font-size:19px;color:var(--warn)">시선 집중</strong>
+            <span style="font-size:18px;color:var(--ink-on-dark)">자동 동기</span>
+          </div>
+        </div>
+      </div>
 
-        <!-- Text drawn last (W19) -->
-        <text x="113" y="51" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">캡처 사진 드롭</text>
-        <text x="113" y="127" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">색상 링크 붙여넣기</text>
-        <text x="113" y="203" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">무한 새 조합 뽑기</text>
-        <text x="517" y="40" text-anchor="middle" fill="var(--ink-on-dark)" font-size="18" font-weight="700">16:9 실시간 미리보기</text>
-        <text x="517" y="196" text-anchor="middle" fill="var(--accent)" font-size="18" font-weight="700">글자 잘 보이게 자동 보정</text>
-      </svg>
+      <div class="th-preview-stage p-green" data-tab-panel="green">
+        <div class="tp-head"><span>그린 테마</span><span>4.5:1+</span></div>
+        <div class="tp-body">
+          <div class="tp-card">
+            <strong style="font-size:19px">성장 지표</strong>
+            <div class="tp-bars"><i style="height:42%"></i><i style="height:72%"></i><i class="hi" style="height:92%"></i></div>
+          </div>
+          <div class="tp-dark-card">
+            <strong style="font-size:19px;color:var(--ok)">성과 카드</strong>
+            <span style="font-size:18px;color:var(--ink-on-dark)">자동 동기</span>
+          </div>
+        </div>
+      </div>
 
-      <div class="swatch-bar">
-        <span class="sw-chip"><i class="sw-dot" style="background:var(--accent)"></i>대표 강조색</span>
-        <span class="sw-chip"><i class="sw-dot" style="background:var(--accent-2)"></i>밝은 포인트</span>
-        <span class="sw-chip"><i class="sw-dot" style="background:var(--surface-dark)"></i>어두운 배경</span>
+      <div class="th-preview-stage p-dark" data-tab-panel="dark">
+        <div class="tp-head"><span>다크 키노트</span><span>고대비</span></div>
+        <div class="tp-body">
+          <div class="tp-card">
+            <strong style="font-size:19px">다크 차트</strong>
+            <div class="tp-bars"><i style="height:50%"></i><i style="height:74%"></i><i class="hi" style="height:96%"></i></div>
+          </div>
+          <div class="tp-dark-card">
+            <strong style="font-size:19px;color:var(--accent-2)">야간 발표</strong>
+            <span style="font-size:18px;color:var(--ink-on-dark)">자동 동기</span>
+          </div>
+        </div>
       </div>
     </article>
 
     <article class="th-card morph-card fu" data-s="0">
       <div>
-        <span class="th-kicker">02 · 클릭하면 자동 배색 구성 보기</span>
-        <h2>색 하나로 어두운 카드까지 통일</h2>
+        <span class="th-kicker">02 · 클릭 시 배색 구성 보기</span>
+        <h2>어두운 카드까지 자동 통일</h2>
       </div>
 
       <div class="morph-demo">
         <div class="morph-top-box morph-visual">
           <div class="morph-bar-head">
-            <span class="morph-bar-title">클릭하면 세부 배색표가 펼쳐집니다</span>
-            <span class="morph-step-pill"><span class="st0">비교 보기</span><span class="st1">8종 배색 펼침</span></span>
+            <span class="morph-bar-title">클릭하면 8종 배색표 펼침</span>
+            <span class="morph-step-pill"><span class="st0">비교</span><span class="st1">8종 펼침</span></span>
           </div>
 
           <div class="morph-preview-body">
             <div class="mp-mini bad-ex">
               <div class="mp-mini-top">
-                <span style="color:var(--ink)">직접 색 지정 시</span>
-                <span class="mp-tag bad">따로 놂</span>
+                <span style="color:var(--ink)">직접 지정</span>
+                <span class="mp-tag bad">겉돎</span>
               </div>
               <div class="mp-bar-sample bad">
-                <span>색 바꿀 때 어색함</span>
+                <span>색상 어색</span>
                 <div class="mp-line"></div>
               </div>
             </div>
 
             <div class="mp-mini ok-ex">
               <div class="mp-mini-top">
-                <span style="color:var(--ink-on-dark)">자동 테마 적용</span>
-                <span class="mp-tag ok">통일됨</span>
+                <span style="color:var(--ink-on-dark)">자동 테마</span>
+                <span class="mp-tag ok">통일</span>
               </div>
               <div class="mp-bar-sample ok">
-                <span>표지·차트 함께 변함</span>
+                <span>전체 연동</span>
                 <div class="mp-line hi"></div>
               </div>
             </div>
 
-            <div class="mp-next-cue">클릭하면 자동 생성되는 8종 배색표가 펼쳐집니다 →</div>
+            <div class="mp-next-cue">클릭하면 8종 자동 배색표가 펼쳐집니다 →</div>
           </div>
         </div>
 
         <div class="token-grid morph-detail">
-          <div class="tok-card"><span class="tok-swatch" style="background:var(--surface-dark)"></span><div class="tok-meta"><span class="tok-name">어두운 배경</span><span class="tok-role">표지·도식 바탕</span></div></div>
-          <div class="tok-card"><span class="tok-swatch" style="background:var(--surface-dark-2)"></span><div class="tok-meta"><span class="tok-name">어두운 카드</span><span class="tok-role">박스·패널</span></div></div>
-          <div class="tok-card"><span class="tok-swatch" style="background:var(--line-dark)"></span><div class="tok-meta"><span class="tok-name">어두운 테두리</span><span class="tok-role">구분선</span></div></div>
-          <div class="tok-card"><span class="tok-swatch" style="background:var(--ink-on-dark)"></span><div class="tok-meta"><span class="tok-name">밝은 본문</span><span class="tok-role">어두운 면 글자</span></div></div>
-          <div class="tok-card"><span class="tok-swatch" style="background:var(--muted-on-dark)"></span><div class="tok-meta"><span class="tok-name">보조 글자</span><span class="tok-role">설명·캡션</span></div></div>
-          <div class="tok-card"><span class="tok-swatch" style="background:var(--surface-tint)"></span><div class="tok-meta"><span class="tok-name">연한 카드</span><span class="tok-role">밝은 면 박스</span></div></div>
-          <div class="tok-card"><span class="tok-swatch" style="background:var(--accent-soft)"></span><div class="tok-meta"><span class="tok-name">부드러운 강조</span><span class="tok-role">배지·하이라이트</span></div></div>
-          <div class="tok-card hi-ok"><span class="tok-swatch" style="background:var(--ok);border-color:var(--ok)"></span><div class="tok-meta"><span class="tok-name">선명한 가독성</span><span class="tok-role">명도 자동 보정</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--surface-dark)"></span><div class="tok-meta"><span class="tok-name">다크 배경</span><span class="tok-role">표지 바탕</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--surface-dark-2)"></span><div class="tok-meta"><span class="tok-name">다크 카드</span><span class="tok-role">패널</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--line-dark)"></span><div class="tok-meta"><span class="tok-name">다크 선</span><span class="tok-role">구분선</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--ink-on-dark)"></span><div class="tok-meta"><span class="tok-name">밝은 글자</span><span class="tok-role">다크 본문</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--muted-on-dark)"></span><div class="tok-meta"><span class="tok-name">보조 글자</span><span class="tok-role">캡션</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--surface-tint)"></span><div class="tok-meta"><span class="tok-name">연한 카드</span><span class="tok-role">밝은 박스</span></div></div>
+          <div class="tok-card"><span class="tok-swatch" style="background:var(--accent-soft)"></span><div class="tok-meta"><span class="tok-name">연한 강조</span><span class="tok-role">배지</span></div></div>
+          <div class="tok-card hi-ok"><span class="tok-swatch" style="background:var(--ok);border-color:var(--ok)"></span><div class="tok-meta"><span class="tok-name">가독성</span><span class="tok-role">자동 보정</span></div></div>
         </div>
       </div>
 
       <div class="rhythm-wrap">
         <div class="rhythm-cap">
-          <span>배경 60% · 카드 30% · 강조 10% 황금 비율</span>
+          <span>배경 60% · 카드 30% · 강조 10%</span>
           <span>상태 4색</span>
         </div>
         <div class="rhythm-bar sx" data-s="0"><span class="r-60"></span><span class="r-30"></span><span class="r-10"></span></div>
@@ -424,9 +526,9 @@
 
 <template class="slide-note">
 말할 것
-홈 화면에 원하는 사진이나 색상 링크를 넣기만 하면 밝은 슬라이드, 어두운 카드, 보조 색까지 한 번에 통일됩니다.
-클릭 한 번으로 오른쪽 카드가 펼쳐지면서 8가지 세부 색상이 어떻게 자동으로 맞춰지는지 보여줍니다.
+왼쪽 위 4개 테마 버튼(블루·오렌지·그린·다크)을 직접 눌러보시면 슬라이드 헤더, 차트 강조색, 어두운 카드까지 한꺼번에 바뀌는 모습을 체험할 수 있습니다.
+실제 홈 화면에서는 사진이나 색상 링크를 넣는 것만으로 이 배색이 자동 완성됩니다.
 
 질문 대비
-기존에 만든 발표자료에도 홈에서 테마만 골라 바로 적용할 수 있습니다.
+오른쪽 카드는 클릭 스텝에 맞춰 상단이 접히고 8가지 자동 배색 구성이 펼쳐지는 모핑 카드입니다.
 </template>

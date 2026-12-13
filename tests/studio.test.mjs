@@ -367,8 +367,34 @@ test('Studio and Inspector runtime scripts contain zero Unicode pictorial emojis
     path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')),
     '..'
   );
-  for (const rel of ['runtime/prompt-studio.js', 'runtime/dev-inspector.js']) {
+  for (const rel of ['runtime/engine.js', 'runtime/prompt-studio.js', 'runtime/dev-inspector.js']) {
     const src = fs.readFileSync(path.join(baseDir, rel), 'utf8');
     assert.equal(/[\u{1F300}-\u{1FAFF}]/u.test(src), false, `Unexpected pictorial emoji in ${rel}`);
   }
+});
+
+test('Engine native declarative widgets and Studio UX helpers are wired', () => {
+  const baseDir = path.resolve(
+    path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')),
+    '..'
+  );
+  const engineSrc = fs.readFileSync(path.join(baseDir, 'runtime', 'engine.js'), 'utf8');
+  const studioSrc = fs.readFileSync(path.join(baseDir, 'runtime', 'prompt-studio.js'), 'utf8');
+  for (const attr of [
+    'data-tilt',
+    'data-spotlight',
+    'data-compare',
+    'data-tabs',
+    'data-scramble',
+    'data-ripple',
+    'data-lightbox',
+    'data-confetti',
+  ]) {
+    assert.ok(engineSrc.includes(attr), `engine.js should support ${attr}`);
+  }
+  assert.ok(studioSrc.includes('ds-ps-recipes'));
+  assert.ok(studioSrc.includes('ds-ps-data'));
+  assert.ok(studioSrc.includes('ds-ps-copy-cmt-cmd'));
+  assert.ok(studioSrc.includes('플러그인 예외 허용'));
+  assert.equal(studioSrc.includes('Chart.js·기본차트'), false);
 });

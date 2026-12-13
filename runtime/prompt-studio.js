@@ -100,14 +100,14 @@
       category: 'vis',
       title: '맞춤형 데이터 차트 추가',
       tag: 'Auto Chart',
-      desc: '데이터 성격에 가장 알맞은 차트(막대·선·레이더·히트맵·Chart.js 등)를 자율 설계',
+      desc: '데이터 성격에 가장 알맞은 SVG 차트(막대·선·레이더·히트맵·생키 등) 자율 설계',
       thumbHtml:
         '<div class="ps-scn ps-anim-smartchart">' +
         '  <div class="ps-sc-bar"><i class="a"></i><i class="b"></i><i class="c"></i></div>' +
         '  <svg class="ps-sc-line" viewBox="0 0 40 28"><path d="M4 22 L15 12 L26 16 L36 6"/></svg>' +
         '  <div class="ps-sc-ring"></div>' +
         '</div>',
-      prompt: '이 페이지의 데이터와 비교 목적에 가장 적합한 차트(막대·라인·도넛·레이더·산점도·히트맵·생키·워터폴·콤보 등, 필요 시 runtime/plugins/ Chart.js 연동 포함)를 직접 선정해 SVG/차트로 시각화해줘. SVG 차트에서 선·곡선이 수치 라벨을 가리지 않도록 <text class="svg-label">을 선보다 뒤에 그리고 24px 이상 띄워 배치해줘.',
+      prompt: '이 페이지의 데이터와 비교 목적에 가장 적합한 인라인 SVG 차트(막대·라인·도넛·레이더·산점도·히트맵·생키·워터폴·콤보 등)를 직접 설계해 그려줘. 반드시 배경 격자 → 데이터 막대/곡선(.dr/.cm-loop) → 수치 <text class="svg-label"> 순서로 마지막에 그리고 선과 24px 이상 띄워 가림(W19)을 방지해줘.',
     },
     {
       id: 'intent-smart-diagram',
@@ -183,13 +183,13 @@
       category: 'vis',
       title: '슬라이드 내 인터랙션 도구 제작',
       tag: 'Interactive',
-      desc: '탭 전환·슬라이더 계산기·필터 표·동적 Chart.js 등 청중 조작 위젯(data-plugin)',
+      desc: '내장 탭(data-tabs)·비교 슬라이더(data-compare)·실시간 계산기 등 청중 조작 위젯',
       thumbHtml:
         '<div class="ps-scn ps-anim-slider">' +
         '  <div class="ps-sl-trk"><div class="ps-sl-fil"></div><div class="ps-sl-knb"></div></div>' +
         '  <div class="ps-sl-res"></div>' +
         '</div>',
-      prompt: '발표 슬라이드 안에서 청중이 직접 조작할 수 있는 인터랙션 도구(클릭 탭 스위처, 파라미터 슬라이더·계산기, 필터 표, Chart.js 동적 차트 등)를 만들어줘: runtime/plugins/<slug>.js에 mount(sectionEl)/unmount()를 구현해 deck.json plugins[]와 <section data-plugin="...">에 연결하고, 클릭/입력 요소에는 data-interactive를 지정해 슬라이드가 넘어가지 않게 해줘(슬라이드 <script> 금지).',
+      prompt: '발표 슬라이드 안에서 청중이 직접 조작할 수 있는 인터랙션 도구를 만들어줘: 탭 전환은 engine.js 내장 data-tabs/data-tab-btn/data-tab-panel, 전후 비교는 data-compare, 라이트박스는 data-lightbox를 우선 사용하고, 실시간 수식 계산기나 슬라이더 차트 연동처럼 커스텀 JS가 필요할 때만 runtime/plugins/<slug>.js(window.DeckPlugins 등록 + data-interactive)를 구현해줘(슬라이드 <script> 금지).',
     },
     {
       id: 'intent-smart-typography',
@@ -230,7 +230,7 @@
         '    <div class="ps-hs-card"></div>' +
         '  </div>' +
         '</div>',
-      prompt: '이 장표에 들어가는 이미지·화면 캡처·현장 사진의 개수와 목적에 맞게 최적의 갤러리/미디어 연출(메이슨리 다단, .img-kenburns 미세 줌패닝, 이미지 아코디언, 좌표 핫스팟 핀, 클릭 라이트박스 확대, 캐러셀 중 택1; 동적 UI는 runtime/plugins/ + data-interactive)로 구성해줘.',
+      prompt: '이 장표에 들어가는 이미지·화면 캡처·현장 사진의 개수와 목적에 맞게 최적의 갤러리/미디어 연출(메이슨리 다단, .img-kenburns 미세 줌패닝, .img-halftone 망점, 좌표 핫스팟 핀, 클릭 확대 data-lightbox, 이미지 아코디언 중 택1)으로 구성해줘.',
     },
     {
       id: 'intent-micro-polish',
@@ -242,7 +242,7 @@
         '<div class="ps-scn ps-anim-tilt">' +
         '  <div class="ps-bx ps-tl-card"><div class="ps-tl-bar"></div><div class="ps-tl-shine"></div></div>' +
         '</div>',
-      prompt: '이 장표의 카드·컨트롤·CTA에 세련된 물리 질감과 마이크로 인터랙션을 더해줘: runtime/base.css의 --ease-expo / --ease-spring(.ease-expo, .ease-spring), .glass-card/.glass-btn 리퀴드 글라스 질감, 그리고 필요 시 runtime/plugins/ + data-interactive 기반 3D 틸트나 마우스 스포트라이트를 과하지 않게 조합해줘.',
+      prompt: '이 장표의 카드·컨트롤·CTA에 세련된 물리 질감과 마이크로 인터랙션을 더해줘: runtime/base.css의 --ease-expo / --ease-spring(.ease-expo, .ease-spring), .glass-card/.glass-btn/.btn-roll, 그리고 runtime/engine.js 내장 속성인 data-tilt(카드), data-spotlight + data-spot-card(격자), data-ripple(클릭 물결)을 과하지 않게 조합해줘.',
     },
 
     // lay (6)
@@ -524,7 +524,7 @@
 
   var CATALOG_CATEGORIES = [
     { id: 'all', label: '전체' },
-    { id: 'chartjs', label: 'Chart.js·기본차트' },
+    { id: 'chartjs', label: '기본 차트·그래프' },
     { id: 'advdata', label: '고급데이터·표' },
     { id: 'diagram', label: '구조·도식·UML' },
     { id: 'framework', label: '전략·프레임워크' },
@@ -699,31 +699,31 @@
       id: 'bar-chart',
       category: 'chartjs',
       title: '막대 비교 차트',
-      tag: 'Chart.js',
+      tag: 'SVG Chart',
       desc: '항목별 크기/성과 차이를 직관적 막대로 시각화',
       thumbHtml:
         '<div class="ps-scn ps-anim-bar">' +
         '  <div class="ps-bar b1"></div><div class="ps-bar b2"></div><div class="ps-bar b3"></div><div class="ps-bar b4"></div>' +
         '</div>',
-      prompt: '수치 비교 데이터를 깔끔한 세로 막대 차트(SVG 또는 Chart.js 플러그인)로 시각화하고, 1등/목표 막대만 액센트 색으로 강조하며 수치 라벨(.num)을 표시해줘.',
+      prompt: '수치 비교 데이터를 인라인 SVG 세로 막대 차트(배경 격자 먼저, 막대 높이 애니메이션 + 수치 <text class="svg-label num">은 마지막에 그려 겹침 방지)로 시각화하고, 1등/목표 막대만 var(--accent) 또는 var(--ok)로 강조해줘.',
     },
     {
       id: 'horizontal-bar',
       category: 'chartjs',
       title: '가로 막대 · 순위 차트',
-      tag: 'Chart.js',
+      tag: 'SVG Chart',
       desc: '긴 항목명을 좌측에 두고 크기 순위를 가로 막대로 비교',
       thumbHtml:
         '<div class="ps-scn ps-anim-hbar">' +
         '  <div class="ps-hb h1"></div><div class="ps-hb h2"></div><div class="ps-hb h3"></div>' +
         '</div>',
-      prompt: '항목명이 길거나 순위 비교가 핵심일 때 가독성이 높은 가로 막대 차트(Horizontal Bar)로 그려 상위 항목을 강조해줘.',
+      prompt: '항목명이 길거나 순위 비교가 핵심일 때 좌측 항목 라벨(>=20px)과 우측 가로 막대(.sx) + 우측 끝 수치(.num)로 가독성 높은 가로 막대 차트를 그려 상위 항목을 강조해줘.',
     },
     {
       id: 'grouped-bar',
       category: 'chartjs',
       title: '그룹 비교 막대',
-      tag: 'Chart.js',
+      tag: 'SVG Chart',
       desc: '구간마다 여러 계열(예: 기존 vs 신규) 막대를 쌍으로 비교',
       thumbHtml:
         '<div class="ps-scn ps-anim-gbar">' +
@@ -731,13 +731,13 @@
         '  <div class="ps-gb-pair"><i class="a"></i><i class="b hi"></i></div>' +
         '  <div class="ps-gb-pair"><i class="a"></i><i class="b"></i></div>' +
         '</div>',
-      prompt: '카테고리별로 2~3개 계열 수치를 나란히 대조하는 그룹 비교 막대 차트(Grouped Bar)와 명확한 범례를 그려줘.',
+      prompt: '카테고리별로 2~3개 계열 수치를 나란히 대조하는 인라인 SVG 그룹 비교 막대 차트와 상단 색상 범례, 막대 상단 수치 라벨(.svg-label)을 그려줘.',
     },
     {
       id: 'stacked-area',
       category: 'chartjs',
       title: '누적 막대 · 영역 차트',
-      tag: 'Chart.js',
+      tag: 'SVG Chart',
       desc: '전체 합계 추이와 내부 구성 요소별 비중 변화를 동시 표현',
       thumbHtml:
         '<div class="ps-scn ps-anim-stacked">' +
@@ -745,25 +745,25 @@
         '  <div class="ps-skb"><span class="t"></span><span class="b"></span></div>' +
         '  <div class="ps-skb hi"><span class="t"></span><span class="b"></span></div>' +
         '</div>',
-      prompt: '전체 총량과 세부 구성 항목의 비중 변화를 함께 보여주기 위해 누적 막대 또는 누적 영역 차트(Stacked Bar/Area)로 표현해줘.',
+      prompt: '전체 총량과 세부 구성 항목의 비중 변화를 함께 보여주기 위해 인라인 SVG 누적 막대 또는 누적 영역 차트(영역 fill opacity + 상단 경계선 + 마지막 <text class="svg-label">)로 표현해줘.',
     },
     {
       id: 'floating-bar',
       category: 'chartjs',
       title: '플로팅 · 구간 범위 막대',
-      tag: 'Chart.js',
+      tag: 'SVG Chart',
       desc: '최소~최대 허용 구간이나 기간 범위를 떠 있는 막대로 표시',
       thumbHtml:
         '<div class="ps-scn ps-anim-fbar">' +
         '  <div class="ps-fb f1"></div><div class="ps-fb f2"></div><div class="ps-fb f3"></div>' +
         '</div>',
-      prompt: '단일 값이 아닌 [최솟값~최댓값] 범위나 허용 오차 구간을 플로팅 막대 차트(Floating Bar)로 시각화해줘.',
+      prompt: '단일 값이 아닌 [최솟값~최댓값] 범위나 허용 오차 구간을 인라인 SVG 플로팅 막대 차트(양끝 수치 라벨 포함)로 시각화해줘.',
     },
     {
       id: 'line-trend',
       category: 'chartjs',
       title: '추이 · 라인 그래프',
-      tag: 'Chart.js',
+      tag: 'SVG Chart',
       desc: '시간/구간에 따른 변화 추세와 변곡점 마커 표시',
       thumbHtml:
         '<svg class="ps-scn ps-svg-line" viewBox="0 0 120 64">' +
@@ -771,78 +771,78 @@
         '  <path class="ps-l-path" pathLength="1" d="M14 48 L40 38 L66 42 L94 18 L108 14"/>' +
         '  <circle class="ps-l-dot" cx="94" cy="18" r="3.5"/>' +
         '</svg>',
-      prompt: '시간/구간별 추이를 부드러운 라인 그래프로 그리고, 변곡점 또는 최고점 위치에 명확한 마커와 수치 콜아웃을 넣어줘.',
+      prompt: '시간/구간별 추이를 SVG 라인 그래프(.dr + pathLength="1" + .cm-loop)로 그리고, 선과 최소 24px 떨어진 위치에 <text class="svg-label"> 수치 콜아웃을 마지막 DOM 순서로 그려줘.',
     },
     {
       id: 'stepped-line',
       category: 'chartjs',
       title: '계단형 스텝 라인',
-      tag: 'Chart.js',
+      tag: 'SVG Chart',
       desc: '특정 시점마다 계단식으로 값이 도약하는 제어/요금 변화',
       thumbHtml:
         '<svg class="ps-scn ps-svg-step" viewBox="0 0 120 64">' +
         '  <path class="ps-l-grid" d="M12 52 H108 M12 20 H108"/>' +
         '  <path class="ps-st-path" pathLength="1" d="M14 48 H42 V36 H72 V24 H94 V16 H108"/>' +
         '</svg>',
-      prompt: 'PLC 상태 전이, 단계별 단가/임계치처럼 이산적으로 값이 바뀌는 데이터를 계단형 스텝 라인 차트(Stepped Line)로 그려줘.',
+      prompt: 'PLC 상태 전이, 단계별 단가/임계치처럼 이산적으로 값이 바뀌는 데이터를 수직·수평 직각 연결 SVG 스텝 라인 차트(.dr pathLength="1")로 그려줘.',
     },
     {
       id: 'multi-axis-line',
       category: 'chartjs',
       title: '이중 Y축 멀티 라인',
-      tag: 'Chart.js',
+      tag: 'SVG Chart',
       desc: '단위가 다른 두 지표(예: 온도 vs 수율)의 추세를 좌/우 축으로 동시 비교',
       thumbHtml:
         '<svg class="ps-scn ps-svg-multi" viewBox="0 0 120 64">' +
         '  <path class="ps-l-path" pathLength="1" d="M14 48 L44 36 L74 26 L106 16"/>' +
         '  <path class="ps-ml-2" pathLength="1" d="M14 20 L44 28 L74 42 L106 48"/>' +
         '</svg>',
-      prompt: '단위나 스케일이 다른 두 핵심 지표를 좌측 Y축과 우측 Y축으로 분리한 이중 Y축 멀티 라인 차트(Multi-axis)로 그려줘.',
+      prompt: '단위나 스케일이 다른 두 핵심 지표를 좌측 Y축(--accent-2)과 우측 Y축(--warn)으로 색상을 분리한 인라인 SVG 이중 Y축 멀티 라인 차트로 그려줘.',
     },
     {
       id: 'combo-bar-line',
       category: 'chartjs',
       title: '콤보 차트 (막대 + 라인)',
-      tag: 'Chart.js',
+      tag: 'SVG Chart',
       desc: '거래량/생산량 막대 위에 성장률/효율 추세선을 겹쳐 비교',
       thumbHtml:
         '<div class="ps-scn ps-anim-combo">' +
         '  <div class="ps-cb-bars"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>' +
         '  <svg class="ps-cb-svg" viewBox="0 0 120 64"><path class="ps-cb-ln" pathLength="1" d="M22 44 L48 34 L74 26 L98 14"/></svg>' +
         '</div>',
-      prompt: '절대량(막대)과 비율/추세(꺾은선)를 한 화면에서 동시에 해석할 수 있는 콤보 차트(Mixed Bar + Line)로 시각화해줘.',
+      prompt: '절대량(막대)과 비율/추세(꺾은선 .dr)를 한 SVG 캔버스에 겹쳐 그리되, 격자 → 막대 → 추세선 → 마지막 <text class="svg-label"> 순서를 지켜 수치 가림(W19)이 없게 구성해줘.',
     },
     {
       id: 'pie-chart',
       category: 'chartjs',
       title: '파이 차트 (원형 비율)',
-      tag: 'Chart.js',
+      tag: 'SVG Chart',
       desc: '전체 100% 중 항목별 점유 비중을 조각 원형으로 표현',
       thumbHtml:
         '<svg class="ps-scn ps-svg-pie" viewBox="0 0 120 64">' +
         '  <circle class="ps-pi-base" cx="60" cy="32" r="20"/>' +
         '  <path class="ps-pi-slice" d="M60 32 L60 12 A20 20 0 0 1 79 38 Z"/>' +
         '</svg>',
-      prompt: '구성 비율 100% 중 핵심 항목의 점유 비중을 직관적인 파이 차트(가장 중요한 조각 강조 분리)와 우측 수치 범례로 그려줘.',
+      prompt: '구성 비율 100%를 SVG 원형 <path d="M cx cy L ... A ... Z"> 부채꼴 조각 파이 차트(가장 중요한 조각 강조 분리 + 바깥쪽 리드선 범례)로 정확히 작도해줘.',
     },
     {
       id: 'donut-gauge',
       category: 'chartjs',
       title: '도넛 · 달성률 게이지',
-      tag: 'Chart.js',
+      tag: 'SVG Chart',
       desc: '목표 달성률이나 구성 비율을 중앙 수치가 있는 원형 링으로 표시',
       thumbHtml:
         '<svg class="ps-scn ps-svg-donut" viewBox="0 0 120 64">' +
         '  <circle class="ps-d-bg" cx="60" cy="32" r="20"/>' +
         '  <circle class="ps-d-fg" cx="60" cy="32" r="20" pathLength="100"/>' +
         '</svg>',
-      prompt: '비중 또는 목표 달성률을 원형 도넛(Doughnut) 차트로 만들고, 원 중앙에 큰 .num 숫자와 짧은 상태 라벨을 배치해줘.',
+      prompt: '비중 또는 목표 달성률을 stroke-dasharray="100" 기반 SVG 원형 도넛 링(transform: rotate(-90deg))으로 만들고, 원 중앙에 큰 .num 숫자와 짧은 상태 라벨을 배치해줘.',
     },
     {
       id: 'polar-area',
       category: 'chartjs',
       title: '폴라 에어리어 (극좌표)',
-      tag: 'Chart.js',
+      tag: 'SVG Chart',
       desc: '동일 각도 부채꼴의 반지름 길이로 항목별 강도·비중 비교',
       thumbHtml:
         '<svg class="ps-scn ps-svg-polar" viewBox="0 0 120 64">' +
@@ -851,26 +851,26 @@
         '  <path class="ps-pl-2" d="M60 32 L76 32 A16 16 0 0 1 60 48 Z"/>' +
         '  <path class="ps-pl-3" d="M60 32 L60 44 A12 12 0 0 1 48 32 Z"/>' +
         '</svg>',
-      prompt: '항목 간 상대 규모를 반지름으로 대비하는 Chart.js 스타일 폴라 에어리어(Polar Area) 차트와 항목 라벨을 시각적으로 그려줘.',
+      prompt: '동심원 눈금(r=40/80/120) 위에 동일 각도(예: 45도/60도) 부채꼴 <path>의 반지름을 값 비례로 계산한 SVG 폴라 에어리어 차트와 바깥쪽 라벨(<text class="svg-label">)을 그려줘.',
     },
     {
       id: 'radar-chart',
       category: 'chartjs',
       title: '레이더 · 스파이더 차트',
-      tag: 'Chart.js',
+      tag: 'SVG Chart',
       desc: '5~6개 평가 축의 균형도와 AS-IS vs TO-BE 면적 비교',
       thumbHtml:
         '<svg class="ps-scn ps-svg-radar" viewBox="0 0 120 64">' +
         '  <polygon class="ps-rd-bg" points="60,8 84,24 75,52 45,52 36,24"/>' +
         '  <polygon class="ps-rd-fg" points="60,13 78,26 70,47 47,46 42,27"/>' +
         '</svg>',
-      prompt: '다차원 평가 지표(5~6개 축)의 균형도와 기존 대비 개선 폭을 한눈에 볼 수 있는 레이더(Radar) 차트를 그려줘.',
+      prompt: '정오각형/정육각형 동심원 축선 먼저 그린 뒤 기존(회색 점선 polygon)과 개선(accent 반투명 polygon) 면적을 겹치고, 각 꼭짓점 바깥 28px 위치에 축 이름(<text class="svg-label">)을 마지막에 그려줘.',
     },
     {
       id: 'scatter-plot',
       category: 'chartjs',
       title: '산점도 · 상관 분포',
-      tag: 'Chart.js',
+      tag: 'SVG Chart',
       desc: 'X/Y 좌표 점 군집과 추세 회귀선으로 상관관계 입증',
       thumbHtml:
         '<svg class="ps-scn ps-svg-scatter" viewBox="0 0 120 64">' +
@@ -878,25 +878,25 @@
         '  <circle class="ps-sc-pt" cx="28" cy="44" r="2.6"/><circle class="ps-sc-pt" cx="44" cy="40" r="2.6"/>' +
         '  <circle class="ps-sc-pt hi" cx="66" cy="28" r="3"/><circle class="ps-sc-pt" cx="84" cy="22" r="2.6"/>' +
         '</svg>',
-      prompt: 'X축과 Y축 두 변수 간의 상관관계와 이상치 분포를 보여주는 산점도(Scatter) 차트와 추세 회귀선을 그려줘.',
+      prompt: 'X/Y 격자 위에 각 데이터 <circle> 군집, 추세 회귀선(.dr), 이상치 강조 마커, 그리고 마지막 순서 <text class="svg-label">로 인라인 SVG 산점도 차트를 그려줘.',
     },
     {
       id: 'scatter-bubble',
       category: 'chartjs',
       title: '버블 차트 (3차원 변수)',
-      tag: 'Chart.js',
+      tag: 'SVG Chart',
       desc: 'X/Y 위치와 제3의 크기(버블 면적) 변수를 동시에 표현',
       thumbHtml:
         '<div class="ps-scn ps-anim-scatter">' +
         '  <div class="ps-sc-b sb1"></div><div class="ps-sc-b sb2"></div><div class="ps-sc-b sb3"></div><div class="ps-sc-b sb4"></div>' +
         '</div>',
-      prompt: '두 평가 축(X/Y)과 규모/비중(원 면적) 3개 변수를 동시에 보여주는 버블 차트(Bubble)를 만들고 핵심 버블에 라벨을 달아줘.',
+      prompt: '사분면 격자 위에 두 평가 축(X/Y)과 규모(반지름 r) 3개 변수를 반투명 SVG <circle> 버블로 그리고, 원 내부/바깥에 겹치지 않는 라벨(<text class="svg-label">)을 달아줘.',
     },
     {
       id: 'semicircle-gauge',
       category: 'chartjs',
       title: '반원 계기판 게이지',
-      tag: 'Chart.js',
+      tag: 'SVG Chart',
       desc: '임계치 구간(정상·주의·위험)과 현재 계측 바늘을 직관적으로 표시',
       thumbHtml:
         '<svg class="ps-scn ps-svg-semi" viewBox="0 0 120 64">' +
@@ -904,7 +904,7 @@
         '  <line class="ps-sm-ndl" x1="60" y1="50" x2="84" y2="26"/>' +
         '  <circle cx="60" cy="50" r="4" fill="#38BDF8"/>' +
         '</svg>',
-      prompt: '안전/주의/위험 구간 또는 목표 임계치가 드러나는 반원 도넛 게이지 차트(rotation/circumference 방식 또는 SVG)와 중앙 수치(.num)를 그려줘.',
+      prompt: '반원 아크 <path d="M ... A r r 0 0 1 ..."> 위에 정상(--ok)/주의(--warn)/위험(--bad) 구간과 회전 바늘, 그리고 하단 중앙 큰 수치(.num)가 들어간 SVG 계기판을 그려줘.',
     },
 
     // 3. advdata (16)
@@ -982,7 +982,7 @@
         '  <circle class="ps-sb-in" cx="60" cy="32" r="11"/>' +
         '  <circle class="ps-sb-out" cx="60" cy="32" r="21"/>' +
         '</svg>',
-      prompt: '대분류 → 중분류 → 소분류로 내려가는 다계층 비중 구조를 동심원 선버스트(Sunburst) 링 SVG로 시각화해줘.',
+      prompt: '대분류(안쪽 240/360 호) → 중·소분류(바깥쪽 동심원 아크 <path>)가 같은 중심점(cx, cy)을 공유하는 선버스트 링 SVG로 그리고, 각 조각에 바깥쪽 지시선과 라벨(<text class="svg-label">)을 마지막에 배치해줘.',
     },
     {
       id: 'sankey-flow',
@@ -996,7 +996,7 @@
         '  <path class="ps-sk-2" d="M16 32 C48 32, 72 48, 104 48"/>' +
         '  <path class="ps-sk-3" d="M16 46 C48 46, 72 32, 104 32"/>' +
         '</svg>',
-      prompt: '유입에서 각 경로로 나뉘어 최종 출력되는 비중과 손실을 선 굵기 비율로 보여주는 생키(Sankey) 흐름 다이어그램을 SVG로 그려줘.',
+      prompt: '좌측 노드 세로 막대(총량 비례 높이)에서 우측 단계 노드들로 이어지는 3차 베지어 곡선 리본(M x1 y1 C mx y1, mx y2, x2 y2, stroke-width 비례 설정) SVG 생키 다이어그램을 그리고 노드 양옆에 <text class="svg-label">을 마지막 순서로 배치해줘.',
     },
     {
       id: 'waterfall-bridge',
@@ -1778,26 +1778,26 @@
       id: 'interactive-scenario-tabs',
       category: 'interactive',
       title: '슬라이딩 탭 · 시나리오 스위처',
-      tag: 'Tabs',
-      desc: '인디케이터가 미끄러지는 탭 버튼 클릭으로 차트·수치·결론 즉시 전환',
+      tag: 'data-tabs',
+      desc: '탭 버튼 클릭으로 차트·수치·해설 패널을 즉시 전환 (JS 작성 불필요)',
       thumbHtml:
         '<div class="ps-scn ps-anim-widget">' +
         '  <div class="ps-wg-tabs"><i class="on"></i><i></i><i></i></div>' +
         '  <div class="ps-bx ps-wg-body"><div class="ps-ln"></div></div>' +
         '</div>',
-      prompt: '상단 슬라이딩 인디케이터 탭(data-interactive)을 클릭하면 동일 슬라이드 내 SVG 차트·핵심 수치·해설이 즉시 전환되는 runtime/plugins/ 시나리오 스위처를 넣어줘.',
+      prompt: 'runtime/engine.js 내장 data-tabs 컨테이너 안에 [data-tab-btn="key" data-ripple] 버튼들과 대응되는 [data-tab-panel="key"] 패널들을 배치해 별도 JS 플러그인 없이 시나리오·차트·설명이 즉시 전환되게 구현해줘.',
     },
     {
       id: 'interactive-ba-slider',
       category: 'interactive',
       title: '드래그 · 토글 전후 비교 슬라이더',
-      tag: 'Compare',
-      desc: '손잡이를 좌우로 밀거나 토글해 개선 전/후 도면과 결과를 겹쳐 비교',
+      tag: 'data-compare',
+      desc: '손잡이를 좌우로 밀어 개선 전/후 도면과 결과를 겹쳐 비교 (엔진 내장)',
       thumbHtml:
         '<div class="ps-scn ps-anim-batoggle">' +
         '  <div class="ps-bt-base"><div class="ps-bt-over"></div><div class="ps-bt-bar"></div></div>' +
         '</div>',
-      prompt: '두 화면 또는 두 버전을 동일 좌표에 겹치고 드래그 슬라이더(clip-path 연동) 또는 전후 토글 버튼(data-interactive)으로 실시간 대조하는 runtime/plugins/ 비교 위젯을 구현해줘.',
+      prompt: 'runtime/engine.js & base.css 내장 전후 비교 위젯(<div class="ds-compare" data-compare="50"><div class="ds-compare-before">...</div><div class="ds-compare-after">...</div><div class="ds-compare-handle"><span class="ds-compare-knob"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 7 4 12 9 17"/><polyline points="15 7 20 12 15 17"/><line x1="4" y1="12" x2="20" y2="12"/></svg></span></div><input type="range" class="ds-compare-range" min="5" max="95" value="50" /></div>)을 사용해 별도 JS 없이 드래그 전후 비교 슬라이더를 구현해줘.',
     },
     {
       id: 'interactive-filter-table',
@@ -2350,8 +2350,8 @@
       id: 'type-scramble',
       category: 'typography',
       title: '스크램블 디코딩 텍스트',
-      tag: 'Plugin',
-      desc: '무작위 기호/문자가 빠르게 뒤섞이다가 목표 단어로 해독(디코딩)',
+      tag: 'data-scramble',
+      desc: '무작위 기호/문자가 빠르게 뒤섞이다가 목표 단어로 해독 (엔진 내장)',
       thumbHtml:
         '<div class="ps-scn ps-anim-type ps-ty-scram">' +
         '  <div class="ps-scram-box">' +
@@ -2362,7 +2362,7 @@
         '    <span class="f5">DECODE</span>' +
         '  </div>' +
         '</div>',
-      prompt: '보안·AI·시스템 키워드 1~2개에 슬라이드 진입 또는 클릭 시 무작위 문자가 목표 단어로 해독되는 runtime/plugins/ 스크램블 텍스트 효과를 구현해줘(초기 HTML에는 최종 단어 기재해 ?still 가독성 보장).',
+      prompt: '핵심 키워드나 배지 텍스트에 runtime/engine.js 내장 속성인 data-scramble(또는 클릭 재실행 시 data-scramble="click")을 붙여 슬라이드 진입 시 자동 해독 모션이 실행되게 해줘(초기 HTML에는 최종 단어 기재해 ?still 가독성 보장).',
     },
     {
       id: 'type-split-flap',
@@ -2506,8 +2506,8 @@
       id: 'img-lightbox',
       category: 'gallery',
       title: '이미지 라이트박스 확대',
-      tag: 'Plugin',
-      desc: '썸네일을 클릭하면 화면 전체로 크게 확대해 세부 디테일 시연',
+      tag: 'data-lightbox',
+      desc: '도표나 캡처를 클릭하면 화면 전체로 크게 확대해 세부 시연 (엔진 내장)',
       thumbHtml:
         '<div class="ps-scn ps-anim-lightbox">' +
         '  <div class="ps-lb-grid"><i></i><i></i><i></i></div>' +
@@ -2515,7 +2515,7 @@
         '  <div class="ps-bx ps-lb-pop"><svg viewBox="0 0 80 44"><circle cx="60" cy="13" r="5" fill="#FACC15"/><polygon points="0,44 26,15 48,32 64,18 80,44" fill="#38BDF8" opacity=".7"/></svg></div>' +
         '  <svg class="ps-cur-svg ps-cur-lb" viewBox="0 0 18 18"><polygon points="2,1 14,10 8,11 10,16 7,17 5,12 2,15" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.4" stroke-linejoin="round"/></svg>' +
         '</div>',
-      prompt: '여러 작은 캡처/도면 썸네일 중 하나를 클릭하면 어두운 오버레이 위에 큰 이미지와 설명이 확대되는 라이트박스(runtime/plugins/ + data-interactive, Esc/닫기 지원)를 구현해줘.',
+      prompt: '확대 시연이 필요한 이미지·도면·차트 카드에 runtime/engine.js 내장 속성인 data-lightbox(선택적으로 data-lightbox-src="assets/images/..." 및 data-lightbox-caption="설명")를 붙여 별도 JS 없이 클릭 확대/Esc 닫기가 작동하게 해줘.',
     },
     {
       id: 'img-carousel',
@@ -2620,28 +2620,28 @@
       id: 'cursor-tilt-card',
       category: 'interactive',
       title: '3D 틸트 카드',
-      tag: 'Tilt 3D',
-      desc: '마우스 포인터 위치에 따라 카드가 3D 원근 회전하고 광택 반사 이동',
+      tag: 'data-tilt',
+      desc: '마우스 포인터 위치에 따라 카드가 3D 원근 회전하고 광택 반사 이동 (엔진 내장)',
       thumbHtml:
         '<div class="ps-scn ps-anim-tilt">' +
         '  <div class="ps-bx ps-tl-card"><div class="ps-tl-bar"></div><div class="ps-tl-shine"></div></div>' +
         '  <svg class="ps-cur-svg ps-cur-tilt" viewBox="0 0 18 18"><polygon points="2,1 14,10 8,11 10,16 7,17 5,12 2,15" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.4" stroke-linejoin="round"/></svg>' +
         '</div>',
-      prompt: '핵심 카드들에 마우스 움직임에 맞춰 perspective + rotateX/Y와 하이라이트 광택이 반응하는 3D 틸트 인터랙션(runtime/plugins/ + data-interactive)을 구현해줘.',
+      prompt: '핵심 카드나 HUD 패널에 runtime/engine.js 내장 속성 data-tilt(선택적으로 data-tilt-deg="7")를 붙여 별도 JS 없이 마우스 연동 3D 기울기와 광택이 작동하게 해줘.',
     },
     {
       id: 'cursor-spotlight',
       category: 'interactive',
       title: '마우스 스포트라이트 그리드',
-      tag: 'Cursor Light',
-      desc: '벤토 카드 격자 위를 지나는 마우스 주변 테두리·배경만 은은히 발광',
+      tag: 'data-spotlight',
+      desc: '벤토 카드 격자 위를 지나는 마우스 주변 카드 표면만 은은히 발광 (엔진 내장)',
       thumbHtml:
         '<div class="ps-scn ps-anim-cspot">' +
         '  <div class="ps-cs-grid"><div class="ps-bx"></div><div class="ps-bx hi"></div><div class="ps-bx"></div><div class="ps-bx"></div></div>' +
         '  <div class="ps-cs-glow"></div>' +
         '  <svg class="ps-cur-svg ps-cur-cspot" viewBox="0 0 18 18"><polygon points="2,1 14,10 8,11 10,16 7,17 5,12 2,15" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.4" stroke-linejoin="round"/></svg>' +
         '</div>',
-      prompt: '다크 카드 그리드나 벤토 패널 위에 마우스 커서 좌표를 따라 빛 원이 카드 경계와 표면을 비추는 스포트라이트 효과(runtime/plugins/ + data-interactive)를 넣어줘.',
+      prompt: '카드 그리드 부모에 data-spotlight를, 각 자식 카드에 data-spot-card를 붙여 runtime/engine.js 내장 마우스 스포트라이트 효과가 별도 JS 없이 작동하게 해줘.',
     },
     {
       id: 'cursor-hover-reveal',
@@ -2655,20 +2655,20 @@
         '  <div class="ps-bx ps-hr-pop"></div>' +
         '  <svg class="ps-cur-svg ps-cur-hrev" viewBox="0 0 18 18"><polygon points="2,1 14,10 8,11 10,16 7,17 5,12 2,15" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.4" stroke-linejoin="round"/></svg>' +
         '</div>',
-      prompt: '평소에는 간결한 항목명만 보이다가 마우스 호버(또는 클릭 토글) 시 부가 이미지·세부 근거가 부드럽게 드러나는 호버 리빌(CSS :hover 또는 runtime/plugins/)을 구현해줘.',
+      prompt: '평소에는 간결한 항목명만 보이다가 마우스 호버 시 순수 CSS :hover/:focus-within 전환으로 부가 이미지·세부 근거가 부드럽게 드러나는 호버 리빌을 구현해줘(?still/인쇄 시 핵심 내용이 가려지지 않게 구성).',
     },
     {
       id: 'cursor-magnetic-ripple',
       category: 'interactive',
       title: '마그네틱 버튼 · 클릭 리플',
-      tag: 'Magnetic · Ripple',
-      desc: '커서가 다가가면 버튼이 자석처럼 끌리고 클릭 지점에서 파동이 퍼짐',
+      tag: 'data-ripple',
+      desc: '커서가 다가가면 버튼이 자석처럼 끌리고 클릭 지점에서 파동이 퍼짐 (엔진 내장)',
       thumbHtml:
         '<div class="ps-scn ps-anim-magrip">' +
         '  <div class="ps-mg-btn">ACTION<i class="ps-rp-wave"></i></div>' +
         '  <svg class="ps-cur-svg ps-cur-mag" viewBox="0 0 18 18"><polygon points="2,1 14,10 8,11 10,16 7,17 5,12 2,15" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.4" stroke-linejoin="round"/></svg>' +
         '</div>',
-      prompt: '주요 버튼에 마우스 근접 시 살짝 따라오는 마그네틱 반응과 클릭 좌표에서 원형 물결이 퍼지는 리플 효과(runtime/plugins/ + data-interactive)를 적용해 청중에게 클릭 위치를 선명히 보여줘.',
+      prompt: '주요 버튼·배지에 runtime/engine.js 내장 속성인 data-magnetic과 data-ripple을 붙여 마우스 근접 자석 효과와 클릭 물결 파동이 별도 JS 없이 작동하게 해줘.',
     },
     {
       id: 'btn-liquid-glass',
@@ -2699,13 +2699,36 @@
       id: 'btn-confetti-confirm',
       category: 'interactive',
       title: '컨페티 달성 연출 버튼',
-      tag: 'Confetti',
-      desc: '데모 완료·목표 달성 버튼 클릭 시 화면에 경쾌한 축포 파티클 분출',
+      tag: 'data-confetti',
+      desc: '마무리·달성 버튼 클릭 시 화면에 경쾌한 축포 파티클 분출 (엔진 내장)',
       thumbHtml:
         '<div class="ps-scn ps-anim-confetti">' +
         '  <div class="ps-cf-btn">DONE!</div><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c5"></i><i class="c6"></i>' +
         '</div>',
-      prompt: '발표 피날레 또는 시뮬레이터 목표 달성 시 클릭하면 가벼운 컨페티 축포가 터지는 runtime/plugins/ + data-interactive 버튼을 구현해줘.',
+      prompt: '발표 피날레 또는 완료 CTA 버튼에 runtime/engine.js 내장 속성인 data-confetti data-ripple을 붙여 클릭 시 별도 JS 없이 경쾌한 축하 컨페티가 터지게 해줘.',
+    },
+  ];
+
+  var QUICK_RECIPES = [
+    {
+      id: 'recipe-pitch',
+      label: '투자·전략 피치',
+      ids: ['intent-redesign-layout', 'intent-smart-typography', 'cursor-tilt-card'],
+    },
+    {
+      id: 'recipe-arch',
+      label: '기술 아키텍처',
+      ids: ['intent-smart-diagram', 'intent-html-motion', 'bg-dot-grid'],
+    },
+    {
+      id: 'recipe-kpi',
+      label: '실적 대시보드',
+      ids: ['intent-smart-chart', 'intent-step-motion', 'type-highlight'],
+    },
+    {
+      id: 'recipe-demo',
+      label: '제품·비교 시연',
+      ids: ['interactive-ba-slider', 'interactive-scenario-tabs', 'img-lightbox'],
     },
   ];
 
@@ -2720,6 +2743,7 @@
   var selectedIds = [];
   var favoriteIds = loadFavorites();
   var previewOpen = false;
+  var dataOpen = false;
   var pickedElementSpec = null;
   var pinTarget = null;
   var editingComment = null;
@@ -2801,6 +2825,11 @@
       '.ps-tabs::-webkit-scrollbar-thumb{background:#334155;border-radius:999px;}',
       '.ps-tab{background:#1E293B;color:#94A3B8;border:1px solid #334155;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;}',
       '.ps-tab.active{background:#1D4FBF;color:#FFFFFF;border-color:#38BDF8;}',
+      '.ps-recipes{display:none;align-items:center;gap:5px;padding:0 12px 6px;overflow-x:auto;scrollbar-width:thin;}',
+      '.ps-recipes-lbl{font-size:10px;font-weight:700;color:#7DD3FC;white-space:nowrap;flex-shrink:0;}',
+      '.ps-recipe-btn{background:#0F2942;color:#E0F2FE;border:1px solid #1E3A5F;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;}',
+      '.ps-recipe-btn:hover{border-color:#38BDF8;color:#FFFFFF;}',
+      '.ps-recipe-btn.active{background:#1D4FBF;border-color:#38BDF8;color:#FFFFFF;}',
       '#ds-ps-grid{flex:1;overflow-y:auto;padding:8px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;}',
       '#ds-ps-grid.ps-comments-view{grid-template-columns:1fr;gap:7px;}',
       '.ps-cmt-manage-btn{background:#0F2942;color:#7DD3FC;border:1px solid #0284C7;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;}',
@@ -2837,6 +2866,12 @@
       '.ps-sel-pill button{background:none;border:none;color:#BFDBFE;cursor:pointer;padding:0;font-size:12px;line-height:1;}',
       '#ds-ps-custom{width:100%;resize:vertical;min-height:34px;max-height:84px;background:#1E293B;color:#F8FAFC;border:1px solid #334155;border-radius:7px;padding:6px 9px;font-size:12px;font-family:inherit;outline:none;}',
       '#ds-ps-custom:focus{border-color:#38BDF8;}',
+      '#ds-ps-data-wrap{display:none;}',
+      '#ds-ps-data{width:100%;resize:vertical;min-height:48px;max-height:110px;background:#0F172A;color:#E0F2FE;border:1px solid #0284C7;border-radius:7px;padding:6px 9px;font-size:11px;font-family:ui-monospace,Consolas,monospace;outline:none;box-sizing:border-box;}',
+      '#ds-ps-data-toggle{background:#1E293B;color:#7DD3FC;border:1px solid #334155;border-radius:7px;padding:7px 8px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;}',
+      '#ds-ps-data-toggle.active{background:#0F2942;border-color:#38BDF8;color:#FFFFFF;}',
+      '#ds-ps-copy-cmt-cmd{background:#0284C7;color:#FFFFFF;border:1px solid #38BDF8;border-radius:6px;padding:3px 9px;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;}',
+      '#ds-ps-copy-cmt-cmd:hover{background:#0EA5E9;}',
       '#ds-ps-preview-box{display:none;margin:0;max-height:110px;overflow-y:auto;background:#09101E;border:1px solid #334155;border-radius:7px;padding:7px 9px;font-size:11px;line-height:1.45;color:#CBD5E1;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;}',
       '.ps-foot-btns{display:flex;gap:5px;align-items:stretch;}',
       '#ds-ps-copy{flex:1;background:#1D4FBF;color:#FFFFFF;border:1px solid #2563EB;border-radius:7px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;}',
@@ -4099,6 +4134,21 @@
 
     toolbar.appendChild(fltGroup);
     toolbar.appendChild(incLbl);
+
+    var applyCmdBtn = document.createElement('button');
+    applyCmdBtn.type = 'button';
+    applyCmdBtn.id = 'ds-ps-copy-cmt-cmd';
+    applyCmdBtn.textContent = 'AI 일괄 반영 명령 복사';
+    applyCmdBtn.title = '프롬프트 조립 없이 AI가 .deck/comments.json을 직접 읽어 수정·완료하게 지시합니다';
+    applyCmdBtn.addEventListener('click', function () {
+      var rootDir = optsRef && optsRef.studioCtx && optsRef.studioCtx.root ? optsRef.studioCtx.root : '';
+      var cmdText =
+        (rootDir ? '발표자료 폴더(' + rootDir + ')의 ' : '') +
+        '미해결 코멘트(node cli/deck.mjs comments)를 조회해 지정된 슬라이드만 수정하고, node cli/deck.mjs validate 오류 0건 확인 후 resolve 처리해 주세요.';
+      if (optsRef && optsRef.copyText) optsRef.copyText(cmdText);
+      if (optsRef && optsRef.showToast) optsRef.showToast('AI 코멘트 일괄 반영 명령 복사됨');
+    });
+    toolbar.appendChild(applyCmdBtn);
     gridEl.appendChild(toolbar);
 
     var q = searchQuery.trim().toLowerCase();
@@ -4256,8 +4306,43 @@
     });
   }
 
+  function renderRecipes() {
+    if (!drawerEl) return;
+    var wrap = drawerEl.querySelector('#ds-ps-recipes');
+    if (!wrap) return;
+    if (activeMode !== 'intents') {
+      wrap.style.display = 'none';
+      return;
+    }
+    wrap.style.display = 'flex';
+    wrap.innerHTML = '<span class="ps-recipes-lbl">추천 조합:</span>';
+    QUICK_RECIPES.forEach(function (rec) {
+      var isOn = rec.ids.every(function (rid) { return selectedIds.indexOf(rid) !== -1; });
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ps-recipe-btn' + (isOn ? ' active' : '');
+      btn.dataset.recipeId = rec.id;
+      btn.textContent = rec.label;
+      btn.addEventListener('click', function () {
+        if (isOn) {
+          selectedIds = selectedIds.filter(function (id) { return rec.ids.indexOf(id) === -1; });
+        } else {
+          rec.ids.forEach(function (rid) {
+            if (selectedIds.indexOf(rid) === -1) selectedIds.push(rid);
+          });
+        }
+        renderRecipes();
+        renderGrid();
+        renderSelectedPills();
+        updatePreview();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
   function renderGrid() {
     if (!drawerEl) return;
+    renderRecipes();
     var gridEl = drawerEl.querySelector('#ds-ps-grid');
     gridEl.innerHTML = '';
     if (activeMode === 'comments') {
@@ -4679,6 +4764,8 @@
         })
       : [];
     var customText = drawerEl ? drawerEl.querySelector('#ds-ps-custom').value.trim() : '';
+    var dataTextEl = drawerEl ? drawerEl.querySelector('#ds-ps-data') : null;
+    var dataText = dataTextEl ? dataTextEl.value.trim() : '';
 
     var lines = [];
     if (rootDir) lines.push('발표자료 폴더: ' + rootDir);
@@ -4705,10 +4792,11 @@
     var activeSpec = activeScope === 'slide' ? (pinTarget || pickedElementSpec) : null;
     var hasSelected = selectedIds.length > 0;
     var hasCustom = Boolean(customText);
+    var hasData = Boolean(dataText);
     var hasComments = activeComments.length > 0;
     var hasPicked = Boolean(activeSpec);
 
-    if (!hasSelected && !hasCustom && !hasPicked && !hasComments) {
+    if (!hasSelected && !hasCustom && !hasData && !hasPicked && !hasComments) {
       lines.push('');
       lines.push(
         activeScope === 'deck'
@@ -4738,13 +4826,24 @@
       );
     }
 
+    var needsCustomPlugin = false;
     if (hasSelected) {
       lines.push('');
       lines.push('[원하는 표현 / 수정 요청]');
       selectedIds.forEach(function (id, idx) {
         var item = findItemById(id);
-        if (item) lines.push(idx + 1 + '. [' + item.title + '] ' + item.prompt);
+        if (item) {
+          lines.push(idx + 1 + '. [' + item.title + '] ' + item.prompt);
+          if (item.prompt.indexOf('runtime/plugins/') !== -1) needsCustomPlugin = true;
+        }
       });
+    }
+    if (customText.indexOf('runtime/plugins/') !== -1) needsCustomPlugin = true;
+
+    if (hasData) {
+      lines.push('');
+      lines.push('[첨부 수치 데이터 — 아래 실제 수치·라벨로 정확히 시각화]');
+      lines.push(dataText);
     }
 
     if (hasCustom) {
@@ -4757,6 +4856,7 @@
       lines.push('');
       lines.push('[연동된 미해결 코멘트 (' + activeComments.length + '건)]');
       activeComments.forEach(function (c) {
+        if ((c.note || '').indexOf('runtime/plugins/') !== -1) needsCustomPlugin = true;
         var cr = c.rect || { x: 0, y: 0, w: 0, h: 0 };
         var isGoodCmtSel = optsRef && optsRef.isMeaningfulSelector && optsRef.isMeaningfulSelector(c.selector);
         var locPart = c.label ? '위치: ' + c.label : 'rect(' + cr.x + ',' + cr.y + ',' + cr.w + ',' + cr.h + ')';
@@ -4785,9 +4885,17 @@
       });
     }
 
+    if (needsCustomPlugin && activeScope !== 'deck') {
+      lines.push('');
+      lines.push('[플러그인 예외 허용 — 커스텀 인터랙션 위젯 구현 시에만]');
+      lines.push(
+        '위젯 구현이 필요한 경우 runtime/plugins/<slug>.js 작성(window.DeckPlugins["<slug>"] = { mount(sec) {}, onStep(sec, step) {}, unmount(sec) {} })과 deck.json의 plugins[] 배열 및 해당 <section data-plugin="<slug>"> 등록만 추가로 허용됩니다(다른 슬라이드 파일 수정은 여전히 금지).'
+      );
+    }
+
     lines.push('');
     lines.push(
-      '공통 기준: deck.json 테마 CSS 변수(--canvas, --surface, --surface-dark, --ink, --accent, --ok, --warn, --hot)를 유지하고, 배경·타이포·이징 효과는 runtime/base.css 내장 클래스(.bg-mesh, .bg-aurora, .txt-mask, .txt-highlight, --ease-spring 등)와 SVG 모션(.dr, .cm-loop, .flow-dash, data-count)을 우선 활용하세요. 인터랙션 JS가 필요한 효과는 runtime/plugins/ + data-interactive로 구현하고, SVG 수치 라벨(.svg-label) 가림 방지와 ?still/인쇄 시 가독성 유지 후 validate로 오류 0건을 확인해 주세요.'
+      '공통 기준: deck.json 테마 CSS 변수(--canvas, --surface, --surface-dark, --ink, --accent, --ok, --warn, --hot)를 유지하고, 배경·타이포·이징 효과는 runtime/base.css(.bg-mesh, .bg-aurora, .bg-beams, .txt-mask, .txt-highlight, .txt-flap, --ease-spring 등), 인터랙션은 runtime/engine.js 내장 속성(data-tilt, data-spotlight, data-compare, data-tabs, data-scramble, data-ripple, data-lightbox, data-confetti)과 SVG 모션(.dr, .cm-loop, .flow-dash, data-count)을 우선 활용하세요. SVG 수치 라벨(.svg-label) 가림 방지와 ?still/인쇄 시 가독성 유지 후 validate로 오류 0건을 확인해 주세요.'
     );
     return { text: lines.join('\n'), count: selectedIds.length };
   }
@@ -4809,17 +4917,20 @@
       '<div id="ds-ps-context" class="ps-ctx"></div>' +
       '<div class="ps-controls">' +
       '  <div id="ds-ps-modes" class="ps-mode-bar"></div>' +
-      '  <input id="ds-ps-search" type="search" placeholder="표현 검색 (예: Chart.js, 인터랙션, 슬라이더, SWOT, 수식...)" />' +
+      '  <input id="ds-ps-search" type="search" placeholder="표현 검색 (예: 막대차트, 인터랙션, 슬라이더, SWOT, 수식...)" />' +
       '  <div id="ds-ps-tabs" class="ps-tabs"></div>' +
       '</div>' +
+      '<div id="ds-ps-recipes" class="ps-recipes"></div>' +
       '<div id="ds-ps-grid"></div>' +
       '<div class="ps-foot">' +
       '  <div id="ds-ps-selected"></div>' +
+      '  <div id="ds-ps-data-wrap"><textarea id="ds-ps-data" rows="2" placeholder="차트/표에 넣을 실제 수치나 CSV/표 데이터를 붙여넣으세요... (예: 1분기 120, 2분기 185, 3분기 240)"></textarea></div>' +
       '  <textarea id="ds-ps-custom" rows="1" placeholder="여기에 없는 표현·내용 변경·주제/초안 요청을 자유롭게 적으세요..."></textarea>' +
       '  <pre id="ds-ps-preview-box"></pre>' +
       '  <div class="ps-foot-btns">' +
       '    <button type="button" id="ds-ps-save-pin" style="display:none;"></button>' +
       '    <button type="button" id="ds-ps-copy">지시문 복사</button>' +
+      '    <button type="button" id="ds-ps-data-toggle" title="실제 차트/표 수치 붙여넣기">+ 수치</button>' +
       '    <button type="button" id="ds-ps-preview-toggle">미리보기</button>' +
       '    <button type="button" id="ds-ps-clear">초기화</button>' +
       '  </div>' +
@@ -4848,6 +4959,21 @@
     });
 
     drawerEl.querySelector('#ds-ps-custom').addEventListener('input', updatePreview);
+
+    var dataToggleBtn = drawerEl.querySelector('#ds-ps-data-toggle');
+    var dataWrapEl = drawerEl.querySelector('#ds-ps-data-wrap');
+    var dataInputEl = drawerEl.querySelector('#ds-ps-data');
+    if (dataInputEl) {
+      dataInputEl.addEventListener('input', updatePreview);
+    }
+    if (dataToggleBtn && dataWrapEl) {
+      dataToggleBtn.addEventListener('click', function () {
+        dataOpen = !dataOpen;
+        dataWrapEl.style.display = dataOpen ? 'block' : 'none';
+        dataToggleBtn.className = dataOpen ? 'active' : '';
+        if (dataOpen && dataInputEl) dataInputEl.focus();
+      });
+    }
 
     drawerEl.querySelector('#ds-ps-preview-toggle').addEventListener('click', function () {
       previewOpen = !previewOpen;
@@ -4957,6 +5083,7 @@
       excludedCommentIds = [];
       if (optsRef && optsRef.setPreviewPin) optsRef.setPreviewPin(null);
       drawerEl.querySelector('#ds-ps-custom').value = '';
+      if (dataInputEl) dataInputEl.value = '';
       renderGrid();
       renderSelectedPills();
       syncContext();

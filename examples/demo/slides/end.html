@@ -78,6 +78,22 @@
     line-height: 1.55;
     color: var(--muted-on-dark);
   }
+  .end-cta-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .end-cta-btn {
+    font-size: 21px;
+    padding: 15px 28px;
+    cursor: pointer;
+  }
+  .end-cta-note {
+    font-size: 19px;
+    color: var(--muted-on-dark);
+  }
 </style>
 
 <section data-layout="bleed" data-steps="0">
@@ -98,7 +114,7 @@
     </div>
 
     <div class="end-cards fu" data-s="0" style="--d: 180ms">
-      <div class="end-card">
+      <div class="end-card" data-tilt data-tilt-deg="6">
         <span class="end-ico" style="color:var(--ok)" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
         </span>
@@ -106,7 +122,7 @@
         <p>제목을 적고 마음에 드는 사진이나 색 링크로 나만의 분위기를 먼저 정해 보세요.</p>
       </div>
 
-      <div class="end-card">
+      <div class="end-card" data-tilt data-tilt-deg="6">
         <span class="end-ico" style="color:var(--accent-2)" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
         </span>
@@ -114,13 +130,20 @@
         <p>바꿀 곳에 핀을 찍고 [수정 지시 복사]에서 움직임을 골라 AI 채팅에 붙여넣으세요.</p>
       </div>
 
-      <div class="end-card">
+      <div class="end-card" data-tilt data-tilt-deg="6">
         <span class="end-ico" style="color:var(--warn)" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         </span>
         <strong style="color:var(--warn)">3. [HTML 저장]으로 파일 1개 완성</strong>
         <p>움직이는 그래프와 버튼이 그대로 살아있는 파일 하나로 어디서나 바로 발표하세요.</p>
       </div>
+    </div>
+
+    <div class="end-cta-row fu" data-s="0" style="--d: 260ms">
+      <button type="button" class="btn-roll end-cta-btn" data-confetti data-magnetic data-ripple>
+        <span class="btn-roll-win"><span class="btn-roll-track"><span>가이드 완주! 축하 효과 눌러보기</span><span>가이드 완주! 축하 효과 눌러보기</span></span></span>
+      </button>
+      <span class="end-cta-note">버튼을 누르면 축하 파티클이 터집니다</span>
     </div>
   </div>
 </section>
