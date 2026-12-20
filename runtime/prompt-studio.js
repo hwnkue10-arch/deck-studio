@@ -97,6 +97,31 @@
         '</div>',
       prompt: '현재 덱의 주제·산업·분위기에 맞춰 정형화된 네모 목차 대신 창의적인 시각 메타포(예: 신호·회로 노드, 상승 곡선 트랙, 노선도, 타임라인 레일, 분야 특화 아이콘 주행 트랙 등 주제에 가장 어울리는 형태를 자율 발상)로 목차와 전체 진행 트랙을 설계해줘. deck.json의 slides[].chapter를 흐름에 맞게 정리하고, 각 슬라이드에 runtime/engine.js 내장 data-progress-track="chapter"(또는 슬라이드 기준), [data-track-fill], [data-track-marker](주제 맞춤 SVG 마커), [data-track-stop="챕터명"]을 배치해 장표가 바뀔 때마다 마커가 이전 위치에서 현재 위치로 부드럽게 이동하며 클릭 점프도 동작하게 구성해줘.',
     },
+    {
+      id: 'deck-time-pacing',
+      category: 'deck',
+      title: '발표 시간 맞춤 장수 확장 · 압축',
+      tag: 'Time Pacing',
+      desc: '5분 요약본 압축 또는 20분 심층 확장 등 발표 시간에 맞춰 장수·대본 일괄 재설계',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-cut">' +
+        '  <div class="ps-ct-lines"><div></div><div></div><div></div><div></div></div>' +
+        '  <div class="ps-ct-cards"><div class="ps-bx"></div><div class="ps-bx"></div></div>' +
+        '</div>',
+      prompt: '목표 발표 시간(예: 5분 요약본 / 10분 표준 / 20분 심층)에 맞춰 전체 슬라이드 수와 밀도를 재설계해줘. deck.json presenter.timerMinutes를 갱신하고, 시간이 짧으면 핵심 결론 장표 중심으로 병합·압축(세부 근거는 노트로 이동), 길면 사례·근거·시각화 장표를 분할 확장해 장당 호흡을 맞춰줘.',
+    },
+    {
+      id: 'deck-audience-adapt',
+      category: 'deck',
+      title: '청중별 톤 · 수준 일괄 변환',
+      tag: 'Audience Fit',
+      desc: '경영진·투자자용(결론·ROI 중심) 또는 실무·기술용(구조·근거 중심)으로 전체 덱 전환',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-invert">' +
+        '  <div class="ps-iv-l"></div><div class="ps-iv-r"></div>' +
+        '</div>',
+      prompt: '대상 청중(경영진·임원·투자자 / 실무·기술 엔지니어 / 일반 비전공자)에 맞춰 전체 슬라이드의 용어 수준, 헤드라인 초점(ROI·의사결정 vs 구조·재현 근거), 강조 수치, 발표자 노트를 일관된 톤으로 일괄 전환해줘.',
+    },
   ];
 
   var INTENT_CATEGORIES = [
@@ -524,6 +549,31 @@
       prompt: '무난한 3열/4열 요약 카드 나열을 피하고, 과감한 디스플레이 타이포 대비·헤어라인 그리드·비대칭 여백·도면/차트 오버레이 등 스위스 에디토리얼 아트 디렉션으로 디자인 완성도와 창의성을 한 단계 끌어올려줘.',
     },
     {
+      id: 'intent-boost-legibility',
+      category: 'edit',
+      title: '원거리 가독성 · 폰트 상향',
+      tag: 'Legibility',
+      desc: '18px 미만 작은 글씨와 희미한 대비를 발표장 원거리용 크기·명도로 상향',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-legible">' +
+        '  <span class="lg-sm">Aa</span><span class="lg-ar">→</span><span class="lg-bg">Aa</span>' +
+        '</div>',
+      prompt: '발표장 뒷자리에서도 막힘없이 읽히도록 본문 20px~24px+, 라벨 18px+ 이상으로 폰트 크기를 상향하고 행간과 명도 대비(4.5:1+)를 보정해줘.',
+    },
+    {
+      id: 'intent-normalize-metrics',
+      category: 'edit',
+      title: '수치 · 단위 · 출처 통일',
+      tag: 'Metrics',
+      desc: '소수점 자릿수, %, ms 단위 표기와 고정폭 숫자(.num) · 출처 표기를 일관화',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-norm">' +
+        '  <div class="ps-nm-r"><i>12.4</i><span>%</span></div>' +
+        '  <div class="ps-nm-r"><i>08.2</i><span>%</span></div>' +
+        '</div>',
+      prompt: '장표 내 모든 수치에 .num 고정폭 클래스를 적용하고 소수점 자릿수·단위 표기·기준 시점과 하단 <p slot="source">를 일관되게 통일해줘.',
+    },
+    {
       id: 'intent-concrete-case',
       category: 'story',
       title: '구체 사례 · 시나리오 추가',
@@ -564,7 +614,6 @@
     { id: 'motion', label: '모션·지속연출' },
     { id: 'interactive', label: '인터랙션 도구' },
     { id: 'visual', label: '비주얼·컴포넌트' },
-    { id: 'polish', label: '편집·배색·보정' },
   ];
 
   var CATALOG = [
@@ -711,9 +760,9 @@
     },
     {
       id: 'sidebar-toc-layout',
-      category: 'layout',
+      category: 'toc',
       title: '좌측 목차 + 우측 본문',
-      tag: 'Layout',
+      tag: 'TOC Layout',
       desc: '왼쪽 좁은 목차/단계 레일로 현재 위치를 짚고 오른쪽 본문 전개',
       thumbHtml:
         '<div class="ps-scn ps-anim-sidebar">' +
@@ -1365,19 +1414,6 @@
         '  <div class="ps-cd-ln"></div><div class="ps-cd-ln"></div><div class="ps-cd-ln"></div>' +
         '</div>',
       prompt: '코드 스니펫 또는 실제 터미널/API 로그를 모노스페이스 다크 박스로 배치하고, 핵심이 되는 1~2줄만 강조 하이라이트와 설명 콜아웃을 붙여줘.',
-    },
-    {
-      id: 'image-callout',
-      category: 'diagram',
-      title: '이미지 위 핀 주석',
-      tag: 'Diagram',
-      desc: '캡처/사진 위 핵심 지점에 번호 핀과 지시선 배치',
-      thumbHtml:
-        '<div class="ps-scn ps-anim-callout">' +
-        '  <div class="ps-bx ps-co-img"></div>' +
-        '  <div class="ps-co-pin p1">1</div><div class="ps-co-pin p2">2</div>' +
-        '</div>',
-      prompt: '실제 화면 캡처/이미지 위에 번호가 매겨진 핀 마커와 지시선(Callout)을 올려 우측 설명 항목과 번호로 1:1 매칭해줘.',
     },
     {
       id: 'gantt-schedule',
@@ -2184,143 +2220,7 @@
       prompt: '발표의 마지막을 장식할 "오늘의 핵심 결론 3가지(Key Takeaways)"와 바로 이어질 후속 액션(Next Steps) 배너를 설득력 있게 배치해줘.',
     },
 
-    // 8. polish (8)
-    {
-      id: 'cut-text-visual',
-      category: 'polish',
-      title: '텍스트 줄이고 도식화',
-      tag: 'Polish',
-      desc: '긴 문장을 1/3로 압축하고 도형·수치 중심으로 재설계',
-      thumbHtml:
-        '<div class="ps-scn ps-anim-cut">' +
-        '  <div class="ps-ct-lines"><div></div><div></div><div></div><div></div></div>' +
-        '  <div class="ps-ct-cards"><div class="ps-bx"></div><div class="ps-bx"></div></div>' +
-        '</div>',
-      prompt: '현재 슬라이드의 긴 본문 텍스트를 대폭 줄여서 슬라이드에는 핵심 키워드·수치·도식만 남기고, 자세한 배경 설명은 <template class="slide-note">로 내려줘.',
-    },
-    {
-      id: 'fix-overflow',
-      category: 'polish',
-      title: '오버플로 · 여백 교정',
-      tag: 'Polish',
-      desc: '1920×1080 안전선(96px) 바깥 삐져나옴·텍스트 잘림 제거',
-      thumbHtml:
-        '<div class="ps-scn ps-anim-safe">' +
-        '  <div class="ps-sf-frame"></div><div class="ps-sf-box"></div>' +
-        '</div>',
-      prompt: '1920×1080 기준 안전 여백(96px, .safe 영역) 안에 모든 요소가 여유 있게 들어가도록 간격·폰트 크기·그리드 비율을 다듬고 잘림과 겹침을 제거해줘.',
-    },
-    {
-      id: 'sharpen-headline',
-      category: 'polish',
-      title: '헤드라인 1줄 결론화',
-      tag: 'Polish',
-      desc: '제목만 읽어도 결론이 보이게 다듬고 핵심어 1곳 강조',
-      thumbHtml:
-        '<div class="ps-scn ps-anim-head">' +
-        '  <div class="ps-hd-txt"></div><div class="ps-hd-em"></div>' +
-        '</div>',
-      prompt: '상단 <h1 slot="title">을 단순 주제명이 아니라 명확한 한 줄 결론 문장으로 다듬고, 가장 중요한 핵심어 한 곳만 <em>으로 강조해줘.',
-    },
-    {
-      id: 'visual-hierarchy',
-      category: 'polish',
-      title: '시각 위계 · 대비 강화',
-      tag: 'Polish',
-      desc: '중요한 요소는 크고 진하게, 보조 정보는 작고 차분하게 분리',
-      thumbHtml:
-        '<div class="ps-scn ps-anim-hier">' +
-        '  <div class="ps-hi-big"></div><div class="ps-hi-sm1"></div><div class="ps-hi-sm2"></div>' +
-        '</div>',
-      prompt: '모든 요소가 비슷한 크기로 평면적으로 보이지 않게 핵심 결론·주 수치는 크고 선명하게, 부가 설명·출처는 차분하게 눌러 시각 위계를 확실히 잡아줘.',
-    },
-    {
-      id: 'enrich-notes',
-      category: 'polish',
-      title: '발표 대본 · Q&A 보강',
-      tag: 'Notes',
-      desc: '본문과 이어지는 구어체 발표 대본 및 예상 질문 답변 작성',
-      thumbHtml:
-        '<div class="ps-scn ps-anim-notes">' +
-        '  <div class="ps-nt-top"></div><div class="ps-nt-sheet"><div class="ps-ln"></div><div class="ps-ln sm"></div></div>' +
-        '</div>',
-      prompt: '<template class="slide-note"> 안에 이 장표를 설명할 구어체 발표 대본("말할 것")과 청중이 물을 법한 세부 수치·근거("질문 대비")를 보강해줘.',
-    },
-    {
-      id: 'invert-slide-tone',
-      category: 'polish',
-      title: '다크 ↔ 라이트 반전 · 리듬 브레이크',
-      tag: 'Contrast',
-      desc: '밝은 장표 사이에서 다크 서피스(--surface-dark) 전환으로 시선 환기',
-      thumbHtml:
-        '<div class="ps-scn ps-anim-invert">' +
-        '  <div class="ps-iv-l"></div><div class="ps-iv-r"></div>' +
-        '</div>',
-      prompt: '앞뒤 밝은 장표 흐름 속에서 청중 집중도를 환기할 수 있도록 이 슬라이드(또는 핵심 패널)의 배경과 텍스트를 var(--surface-dark) · var(--ink-on-dark) 다크 톤(또는 반대로 라이트 톤)으로 대비 전환해줘. WCAG 대비 4.5:1 이상을 유지해줘.',
-    },
-    {
-      id: 'boost-legibility',
-      category: 'polish',
-      title: '원거리 가독성 · 폰트 상향',
-      tag: 'Polish',
-      desc: '18px 미만 작은 글씨와 희미한 대비를 발표용 크기로 상향',
-      thumbHtml:
-        '<div class="ps-scn ps-anim-legible">' +
-        '  <span class="lg-sm">Aa</span><span class="lg-ar">→</span><span class="lg-bg">Aa</span>' +
-        '</div>',
-      prompt: '발표장 뒷자리에서도 막힘없이 읽히도록 본문 20px~24px+, 라벨 18px+ 이상으로 폰트 크기를 상향하고 행간과 명도 대비(4.5:1+)를 보정해줘.',
-    },
-    {
-      id: 'normalize-metrics',
-      category: 'polish',
-      title: '수치 · 단위 · 출처 통일',
-      tag: 'Polish',
-      desc: '소수점 자릿수, %, ms 등 단위 표기와 고정폭 숫자(.num) 일관화',
-      thumbHtml:
-        '<div class="ps-scn ps-anim-norm">' +
-        '  <div class="ps-nm-r"><i>12.4</i><span>%</span></div>' +
-        '  <div class="ps-nm-r"><i>08.2</i><span>%</span></div>' +
-        '</div>',
-      prompt: '장표 내 모든 수치에 .num 고정폭 클래스를 적용하고 소수점 자릿수·단위 표기·기준 시점과 하단 <p slot="source">를 일관되게 통일해줘.',
-    },
-    {
-      id: 'semantic-4color',
-      category: 'polish',
-      title: '의미 4색 상태 배색',
-      tag: 'Semantic',
-      desc: '정상(--ok)·주의(--warn)·경고(--hot)·위험(--bad) 4색으로 상태 구분',
-      thumbHtml:
-        '<div class="ps-scn ps-anim-sem4">' +
-        '  <i class="s-ok"></i><i class="s-warn"></i><i class="s-hot"></i><i class="s-bad"></i>' +
-        '</div>',
-      prompt: '모든 카드를 같은 브랜드 색으로 칠하지 말고 정상(--ok)·주의(--warn)·경고(--hot)·오류/병목(--bad) 4가지 의미 색상을 배지와 경계선·차트에 반영해 상태를 즉각 판독하게 해줘.',
-    },
-    {
-      id: 'secondary-accent-split',
-      category: 'polish',
-      title: '60-30-10 보조 포인트 확장',
-      tag: 'Palette',
-      desc: '중립 60 · 서피스 30 · 포인트 10(+--accent-2) 배분으로 단색 편중 해소',
-      thumbHtml:
-        '<div class="ps-scn ps-anim-palette631">' +
-        '  <div class="p6"></div><div class="p3"></div><div class="p1"></div>' +
-        '</div>',
-      prompt: '단일 액센트 색만 쓰느라 단조로워지지 않도록 배경/중립 60% · 카드/패널 서피스(--surface) 30% · --accent 및 --accent-2 포인트 10% 비율로 색상 위계를 재분배해줘.',
-    },
-    {
-      id: 'chapter-color-coding',
-      category: 'polish',
-      title: '챕터별 서브 컬러 분화',
-      tag: 'Hue Shift',
-      desc: '도입·구조·구현·결과 등 챕터 맥락마다 상단 악센트 바·배지 온도감 변주',
-      thumbHtml:
-        '<div class="ps-scn ps-anim-fourcol">' +
-        '  <div class="ps-bx fc1"></div><div class="ps-bx fc2"></div><div class="ps-bx fc3"></div><div class="ps-bx fc4"></div>' +
-        '</div>',
-      prompt: '현재 슬라이드가 속한 챕터(배경/설계/검증/결론) 성격이 색감으로도 직관 구분되도록 헤더 구분선·배지·차트 강조색에 테마와 조화되는 서브 컬러 변주(var(--accent-2), var(--ok), var(--warn) 등)를 적용해줘.',
-    },
-
-    // 9. backdrop (8)
+    // 9. backdrop (9)
     {
       id: 'bg-mesh-gradient',
       category: 'backdrop',

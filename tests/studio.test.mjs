@@ -85,7 +85,8 @@ test('Studio Hub creates deck with 열기.bat, starts pooled dev server, and shu
     assert.ok(deckHtml.includes('intent-html-motion'));
     assert.ok(deckHtml.includes('intent-color-rhythm'));
     assert.ok(deckHtml.includes('flow-dash-loop'));
-    assert.ok(deckHtml.includes('semantic-4color'));
+    assert.ok(deckHtml.includes('deck-time-pacing'));
+    assert.ok(deckHtml.includes('deck-audience-adapt'));
     assert.ok(deckHtml.includes('fitRailThumbs'));
     assert.ok(deckHtml.includes('aspect-ratio:16/9'));
     assert.ok(deckHtml.includes('.flow-dash'));
@@ -347,6 +348,10 @@ test('Prompt Studio catalog has zero duplicate card IDs and removes redundant du
     'img-halftone',
     'ease-anticipation',
     'cursor-magnetic-ripple',
+    'deck-time-pacing',
+    'deck-audience-adapt',
+    'intent-boost-legibility',
+    'intent-normalize-metrics',
   ]) {
     assert.ok(seen.has(required), `Expected curated card should exist: ${required}`);
   }
@@ -357,9 +362,19 @@ test('Prompt Studio catalog has zero duplicate card IDs and removes redundant du
     'dark-rhythm-break',
     'intent-interactive-widget',
     'bg-starfield-particles',
+    'cut-text-visual',
+    'fix-overflow',
+    'sharpen-headline',
+    'image-callout',
   ]) {
     assert.equal(seen.has(removed), false, `Removed duplicate should not exist: ${removed}`);
   }
+  assert.equal(matches.some((m) => m[2] === 'polish'), false, 'Redundant polish category should be removed');
+  assert.equal(
+    matches.find((m) => m[1] === 'sidebar-toc-layout')?.[2],
+    'toc',
+    'sidebar-toc-layout should live under toc category'
+  );
 });
 
 test('Studio and Inspector runtime scripts contain zero Unicode pictorial emojis', () => {

@@ -163,6 +163,52 @@
   .detail-foot strong {
     color: var(--accent-2);
   }
+  .demo-ch-track {
+    position: absolute;
+    left: 96px;
+    right: 96px;
+    top: 1002px;
+    height: 16px;
+    z-index: 4;
+  }
+  .dct-rail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 3px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .dct-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--ok));
+  }
+  .dct-dot {
+    position: absolute;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--surface);
+    transform: translate(-50%, -50%);
+  }
+  .dct-mark {
+    top: 50%;
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    border: 2px solid var(--surface);
+    background: var(--accent-2);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent-2) 65%, transparent);
+    transform: translate(-50%, -50%) rotate(45deg);
+    pointer-events: none;
+  }
 </style>
 
 <section data-steps="2">
@@ -341,6 +387,14 @@
         <div class="detail-foot"><strong>팁:</strong> Z를 다시 누르거나 클릭하면 원래 크기로 돌아옵니다.</div>
       </article>
     </div>
+  </div>
+  <div class="demo-ch-track" data-progress-track="chapter" aria-label="챕터 진행 트랙">
+    <div class="dct-rail"><div class="dct-fill" data-track-fill></div></div>
+    <button type="button" class="dct-dot" style="left:0%" data-track-stop="시작" title="시작" aria-label="시작 챕터로 이동"></button>
+    <button type="button" class="dct-dot" style="left:33.33%" data-track-stop="디자인" title="디자인" aria-label="디자인 챕터로 이동"></button>
+    <button type="button" class="dct-dot" style="left:66.66%" data-track-stop="체험·점검" title="체험·점검" aria-label="체험·점검 챕터로 이동"></button>
+    <button type="button" class="dct-dot" style="left:100%" data-track-stop="발표·공유" title="발표·공유" aria-label="발표·공유 챕터로 이동"></button>
+    <span class="dct-mark" data-track-marker aria-hidden="true"></span>
   </div>
 </section>
 

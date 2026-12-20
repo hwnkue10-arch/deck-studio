@@ -245,10 +245,56 @@
     font-size: 18px;
     color: var(--muted);
   }
+  .demo-ch-track {
+    position: absolute;
+    left: 96px;
+    right: 96px;
+    top: 1002px;
+    height: 16px;
+    z-index: 4;
+  }
+  .dct-rail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 3px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .dct-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--ok));
+  }
+  .dct-dot {
+    position: absolute;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--surface);
+    transform: translate(-50%, -50%);
+  }
+  .dct-mark {
+    top: 50%;
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    border: 2px solid var(--surface);
+    background: var(--accent-2);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent-2) 65%, transparent);
+    transform: translate(-50%, -50%) rotate(45deg);
+    pointer-events: none;
+  }
 </style>
 
 <section data-steps="1">
-  <h1 slot="title"><em>206종 도감</em>과 <em>추천 조합</em>으로 원하는 연출을 바로 고르세요</h1>
+  <h1 slot="title"><em>210종 도감</em>과 <em>추천 조합</em>으로 원하는 연출을 바로 고르세요</h1>
   <p slot="source">[수정 지시 복사] · 4종 추천 조합 · CSV 수치 입력 · 테마·규칙 유지</p>
 
   <div class="safe ps-demo-wrap">
@@ -414,7 +460,7 @@
         <div class="kpi-sub">막대 · 선 · 도넛 · 히트맵</div>
       </div>
       <div class="kpi-box">
-        <div class="kpi-num num" style="color:var(--ok)" data-count="28">28</div>
+        <div class="kpi-num num" style="color:var(--ok)" data-count="27">27</div>
         <div class="kpi-label">구조 · 전략 도식</div>
         <div class="kpi-sub">흐름도 · SWOT · 타임라인</div>
       </div>
@@ -429,6 +475,14 @@
         <div class="kpi-sub">전후 비교 · 탭 · 확대 · 3D</div>
       </div>
     </div>
+  </div>
+  <div class="demo-ch-track" data-progress-track="chapter" aria-label="챕터 진행 트랙">
+    <div class="dct-rail"><div class="dct-fill" data-track-fill></div></div>
+    <button type="button" class="dct-dot" style="left:0%" data-track-stop="시작" title="시작" aria-label="시작 챕터로 이동"></button>
+    <button type="button" class="dct-dot" style="left:33.33%" data-track-stop="디자인" title="디자인" aria-label="디자인 챕터로 이동"></button>
+    <button type="button" class="dct-dot" style="left:66.66%" data-track-stop="체험·점검" title="체험·점검" aria-label="체험·점검 챕터로 이동"></button>
+    <button type="button" class="dct-dot" style="left:100%" data-track-stop="발표·공유" title="발표·공유" aria-label="발표·공유 챕터로 이동"></button>
+    <span class="dct-mark" data-track-marker aria-hidden="true"></span>
   </div>
 </section>
 
