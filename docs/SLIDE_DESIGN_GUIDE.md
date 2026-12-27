@@ -133,7 +133,12 @@ HTML 덱이 정적 PPT와 차별화되는 핵심 수단입니다. 장표당 **�
   - `data-tilt` / `data-spotlight`+`data-spot-card` (마우스 3D 틸트·스포트라이트)
   - `.ds-compare[data-compare="50"]` (`.ds-compare-before`, `.ds-compare-after`, `.ds-compare-handle`, `input.ds-compare-range` — 드래그 전후 비교)
   - `[data-tabs]` + `[data-tab-btn="key"]` / `[data-tab-panel="key"]` (클릭 탭 스위처)
+  - `data-progress-track`(`data-track-fill`/`data-track-marker`/`data-track-stop` — 장표 전환 연동 진행 트랙)
   - `data-scramble` (진입/클릭 텍스트 디코딩) · `data-ripple` / `data-magnetic` (클릭 물결·자석) · `data-lightbox` (클릭 확대 모달) · `data-confetti` (축하 파티클)
+- **헤더 스타일 4종 (`chrome.headerStyle` / `data-header-style`):** `band`(기본 네이비 바), `minimal`(투명+얇은 선 미니멀 잡지형), `floating`(둥근 유리 캡슐), `canvas`(상단 바 없는 자유 캔버스, `<h1 slot="title">` 생략 가능).
+- **슬라이드 전용 JS 자동 바인딩 (`slides/<slug>.js`):** HTML과 같은 이름의 `.js` 파일을 두고 `return { mount(sec, api) {}, onStep(sec, step, api) {}, unmount(sec) {} }`를 반환하면 `deck.json` `plugins[]` 등록 없이 자동 번들·마운트됩니다(`api.onCleanup(fn)`으로 리스너/타이머 정리, `api.isStill` 정적 대응).
+- **로컬 폰트 프리셋 번들러:** `node cli/deck.mjs fonts <pretendard|suit|paperlogy|pretendard-mono>`로 `.woff2`를 `assets/fonts/`에 내려받고 `deck.json` `fonts[]`에 자동 등록해 오프라인에서도 고품질 타이포를 유지합니다.
+- **2-Pass 시각 자가 비평 루프:** `validate` 통과 후 Playwright가 있으면 `capture --slide <id> --all-steps` PNG를 직접 눈으로 확인하고 여백·위계·대비·독창성을 1회 이상 폴리싱합니다.
 
 ### 4.3 눈이 편한 포커스 4종
 강조를 위해 빠른 깜빡임(`blink`)이나 과도한 블러를 쓰지 않고 아래 4가지 패턴 중 하나를 선택합니다.

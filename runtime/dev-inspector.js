@@ -193,6 +193,36 @@
     if (window.Deck && window.Deck.toggleNotes) window.Deck.toggleNotes();
   });
   addMoreItem('ds-more-validate', '문법·에셋 검사', function () { runValidate(); });
+  addMoreItem('ds-more-capture', '화면 캡처 (PNG)', function () {
+    var active = getActiveSlideInfo();
+    showToast('슬라이드 캡처 중...');
+    fetch('/__api/capture', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slide: active.slideId || null, allSteps: true }),
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (!res.ok) {
+          showToast(
+            res.data.playwrightMissing
+              ? 'Playwright 미설치: npm i -D playwright && npx playwright install chromium'
+              : res.data.error || '캡처 실패'
+          );
+          return;
+        }
+        var files = res.data.files || [];
+        if (files.length > 0) {
+          copyText(files.join('\n'));
+          showToast('캡처 완료 (' + files.length + '장) · 경로 복사됨');
+        } else {
+          showToast('캡처 완료 (이슈 ' + (res.data.totalIssues || 0) + '건)');
+        }
+      })
+      .catch(function () {
+        showToast('캡처 요청 실패');
+      });
+  });
   var moreOverflowBtn = addMoreItem('ds-more-overflow', '오버플로 표시 (O)', function () {
     overflowActive = !overflowActive;
     moreOverflowBtn.textContent = overflowActive ? '✓ 오버플로 표시 (O)' : '오버플로 표시 (O)';

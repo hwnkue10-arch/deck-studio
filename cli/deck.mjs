@@ -5,6 +5,7 @@ import { compileDeck } from './compiler.mjs';
 import { startServer } from './server.mjs';
 import { validateDeck } from './validator.mjs';
 import { captureDeck } from './capture.mjs';
+import { installFontPreset, listFontPresets } from './lib/fonts.mjs';
 import { startStudio } from './studio.mjs';
 import { openUrl } from './lib/open-browser.mjs';
 import { formatDiag } from './lib/diagnostics.mjs';
@@ -63,6 +64,7 @@ function printHelp() {
   build [--out <path>] [--external-assets]        validate 통과 후 오프라인 단일 HTML 번들 생성
   comments [resolve <id...>] [--slide <id>] [--all]
                                                   브라우저 코멘트 조회 또는 해결 처리
+  fonts [프리셋명]                                로컬 폰트 프리셋 목록 조회 또는 번들 설치
   upgrade --from <도구경로>                       덱의 cli/·runtime/만 지정 도구 버전으로 갱신
   help                                            도움말 출력`);
 }
@@ -328,6 +330,23 @@ async function runCapture(root, flags) {
   }
 }
 
+async function runFonts(root, args, _flags) {
+  const presetId = args[1];
+  if (!presetId) {
+    console.log('사용 가능한 로컬 폰트 프리셋:');
+    for (const p of listFontPresets()) {
+      console.log(`  - ${p.id.padEnd(16)} ${p.label} (${p.fileCount}개 파일)`);
+    }
+    console.log('설치: node cli/deck.mjs fonts <프리셋명> [--root <dir>]');
+    return;
+  }
+  const res = await installFontPreset(root, presetId);
+  console.log(`폰트 설치 완료: ${res.preset} (${res.installed.length}개 파일, ${formatBytes(res.totalBytes)})`);
+  for (const f of res.installed) {
+    console.log(`  - ${f.src} (${f.family} ${f.weight})`);
+  }
+}
+
 async function main() {
   const { _, flags } = parseArgs(process.argv.slice(2));
   if (flags.version) {
@@ -358,6 +377,8 @@ async function main() {
     runUpgrade(root, flags);
   } else if (cmd === 'comments') {
     runComments(root, _, flags);
+  } else if (cmd === 'fonts') {
+    await runFonts(root, _, flags);
   } else if (cmd === 'capture') {
     await runCapture(root, flags);
   } else {

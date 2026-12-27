@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VERSION } from '../version.mjs';
 import { sanitizeThemePatch } from './palette.mjs';
+import { VALID_HEADER_STYLES } from './manifest.mjs';
 import { stripBom } from './util.mjs';
 
 const TOOL_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -58,7 +59,10 @@ export function slugifyTitle(title, existingIds = new Set()) {
 /**
  * Initialize a new self-contained deck directory.
  */
-export function initDeck(targetDir, { force = false, title = null, visualLanguage = null, theme = null } = {}) {
+export function initDeck(
+  targetDir,
+  { force = false, title = null, visualLanguage = null, theme = null, headerStyle = null, artDirection = null } = {}
+) {
   const absTarget = path.resolve(targetDir);
   if (fs.existsSync(absTarget)) {
     const entries = fs.readdirSync(absTarget);
@@ -77,13 +81,23 @@ export function initDeck(targetDir, { force = false, title = null, visualLanguag
   // Copy templates
   fs.copyFileSync(path.join(TOOL_ROOT, 'templates', 'deck.json'), path.join(absTarget, 'deck.json'));
   const cleanTheme = theme ? sanitizeThemePatch(theme) : {};
-  if (title || visualLanguage || Object.keys(cleanTheme).length > 0) {
+  const hasHeaderStyle = headerStyle && VALID_HEADER_STYLES.has(String(headerStyle).trim());
+  const hasArtDir =
+    (typeof artDirection === 'string' && artDirection.trim()) ||
+    (artDirection && typeof artDirection === 'object' && !Array.isArray(artDirection) && Object.keys(artDirection).length > 0);
+  if (title || visualLanguage || Object.keys(cleanTheme).length > 0 || hasHeaderStyle || hasArtDir) {
     const deckJsonPath = path.join(absTarget, 'deck.json');
     const deck = readJson(deckJsonPath);
     if (title && String(title).trim()) deck.title = String(title).trim();
     deck.theme = { ...(deck.theme || {}), ...cleanTheme };
     if (visualLanguage && String(visualLanguage).trim()) {
       deck.theme.visualLanguage = String(visualLanguage).trim();
+    }
+    if (hasHeaderStyle) {
+      deck.chrome = { ...(deck.chrome || {}), headerStyle: String(headerStyle).trim() };
+    }
+    if (hasArtDir) {
+      deck.artDirection = typeof artDirection === 'string' ? artDirection.trim() : artDirection;
     }
     fs.writeFileSync(deckJsonPath, JSON.stringify(deck, null, 2) + '\n', 'utf8');
   }

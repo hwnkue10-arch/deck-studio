@@ -2,13 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { VERSION } from './version.mjs';
 import { formatDiag, makeDiag, makeLineIndex } from './lib/diagnostics.mjs';
-import { applyEdits, escapeAttr, escapeHtml, stripBom } from './lib/util.mjs';
+import { applyEdits, escapeAttr, escapeHtml, stripBom, toPosix } from './lib/util.mjs';
 import { iterateTags, parseAttrs, scanTopLevel } from './lib/html-scanner.mjs';
 import { scopeCss } from './lib/css-scoper.mjs';
 import { namespaceIds } from './lib/ids.mjs';
 import { applySlots } from './lib/slots.mjs';
 import { AssetRegistry, resolvePath, rewriteCssAssets, rewriteHtmlAssets } from './lib/assets.mjs';
-import { DEFAULT_FONT_STACK, loadManifest } from './lib/manifest.mjs';
+import { DEFAULT_FONT_STACK, VALID_HEADER_STYLES, loadManifest } from './lib/manifest.mjs';
 import { BUILTIN_VISUAL_THEMES, deriveExtendedTokens } from './lib/palette.mjs';
 
 const THEME_VAR_MAP = {
@@ -118,6 +118,7 @@ export async function compileDeck(root, { mode = 'dev', externalAssets = false }
   const fontFaceRules = [];
   const registeredPlugins = new Set();
   const pluginScripts = [];
+  const slideScriptTags = [];
 
   for (const pluginName of config.plugins || []) {
     const pName = String(pluginName ?? '').trim();
@@ -262,6 +263,7 @@ export async function compileDeck(root, { mode = 'dev', externalAssets = false }
     let layout = 'standard';
     let dataHeaderOff = false;
     let dataFooterOff = false;
+    let dataHeaderStyle = '';
     let eyebrow = slide.chapter;
     let steps = 0;
     let hasDataTransition = false;
@@ -286,6 +288,11 @@ export async function compileDeck(root, { mode = 'dev', externalAssets = false }
       }
       if (a.name === 'data-layout') layout = a.value.trim() || 'standard';
       else if (a.name === 'data-header' && a.value.trim() === 'off') dataHeaderOff = true;
+      else if (a.name === 'data-header-style') {
+        const hs = a.value.trim();
+        if (VALID_HEADER_STYLES.has(hs)) dataHeaderStyle = hs;
+        continue;
+      }
       else if (a.name === 'data-footer' && a.value.trim() === 'off') dataFooterOff = true;
       else if (a.name === 'data-eyebrow') eyebrow = a.value;
       else if (a.name === 'data-steps') steps = Math.max(0, parseInt(a.value, 10) || 0);
@@ -424,9 +431,11 @@ export async function compileDeck(root, { mode = 'dev', externalAssets = false }
     // Step 4: Slots (header/footer)
     const headerOn = Boolean(config.chrome.header) && !dataHeaderOff;
     const footerOn = Boolean(config.chrome.footer) && !dataFooterOff;
+    const effHeaderStyle = dataHeaderStyle || config.chrome.headerStyle || 'band';
     const slotRes = applySlots(inner, {
       layout,
       headerOn,
+      headerStyle: effHeaderStyle,
       footerOn,
       dataFooterOff,
       eyebrow,
@@ -443,6 +452,42 @@ export async function compileDeck(root, { mode = 'dev', externalAssets = false }
       warnings.push(makeDiag(w.code, 'warning', slide.file, 1, 1, w.message));
     }
     inner = slotRes.html;
+
+    if (layout !== 'bleed' && effHeaderStyle !== 'band') {
+      preservedAttrs.push(`data-header-style="${escapeAttr(effHeaderStyle)}"`);
+    }
+    if (slotRes.headerBare) {
+      preservedAttrs.push('data-header-bare="1"');
+    }
+
+    // Step 4.5: Co-located slide script (slides/<slug>.js)
+    const coScriptAbs = slide.absFile.replace(/\.html$/i, '.js');
+    if (coScriptAbs !== slide.absFile && fs.existsSync(coScriptAbs) && fs.statSync(coScriptAbs).isFile()) {
+      const coRel = toPosix(path.relative(root, coScriptAbs));
+      const rawJs = stripBom(fs.readFileSync(coScriptAbs, 'utf8'));
+      let syntaxOk = true;
+      try {
+        // Validate syntax without executing user code
+        new Function('slideId', 'section', rawJs);
+      } catch (err) {
+        syntaxOk = false;
+        slideErrors.push(
+          makeDiag('E14_SLIDE_SCRIPT_SYNTAX', 'error', coRel, 1, 1, `슬라이드 스크립트 구문 오류: ${err.message}`)
+        );
+      }
+      if (syntaxOk) {
+        preservedAttrs.push(`data-slide-script="${escapeAttr(slide.id)}"`);
+        const wrapped =
+          `(function(){\n` +
+          `var __id=${JSON.stringify(slide.id)};\n` +
+          `window.DeckSlideScripts=window.DeckSlideScripts||{};\n` +
+          `var __ret=(function(slideId){\n${escapeScriptContent(rawJs)}\n})(__id);\n` +
+          `if(__ret&&typeof __ret==='object'){window.DeckSlideScripts[__id]=__ret;}\n` +
+          `else if(!window.DeckSlideScripts[__id]&&window.DeckPlugins&&window.DeckPlugins[__id]){window.DeckSlideScripts[__id]=window.DeckPlugins[__id];}\n` +
+          `})();`;
+        slideScriptTags.push(wrapped);
+      }
+    }
 
     // Step 5: HTML asset rewriting
     const htmlLineIdx = makeLineIndex(inner);
@@ -490,6 +535,7 @@ export async function compileDeck(root, { mode = 'dev', externalAssets = false }
     slideMeta,
     notes,
     pluginScripts,
+    slideScriptTags,
     errors,
     warnings,
   });
@@ -523,6 +569,7 @@ function assembleDocument({
   slideMeta,
   notes,
   pluginScripts,
+  slideScriptTags,
   errors,
   warnings,
 }) {
@@ -595,6 +642,10 @@ function assembleDocument({
     pluginScripts && pluginScripts.length > 0
       ? pluginScripts.map((p) => `\n<script>${p}</script>`).join('')
       : '';
+  const coSlideScriptTags =
+    slideScriptTags && slideScriptTags.length > 0
+      ? slideScriptTags.map((s) => `\n<script>${s}</script>`).join('')
+      : '';
   const devClientScript = mode === 'dev' ? `\n<script>${devClientJs}</script>` : '';
   const promptStudioScript = mode === 'dev' ? `\n<script>${promptStudioJs}</script>` : '';
   const devInspectorScript = mode === 'dev' ? `\n<script>${devInspectorJs}</script>` : '';
@@ -614,7 +665,8 @@ function assembleDocument({
     `${assetMapScript}\n` +
     `<script>window.__DECK_META__=${safeJsonForScript(deckMeta)};</script>` +
     `${diagScript}` +
-    `${pluginScriptTags}\n` +
+    `${pluginScriptTags}` +
+    `${coSlideScriptTags}\n` +
     `<script>${engineJs}</script>` +
     `${devClientScript}` +
     `${promptStudioScript}` +

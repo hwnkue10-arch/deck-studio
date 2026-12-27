@@ -27,6 +27,7 @@ export function applySlots(
   {
     layout = 'standard',
     headerOn = true,
+    headerStyle = 'band',
     footerOn = true,
     dataFooterOff = false,
     eyebrow = '',
@@ -39,6 +40,7 @@ export function applySlots(
 ) {
   const errors = [];
   const warnings = [];
+  let headerBare = false;
   const pageNumberTpl = chrome.pageNumber || '{no} / {total}';
   const pgText = String(pageNumberTpl)
     .replace(/\{no\}/g, String(no))
@@ -88,19 +90,35 @@ export function applySlots(
   let suffix = '';
 
   if (headerOn) {
+    const effStyle =
+      headerStyle === 'minimal' || headerStyle === 'floating' || headerStyle === 'canvas'
+        ? headerStyle
+        : 'band';
+    const logoHtml = chrome.logo
+      ? `<img class="deck-logo" src="${escapeAttr(chrome.logo)}" alt="">`
+      : '';
+    const chaptersHtml = chrome.logo ? '' : buildChapterNavHtml(chapters, activeChapter);
+
     if (!titleSlot) {
-      errors.push({
-        code: 'E07_MISSING_TITLE',
-        offset: 0,
-        message: 'standard 레이아웃 슬라이드에는 <h1 slot="title">가 필요합니다.',
-      });
+      if (effStyle === 'canvas') {
+        headerBare = true;
+        if (chaptersHtml || logoHtml) {
+          prefix =
+            `<header class="deck-header deck-header--canvas-bare">` +
+            `<div class="deck-header-top">${chaptersHtml}${logoHtml}</div>` +
+            `</header>\n`;
+        }
+      } else {
+        errors.push({
+          code: 'E07_MISSING_TITLE',
+          offset: 0,
+          message: 'standard 레이아웃 슬라이드에는 <h1 slot="title">가 필요합니다.',
+        });
+      }
     } else {
-      const logoHtml = chrome.logo
-        ? `<img class="deck-logo" src="${escapeAttr(chrome.logo)}" alt="">`
-        : '';
-      const chaptersHtml = chrome.logo ? '' : buildChapterNavHtml(chapters, activeChapter);
+      const modCls = effStyle === 'band' ? '' : ` deck-header--${effStyle}`;
       prefix =
-        `<header class="deck-header">` +
+        `<header class="deck-header${modCls}">` +
         `<div class="deck-header-top">` +
         `<div class="eyebrow"><span class="eyebrow-bar wl" data-s="0"></span><span>${escapeHtml(eyebrow)}</span></div>` +
         `${chaptersHtml}` +
@@ -138,6 +156,7 @@ export function applySlots(
 
   return {
     html: prefix + bodyHtml + suffix,
+    headerBare,
     errors,
     warnings,
   };

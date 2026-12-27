@@ -4,6 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileDeck } from './compiler.mjs';
 import { validateDeck } from './validator.mjs';
+import { captureDeck } from './capture.mjs';
+import { installFontPreset, listFontPresets } from './lib/fonts.mjs';
 import { formatDiag } from './lib/diagnostics.mjs';
 import { getMime } from './lib/assets.mjs';
 import { addComment, deleteComment, loadComments, updateComment, updateCommentStatus } from './lib/comments.mjs';
@@ -13,13 +15,13 @@ import { openFolder } from './lib/open-browser.mjs';
 import { escapeHtml, stripBom, toPosix } from './lib/util.mjs';
 import { VERSION } from './version.mjs';
 
-function readJsonBody(req) {
+function readJsonBody(req, maxBytes = 1048576) {
   return new Promise((resolve, reject) => {
     let raw = '';
     req.setEncoding('utf8');
     req.on('data', (chunk) => {
       raw += chunk;
-      if (raw.length > 1048576) {
+      if (raw.length > maxBytes) {
         reject(new Error('요청 본문이 너무 큽니다.'));
       }
     });
@@ -102,12 +104,48 @@ function collectPollSnapshot(root) {
 export async function startServer({ root, port = 3000, poll = null, hubUrl = null } = {}) {
   const absRoot = path.resolve(root);
   const assetsDir = path.resolve(absRoot, 'assets');
+  const refsDir = path.resolve(absRoot, '.deck', 'refs');
+
+  function listRefs() {
+    if (!fs.existsSync(refsDir)) return [];
+    const out = [];
+    for (const ent of fs.readdirSync(refsDir, { withFileTypes: true })) {
+      if (!ent.isFile()) continue;
+      const ext = path.extname(ent.name).toLowerCase();
+      if (!['.png', '.jpg', '.jpeg', '.webp'].includes(ext)) continue;
+      const st = fs.statSync(path.join(refsDir, ent.name));
+      out.push({
+        name: ent.name,
+        relPath: `.deck/refs/${ent.name}`,
+        url: `/.deck/refs/${encodeURIComponent(ent.name)}`,
+        bytes: st.size,
+      });
+    }
+    out.sort((a, b) => a.name.localeCompare(b.name));
+    return out;
+  }
 
   function injectStudioContext(html) {
-    const payload = JSON.stringify({ hubUrl: hubUrl || null, root: toPosix(absRoot) }).replace(
-      /<\/script/gi,
-      '<\\/script'
-    );
+    let headerStyle = 'band';
+    let artDirection = null;
+    let hasFonts = false;
+    try {
+      const m = loadManifest(absRoot);
+      if (m && m.config) {
+        headerStyle = m.config.chrome?.headerStyle || 'band';
+        artDirection = m.config.artDirection || null;
+        hasFonts = Array.isArray(m.config.fonts) && m.config.fonts.length > 0;
+      }
+    } catch {
+      // ignore
+    }
+    const payload = JSON.stringify({
+      hubUrl: hubUrl || null,
+      root: toPosix(absRoot),
+      headerStyle,
+      artDirection,
+      hasFonts,
+    }).replace(/<\/script/gi, '<\\/script');
     const tag = `<script>window.__DECK_STUDIO__=${payload};</script>`;
     if (html.includes('</head>')) {
       return html.replace('</head>', `${tag}\n</head>`);
@@ -618,6 +656,184 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
           'Cache-Control': 'no-store',
         });
         res.end(JSON.stringify({ ok: true, path: toPosix(targetDir) }));
+        return;
+      }
+
+      if (pathname === '/__api/refs') {
+        if (req.method === 'GET') {
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify({ refs: listRefs() }));
+          return;
+        }
+        if (req.method === 'POST') {
+          let body;
+          try {
+            body = await readJsonBody(req, 12 * 1024 * 1024);
+          } catch (err) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: err.message }));
+            return;
+          }
+          const dataUrl = String(body.dataUrl || '');
+          const match = dataUrl.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=\s]+)$/);
+          if (!match) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: 'PNG/JPEG/WebP 이미지 데이터만 업로드할 수 있습니다.' }));
+            return;
+          }
+          const mime = match[1];
+          const ext = mime === 'image/png' ? '.png' : mime === 'image/webp' ? '.webp' : '.jpg';
+          const buf = Buffer.from(match[2].replace(/\s+/g, ''), 'base64');
+          if (buf.length === 0 || buf.length > 8 * 1024 * 1024) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: '이미지 크기는 8MB 이하이어야 합니다.' }));
+            return;
+          }
+          const rawName = String(body.name || 'ref').replace(/\.[^.]+$/, '');
+          const slug = rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28) || 'ref';
+          const filename = `ref-${Date.now()}-${slug}${ext}`;
+          fs.mkdirSync(refsDir, { recursive: true });
+          fs.writeFileSync(path.join(refsDir, filename), buf);
+          const item = {
+            name: filename,
+            relPath: `.deck/refs/${filename}`,
+            url: `/.deck/refs/${encodeURIComponent(filename)}`,
+            bytes: buf.length,
+          };
+          res.writeHead(201, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify({ ok: true, ref: item, refs: listRefs() }));
+          return;
+        }
+        if (req.method === 'DELETE') {
+          let body;
+          try {
+            body = await readJsonBody(req);
+          } catch (err) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: err.message }));
+            return;
+          }
+          const base = path.basename(String(body.name || ''));
+          if (!base || base !== String(body.name || '')) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: '유효하지 않은 파일명입니다.' }));
+            return;
+          }
+          const target = path.resolve(refsDir, base);
+          if (!target.startsWith(refsDir + path.sep) || !fs.existsSync(target)) {
+            res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: '참고 이미지를 찾을 수 없습니다.' }));
+            return;
+          }
+          fs.unlinkSync(target);
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify({ ok: true, refs: listRefs() }));
+          return;
+        }
+        res.writeHead(405);
+        res.end('Method Not Allowed');
+        return;
+      }
+
+      if (pathname === '/__api/capture' && req.method === 'POST') {
+        let body = {};
+        try {
+          body = await readJsonBody(req);
+        } catch {
+          body = {};
+        }
+        try {
+          const slide = typeof body.slide === 'string' && body.slide.trim() ? body.slide.trim() : null;
+          const resCap = await captureDeck(absRoot, {
+            slide,
+            all: !slide,
+            allSteps: body.allSteps !== false,
+          });
+          const files = (resCap.results || []).flatMap((r) => (r.screenshots || []).map((s) => toPosix(path.relative(absRoot, s.file))));
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify({ ok: true, files, totalIssues: resCap.totalIssues || 0, results: resCap.results || [] }));
+        } catch (err) {
+          const isPw = /playwright/i.test(err.message || '');
+          res.writeHead(isPw ? 501 : 500, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(
+            JSON.stringify({
+              ok: false,
+              playwrightMissing: isPw,
+              error: err.message || '캡처 실패',
+            })
+          );
+        }
+        return;
+      }
+
+      if (pathname === '/__api/fonts' && req.method === 'GET') {
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+        res.end(JSON.stringify({ presets: listFontPresets() }));
+        return;
+      }
+
+      if (pathname === '/__api/fonts/install' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        try {
+          const installed = await installFontPreset(absRoot, String(body.preset || '').trim());
+          dirty = true;
+          broadcastReload(['deck.json']);
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify({ ok: true, ...installed }));
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: false, error: err.message }));
+        }
+        return;
+      }
+
+      if (pathname.startsWith('/.deck/refs/')) {
+        let decoded;
+        try {
+          decoded = decodeURIComponent(pathname.slice('/.deck/refs/'.length));
+        } catch {
+          res.writeHead(400);
+          res.end('Bad Request');
+          return;
+        }
+        const resolved = path.resolve(refsDir, path.basename(decoded));
+        if (!resolved.startsWith(refsDir + path.sep) || decoded.includes('/') || decoded.includes('\\')) {
+          res.writeHead(403);
+          res.end('Forbidden');
+          return;
+        }
+        if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+          res.writeHead(404);
+          res.end('Not Found');
+          return;
+        }
+        const ext = path.extname(resolved).toLowerCase();
+        res.writeHead(200, {
+          'Content-Type': getMime(ext),
+          'Cache-Control': 'no-store',
+        });
+        fs.createReadStream(resolved).pipe(res);
         return;
       }
 

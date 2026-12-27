@@ -2814,6 +2814,8 @@
   var favoriteIds = loadFavorites();
   var previewOpen = false;
   var dataOpen = false;
+  var creativeMode = false;
+  var attachedRefs = [];
   var pickedElementSpec = null;
   var pinTarget = null;
   var editingComment = null;
@@ -2940,6 +2942,17 @@
       '#ds-ps-data{width:100%;resize:vertical;min-height:48px;max-height:110px;background:#0F172A;color:#E0F2FE;border:1px solid #0284C7;border-radius:7px;padding:6px 9px;font-size:11px;font-family:ui-monospace,Consolas,monospace;outline:none;box-sizing:border-box;}',
       '#ds-ps-data-toggle{background:#1E293B;color:#7DD3FC;border:1px solid #334155;border-radius:7px;padding:7px 8px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;}',
       '#ds-ps-data-toggle.active{background:#0F2942;border-color:#38BDF8;color:#FFFFFF;}',
+      '#ds-ps-creative-btn{display:inline-flex;align-items:center;gap:4px;background:#1E293B;color:#C4B5FD;border:1px solid #4C1D95;border-radius:7px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;}',
+      '#ds-ps-creative-btn:hover,#ds-ps-creative-btn.on{background:#3B0764;border-color:#A78BFA;color:#F5F3FF;box-shadow:0 0 10px rgba(167,139,250,0.35);}',
+      '#ds-ps-ref-btn{background:#1E293B;color:#E2E8F0;border:1px solid #334155;border-radius:7px;padding:7px 8px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;}',
+      '#ds-ps-ref-btn:hover{border-color:#38BDF8;color:#F8FAFC;}',
+      '#ds-ps-refs-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}',
+      '#ds-ps-refs-bar:empty{display:none;}',
+      '.ps-ref-chip{position:relative;display:inline-flex;align-items:center;gap:4px;background:#0F172A;border:1px solid #334155;border-radius:6px;padding:2px 6px 2px 2px;font-size:10px;color:#CBD5E1;max-width:150px;}',
+      '.ps-ref-chip img{width:28px;height:20px;object-fit:cover;border-radius:4px;flex-shrink:0;}',
+      '.ps-ref-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      '.ps-ref-chip button{background:none;border:none;color:#94A3B8;cursor:pointer;padding:0 2px;font-size:12px;line-height:1;}',
+      '.ps-ref-chip button:hover{color:#F87171;}',
       '#ds-ps-copy-cmt-cmd{background:#0284C7;color:#FFFFFF;border:1px solid #38BDF8;border-radius:6px;padding:3px 9px;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;}',
       '#ds-ps-copy-cmt-cmd:hover{background:#0EA5E9;}',
       '#ds-ps-preview-box{display:none;margin:0;max-height:110px;overflow-y:auto;background:#09101E;border:1px solid #334155;border-radius:7px;padding:7px 9px;font-size:11px;line-height:1.45;color:#CBD5E1;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;}',
@@ -4773,6 +4786,21 @@
     });
     scopeRow.appendChild(scopeBar);
 
+    var creativeBtn = document.createElement('button');
+    creativeBtn.type = 'button';
+    creativeBtn.id = 'ds-ps-creative-btn';
+    creativeBtn.className = creativeMode ? 'on' : '';
+    creativeBtn.title = '자유 창작 모드: 카드 틀에서 벗어나 헤더 스타일·slides/<slug>.js·2-Pass 시각 자가 비평 허용';
+    creativeBtn.textContent = creativeMode ? '자유 창작 ON' : '자유 창작';
+    creativeBtn.addEventListener('click', function () {
+      creativeMode = !creativeMode;
+      if (creativeMode && optsRef.showToast) {
+        optsRef.showToast('자유 창작 모드 ON — 창의적 레이아웃 + slides/*.js + 2-Pass 시각 점검 포함');
+      }
+      syncContext();
+    });
+    scopeRow.appendChild(creativeBtn);
+
     if (optsRef.setCommentMode) {
       var pinBtn = document.createElement('button');
       pinBtn.type = 'button';
@@ -4993,8 +5021,9 @@
     var hasData = Boolean(dataText);
     var hasComments = activeComments.length > 0;
     var hasPicked = Boolean(activeSpec);
+    var hasRefs = attachedRefs.length > 0;
 
-    if (!hasSelected && !hasCustom && !hasData && !hasPicked && !hasComments) {
+    if (!hasSelected && !hasCustom && !hasData && !hasPicked && !hasComments && !hasRefs && !creativeMode) {
       lines.push('');
       lines.push(
         activeScope === 'deck'
@@ -5002,6 +5031,42 @@
           : '위 지정 페이지(파일)만 수정해 주세요: '
       );
       return { text: lines.join('\n'), count: 0 };
+    }
+
+    var artDir = optsRef && optsRef.studioCtx ? optsRef.studioCtx.artDirection : null;
+    if (artDir) {
+      lines.push('');
+      lines.push('[덱 아트 디렉션 기준]');
+      if (typeof artDir === 'string') {
+        lines.push(artDir);
+      } else {
+        if (artDir.persona) lines.push('- 페르소나/톤: ' + artDir.persona);
+        if (artDir.visualMetaphor) lines.push('- 핵심 시각 메타포: ' + artDir.visualMetaphor);
+        if (artDir.motionTempo) lines.push('- 모션 리듬: ' + artDir.motionTempo);
+        if (artDir.avoid) lines.push('- 피할 요소: ' + artDir.avoid);
+      }
+    }
+
+    if (creativeMode) {
+      lines.push('');
+      lines.push('[자유 창작 모드 — Creative Director Brief]');
+      lines.push(
+        '정형화된 카드 나열과 획일적 템플릿 틀에서 벗어나, 최고 수준의 아트 디렉터 관점으로 이 주제를 가장 인상적으로 보여줄 독창적인 HTML 전용 연출·레이아웃·모션을 직접 발명해 주세요.'
+      );
+      lines.push(
+        '- 헤더 스타일 자유 전환 허용: <section data-header-style="band|minimal|floating|canvas"> 또는 data-layout="bleed"를 장표 성격에 맞게 자유롭게 선택하세요(canvas는 <h1 slot="title"> 생략 가능).'
+      );
+      lines.push(
+        '- 슬라이드 전용 JS 자동 바인딩 허용: HTML 옆에 slides/<slug>.js(return { mount(sec, api) {}, onStep(sec, step, api) {}, unmount(sec) {} })를 두면 deck.json plugins[] 등록 없이 자동 번들·실행됩니다. Canvas 물리/파티클/제너레이티브 그래픽·고급 인터랙션에 적극 활용하세요(리스너/타이머/RAF는 api.onCleanup(fn)에 등록, api.isStill 시 정적 최종 프레임 렌더).'
+      );
+    }
+
+    if (hasRefs) {
+      lines.push('');
+      lines.push('[참고 무드보드 이미지 — read_file로 직접 열어 시각 톤·레이아웃 리듬·여백 감각을 재해석하세요]');
+      attachedRefs.forEach(function (ref) {
+        lines.push('- ' + ref.relPath);
+      });
     }
 
     if (hasPicked) {
@@ -5091,9 +5156,17 @@
       );
     }
 
+    if (creativeMode) {
+      lines.push('');
+      lines.push('[2-Pass 시각 자가 비평 루프 — API 키 없이 최고 퀄리티 마감]');
+      lines.push(
+        '1차 작성 후 node cli/deck.mjs validate로 오류 0건을 통과하면, Playwright가 설치된 환경에서는 node cli/deck.mjs capture --slide <대상id> --all-steps를 실행하고 생성된 .deck-cache/captures/<id>-step*.png를 read_file로 직접 눈으로 확인하세요. 여백 균형·타이포 위계·대비·독창성(정적 PPT 같지 않은지)을 시니어 디자이너 눈으로 비평하고 1회 이상 폴리싱 후 다시 검증하세요.'
+      );
+    }
+
     lines.push('');
     lines.push(
-      '공통 기준: deck.json 테마 CSS 변수(--canvas, --surface, --surface-dark, --ink, --accent, --ok, --warn, --hot)를 유지하고, 배경·타이포·이징 효과는 runtime/base.css(.bg-mesh, .bg-aurora, .bg-beams, .txt-mask, .txt-highlight, .txt-flap, --ease-spring 등), 인터랙션은 runtime/engine.js 내장 속성(data-tilt, data-spotlight, data-compare, data-tabs, data-scramble, data-ripple, data-lightbox, data-confetti)과 SVG 모션(.dr, .cm-loop, .flow-dash, data-count)을 우선 활용하세요. SVG 수치 라벨(.svg-label) 가림 방지와 ?still/인쇄 시 가독성 유지 후 validate로 오류 0건을 확인해 주세요.'
+      '공통 기준: deck.json 테마 CSS 변수(--canvas, --surface, --surface-dark, --ink, --accent, --ok, --warn, --hot)를 유지하고, 헤더 스타일(data-header-style="band|minimal|floating|canvas"), 배경·타이포·이징(runtime/base.css), 선언형 인터랙션(runtime/engine.js: data-tilt, data-spotlight, data-compare, data-tabs, data-progress-track, data-scramble, data-ripple, data-lightbox, data-confetti), 고급 Canvas/인터랙션용 slides/<slug>.js(return { mount(sec, api) {}, onStep, unmount })를 목적에 맞게 활용하세요. SVG 수치 라벨(.svg-label) 가림 방지와 ?still/인쇄 가독성 유지 후 validate로 오류 0건을 확인해 주세요.'
     );
     return { text: lines.join('\n'), count: selectedIds.length };
   }
@@ -5122,12 +5195,15 @@
       '<div id="ds-ps-grid"></div>' +
       '<div class="ps-foot">' +
       '  <div id="ds-ps-selected"></div>' +
+      '  <div id="ds-ps-refs-bar"></div>' +
+      '  <input id="ds-ps-ref-file" type="file" accept="image/png,image/jpeg,image/webp" style="display:none;" />' +
       '  <div id="ds-ps-data-wrap"><textarea id="ds-ps-data" rows="2" placeholder="차트/표에 넣을 실제 수치나 CSV/표 데이터를 붙여넣으세요... (예: 1분기 120, 2분기 185, 3분기 240)"></textarea></div>' +
-      '  <textarea id="ds-ps-custom" rows="1" placeholder="여기에 없는 표현·내용 변경·주제/초안 요청을 자유롭게 적으세요..."></textarea>' +
+      '  <textarea id="ds-ps-custom" rows="1" placeholder="여기에 없는 표현·내용 변경·주제/초안 요청을 자유롭게 적으세요... (이미지 Ctrl+V 붙여넣기 가능)"></textarea>' +
       '  <pre id="ds-ps-preview-box"></pre>' +
       '  <div class="ps-foot-btns">' +
       '    <button type="button" id="ds-ps-save-pin" style="display:none;"></button>' +
       '    <button type="button" id="ds-ps-copy">지시문 복사</button>' +
+      '    <button type="button" id="ds-ps-ref-btn" title="무드보드·레퍼런스 이미지 첨부 (+Ctrl+V)">+ 참고</button>' +
       '    <button type="button" id="ds-ps-data-toggle" title="실제 차트/표 수치 붙여넣기">+ 수치</button>' +
       '    <button type="button" id="ds-ps-preview-toggle">미리보기</button>' +
       '    <button type="button" id="ds-ps-clear">초기화</button>' +
@@ -5156,7 +5232,116 @@
       renderGrid();
     });
 
-    drawerEl.querySelector('#ds-ps-custom').addEventListener('input', updatePreview);
+    var customInputEl = drawerEl.querySelector('#ds-ps-custom');
+    customInputEl.addEventListener('input', updatePreview);
+
+    function renderRefsBar() {
+      var bar = drawerEl.querySelector('#ds-ps-refs-bar');
+      if (!bar) return;
+      bar.innerHTML = '';
+      attachedRefs.forEach(function (ref) {
+        var chip = document.createElement('span');
+        chip.className = 'ps-ref-chip';
+        chip.title = ref.relPath;
+        var img = document.createElement('img');
+        img.src = ref.url;
+        img.alt = ref.name;
+        var lbl = document.createElement('span');
+        lbl.textContent = ref.name;
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '×';
+        del.title = '참고 이미지 삭제';
+        del.addEventListener('click', function () {
+          fetch('/__api/refs', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: ref.name }),
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              if (d && Array.isArray(d.refs)) attachedRefs = d.refs;
+              renderRefsBar();
+              updatePreview();
+            })
+            .catch(function () {});
+        });
+        chip.appendChild(img);
+        chip.appendChild(lbl);
+        chip.appendChild(del);
+        bar.appendChild(chip);
+      });
+    }
+
+    function fetchRefs() {
+      fetch('/__api/refs')
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && Array.isArray(d.refs)) {
+            attachedRefs = d.refs;
+            renderRefsBar();
+            updatePreview();
+          }
+        })
+        .catch(function () {});
+    }
+
+    function uploadRefFile(file) {
+      if (!file) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+        if (optsRef && optsRef.showToast) optsRef.showToast('PNG / JPEG / WebP 이미지만 첨부할 수 있습니다.');
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        fetch('/__api/refs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: file.name || 'ref.png', dataUrl: reader.result }),
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              if (optsRef && optsRef.showToast) optsRef.showToast(res.data.error || '참고 이미지 업로드 실패');
+              return;
+            }
+            if (Array.isArray(res.data.refs)) attachedRefs = res.data.refs;
+            renderRefsBar();
+            updatePreview();
+            if (optsRef && optsRef.showToast) optsRef.showToast('참고 이미지 첨부됨 (.deck/refs)');
+          })
+          .catch(function () {
+            if (optsRef && optsRef.showToast) optsRef.showToast('참고 이미지 업로드 실패');
+          });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    var refBtnEl = drawerEl.querySelector('#ds-ps-ref-btn');
+    var refFileEl = drawerEl.querySelector('#ds-ps-ref-file');
+    if (refBtnEl && refFileEl) {
+      refBtnEl.addEventListener('click', function () {
+        refFileEl.value = '';
+        refFileEl.click();
+      });
+      refFileEl.addEventListener('change', function () {
+        if (refFileEl.files && refFileEl.files[0]) {
+          uploadRefFile(refFileEl.files[0]);
+        }
+      });
+    }
+    customInputEl.addEventListener('paste', function (e) {
+      var items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].type && /^image\/(png|jpeg|webp)$/.test(items[i].type)) {
+          var imgFile = items[i].getAsFile();
+          if (imgFile) uploadRefFile(imgFile);
+          break;
+        }
+      }
+    });
+    fetchRefs();
 
     var dataToggleBtn = drawerEl.querySelector('#ds-ps-data-toggle');
     var dataWrapEl = drawerEl.querySelector('#ds-ps-data-wrap');
@@ -5282,6 +5467,7 @@
       if (optsRef && optsRef.setPreviewPin) optsRef.setPreviewPin(null);
       drawerEl.querySelector('#ds-ps-custom').value = '';
       if (dataInputEl) dataInputEl.value = '';
+      creativeMode = false;
       renderGrid();
       renderSelectedPills();
       syncContext();

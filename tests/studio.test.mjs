@@ -421,6 +421,12 @@ test('Engine native declarative widgets and Studio UX helpers are wired', () => 
   assert.ok(studioSrc.includes('ds-ps-recipes'));
   assert.ok(studioSrc.includes('ds-ps-data'));
   assert.ok(studioSrc.includes('ds-ps-copy-cmt-cmd'));
+  assert.ok(studioSrc.includes('ds-ps-creative-btn'));
+  assert.ok(studioSrc.includes('ds-ps-ref-btn'));
+  assert.ok(engineSrc.includes('DeckSlideScripts'));
+  assert.ok(baseCssSrc.includes('.deck-header--minimal'));
+  assert.ok(baseCssSrc.includes('.deck-header--floating'));
+  assert.ok(baseCssSrc.includes('.deck-header--canvas'));
   assert.ok(studioSrc.includes('플러그인 예외 허용'));
   assert.ok(studioSrc.includes('deck-thematic-toc-track'));
   assert.ok(studioSrc.includes('intent-creative-toc'));

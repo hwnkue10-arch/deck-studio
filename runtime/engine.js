@@ -702,39 +702,91 @@
   }
 
   var mountedPlugin = null;
+  var mountedSlideScript = null;
+
+  function makeSlideScriptApi(cleanups) {
+    return {
+      deck: window.Deck,
+      isStill: isStill,
+      reducedMotion: reducedMotion,
+      onCleanup: function (fn) {
+        if (typeof fn === 'function') cleanups.push(fn);
+      },
+    };
+  }
 
   function unmountActivePlugin() {
-    if (!mountedPlugin) return;
-    try {
-      if (typeof mountedPlugin.plugin.unmount === 'function') {
-        mountedPlugin.plugin.unmount(mountedPlugin.sec);
+    if (mountedPlugin) {
+      try {
+        if (typeof mountedPlugin.plugin.unmount === 'function') {
+          mountedPlugin.plugin.unmount(mountedPlugin.sec);
+        }
+      } catch (_) {}
+      mountedPlugin = null;
+    }
+    if (mountedSlideScript) {
+      try {
+        if (typeof mountedSlideScript.script.unmount === 'function') {
+          mountedSlideScript.script.unmount(mountedSlideScript.sec);
+        }
+      } catch (_) {}
+      var list = mountedSlideScript.cleanups || [];
+      for (var i = 0; i < list.length; i++) {
+        try {
+          list[i]();
+        } catch (_) {}
       }
-    } catch (_) {}
-    mountedPlugin = null;
+      mountedSlideScript = null;
+    }
   }
 
   function mountPluginIfNeeded(sec) {
     if (!sec) return;
     var name = sec.getAttribute('data-plugin');
-    if (!name) return;
-    var reg = window.DeckPlugins;
-    var plugin = reg && reg[name];
-    if (!plugin) return;
-    mountedPlugin = { sec: sec, name: name, plugin: plugin };
-    try {
-      if (typeof plugin.mount === 'function') {
-        plugin.mount(sec, window.Deck);
+    if (name) {
+      var reg = window.DeckPlugins;
+      var plugin = reg && reg[name];
+      if (plugin) {
+        mountedPlugin = { sec: sec, name: name, plugin: plugin };
+        try {
+          if (typeof plugin.mount === 'function') {
+            plugin.mount(sec, window.Deck);
+          }
+        } catch (_) {}
       }
-    } catch (_) {}
+    }
+    var sName = sec.getAttribute('data-slide-script');
+    if (sName) {
+      var sReg = window.DeckSlideScripts;
+      var script = sReg && sReg[sName];
+      if (script) {
+        var cleanups = [];
+        var api = makeSlideScriptApi(cleanups);
+        mountedSlideScript = { sec: sec, name: sName, script: script, api: api, cleanups: cleanups };
+        try {
+          if (typeof script.mount === 'function') {
+            script.mount(sec, api);
+          }
+        } catch (_) {}
+      }
+    }
   }
 
   function notifyPluginStep(sec, step) {
-    if (!mountedPlugin || mountedPlugin.sec !== sec) return;
-    try {
-      if (typeof mountedPlugin.plugin.onStep === 'function') {
-        mountedPlugin.plugin.onStep(sec, step);
-      }
-    } catch (_) {}
+    if (mountedPlugin && mountedPlugin.sec === sec) {
+      try {
+        if (typeof mountedPlugin.plugin.onStep === 'function') {
+          mountedPlugin.plugin.onStep(sec, step);
+        }
+      } catch (_) {}
+    }
+    if (mountedSlideScript && mountedSlideScript.sec === sec) {
+      try {
+        if (typeof mountedSlideScript.script.onStep === 'function') {
+          mountedSlideScript.script.onStep(sec, step, mountedSlideScript.api);
+        }
+      } catch (_) {}
+    }
   }
 
   function go(i, s, opts) {

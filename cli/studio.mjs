@@ -4,6 +4,7 @@ import path from 'node:path';
 import { startServer } from './server.mjs';
 import { initDeck, slugifyTitle } from './lib/scaffold.mjs';
 import { BUILTIN_VISUAL_THEMES, sanitizeThemePatch } from './lib/palette.mjs';
+import { installFontPreset, listFontPresets } from './lib/fonts.mjs';
 import { openFolder } from './lib/open-browser.mjs';
 import { escapeHtml, stripBom, toPosix } from './lib/util.mjs';
 import { VERSION } from './version.mjs';
@@ -293,6 +294,19 @@ function renderHubHtml(initialDecks) {
       </label>
       <button type="submit">만들기 및 열기</button>
     </form>
+    <div style="display:grid;grid-template-columns:1fr 1.8fr;gap:12px;margin-top:12px;">
+      <label>헤더 스타일
+        <select id="new-header-style">
+          <option value="band">기본 네이비 바 (Band)</option>
+          <option value="minimal">미니멀 잡지형 (Minimal)</option>
+          <option value="floating">플로팅 유리 캡슐 (Floating)</option>
+          <option value="canvas">자유 캔버스 (Canvas · 바 없음)</option>
+        </select>
+      </label>
+      <label>아트 디렉션 한 줄 (선택 · AI가 전 장표에 반영)
+        <input id="new-art-dir" type="text" placeholder="예: 애플 키노트 다크 톤, 광학 렌즈 메타포, 뻔한 3열 카드 금지" />
+      </label>
+    </div>
 
     <div class="theme-studio">
       <div class="theme-col">
@@ -315,6 +329,14 @@ function renderHubHtml(initialDecks) {
         <div id="apply-deck-wrap" class="apply-row" style="display:none">
           <select id="apply-deck-select"></select>
           <button type="button" id="btn-apply-theme" class="secondary">기존 덱에 적용</button>
+        </div>
+        <div id="font-install-wrap" class="apply-row" style="display:none">
+          <select id="font-preset-select">
+            ${listFontPresets()
+              .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)}</option>`)
+              .join('')}
+          </select>
+          <button type="button" id="btn-install-font" class="secondary">폰트 번들 설치</button>
         </div>
       </div>
 
@@ -374,6 +396,10 @@ function renderHubHtml(initialDecks) {
   var swatchesEl = document.getElementById('palette-swatches');
   var applyWrap = document.getElementById('apply-deck-wrap');
   var applySelect = document.getElementById('apply-deck-select');
+  var fontWrap = document.getElementById('font-install-wrap');
+  var fontPresetSelect = document.getElementById('font-preset-select');
+  var headerStyleSelect = document.getElementById('new-header-style');
+  var artDirInput = document.getElementById('new-art-dir');
 
   var currentDecks = initialDecks.slice();
   var currentVariant = 0;
@@ -413,12 +439,22 @@ function renderHubHtml(initialDecks) {
     var pvPill = document.getElementById('pv-pill');
     var modeText = document.getElementById('preview-mode-text');
 
-    pvHeader.style.background = currentTheme.headerBg;
-    pvHeader.style.color = currentTheme.headerInk;
-    pvHeader.style.borderBottomColor = currentTheme.accent;
-    pvHeaderTitle.style.color = currentTheme.headerInk;
-    pvAccentTag.style.color = currentTheme.accentBright;
-
+    var hs = headerStyleSelect ? headerStyleSelect.value : 'band';
+    pvHeader.style.margin = hs === 'floating' ? '8px 10px 0' : '0';
+    pvHeader.style.borderRadius = hs === 'floating' ? '8px' : '0';
+    if (hs === 'minimal' || hs === 'canvas') {
+      pvHeader.style.background = currentTheme.canvasBg;
+      pvHeader.style.color = currentTheme.ink;
+      pvHeader.style.borderBottom = hs === 'canvas' ? 'none' : '1px solid ' + currentTheme.line;
+      pvHeaderTitle.style.color = currentTheme.ink;
+      pvAccentTag.style.color = currentTheme.accent;
+    } else {
+      pvHeader.style.background = currentTheme.headerBg;
+      pvHeader.style.color = currentTheme.headerInk;
+      pvHeader.style.borderBottom = '3px solid ' + currentTheme.accent;
+      pvHeaderTitle.style.color = currentTheme.headerInk;
+      pvAccentTag.style.color = currentTheme.accentBright;
+    }
     pvBody.style.background = currentTheme.canvasBg;
     [pvCard1, pvCard2].forEach(function (card) {
       card.style.background = currentTheme.surface;
@@ -466,6 +502,7 @@ function renderHubHtml(initialDecks) {
     applySelect.innerHTML = '';
     if (userDecks.length > 0) {
       applyWrap.style.display = 'flex';
+      if (fontWrap) fontWrap.style.display = 'flex';
       userDecks.forEach(function (d) {
         var opt = document.createElement('option');
         opt.value = d.dir;
@@ -474,6 +511,7 @@ function renderHubHtml(initialDecks) {
       });
     } else {
       applyWrap.style.display = 'none';
+      if (fontWrap) fontWrap.style.display = 'none';
     }
   }
 
@@ -731,6 +769,45 @@ function renderHubHtml(initialDecks) {
       });
   });
 
+  if (headerStyleSelect) {
+    headerStyleSelect.addEventListener('change', function () {
+      renderThemePreview();
+    });
+  }
+
+  var btnInstallFont = document.getElementById('btn-install-font');
+  if (btnInstallFont) {
+    btnInstallFont.addEventListener('click', function () {
+      var targetDir = applySelect.value;
+      var preset = fontPresetSelect.value;
+      if (!targetDir || !preset) return;
+      errEl.textContent = '';
+      btnInstallFont.disabled = true;
+      btnInstallFont.textContent = '설치 중...';
+      fetch('/__hub/fonts/install', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dir: targetDir, preset: preset })
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (res) {
+          btnInstallFont.disabled = false;
+          if (!res.ok) {
+            btnInstallFont.textContent = '폰트 번들 설치';
+            errEl.textContent = res.data.error || '폰트 설치 실패';
+            return;
+          }
+          btnInstallFont.textContent = '설치 완료!';
+          setTimeout(function () { btnInstallFont.textContent = '폰트 번들 설치'; }, 1600);
+        })
+        .catch(function () {
+          btnInstallFont.disabled = false;
+          btnInstallFont.textContent = '폰트 번들 설치';
+          errEl.textContent = '폰트 설치 요청 실패';
+        });
+    });
+  }
+
   renderThemePreview();
   renderDecks(initialDecks);
 
@@ -740,6 +817,8 @@ function renderHubHtml(initialDecks) {
     var title = document.getElementById('new-title').value.trim();
     var slug = document.getElementById('new-slug').value.trim();
     var visualLanguage = visualSelect.value;
+    var headerStyle = headerStyleSelect ? headerStyleSelect.value : 'band';
+    var artDirection = artDirInput ? artDirInput.value.trim() : '';
     fetch('/__hub/create', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -747,6 +826,8 @@ function renderHubHtml(initialDecks) {
         title: title,
         slug: slug,
         visualLanguage: visualLanguage,
+        headerStyle: headerStyle,
+        artDirection: artDirection || null,
         theme: currentTheme
       })
     })
@@ -853,6 +934,8 @@ export async function startStudio({ toolRoot, port = 3000 } = {}) {
         initDeck(targetDir, {
           title,
           visualLanguage: body.visualLanguage || 'executive-cool-corporate',
+          headerStyle: body.headerStyle || null,
+          artDirection: body.artDirection || null,
           theme: body.theme || null,
         });
         const srv = await openDeckServer(targetDir);
@@ -887,6 +970,30 @@ export async function startStudio({ toolRoot, port = 3000 } = {}) {
         openFolder(targetAbs);
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ ok: true }));
+        return;
+      }
+
+      if (pathname === '/__hub/fonts/install' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const targetAbs = path.resolve(String(body.dir || ''));
+        const decksRoot = path.resolve(absTool, 'decks');
+        const isUserDeck =
+          path.dirname(targetAbs) === decksRoot &&
+          fs.existsSync(path.join(targetAbs, 'deck.json')) &&
+          isAllowedDeckDir(targetAbs);
+        if (!isUserDeck) {
+          res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: '폰트를 설치할 수 없는 덱 경로입니다(decks/ 하위 사용자 덱만 가능).' }));
+          return;
+        }
+        try {
+          const installed = await installFontPreset(targetAbs, String(body.preset || '').trim());
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: true, ...installed }));
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: false, error: err.message }));
+        }
         return;
       }
 

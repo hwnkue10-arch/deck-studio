@@ -7,6 +7,7 @@ export const DEFAULT_FONT_STACK =
   '"Pretendard", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
 
 const VALID_TRANSITIONS = new Set(['fade', 'slide', 'lift', 'zoom', 'wipe', 'blur', 'none']);
+export const VALID_HEADER_STYLES = new Set(['band', 'minimal', 'floating', 'canvas']);
 
 const DEFAULT_CONFIG = {
   title: 'Untitled Deck',
@@ -36,11 +37,13 @@ const DEFAULT_CONFIG = {
   fonts: [],
   chrome: {
     header: true,
+    headerStyle: 'band',
     footer: true,
     footerLeft: '',
     logo: null,
     pageNumber: '{no} / {total}',
   },
+  artDirection: null,
   presenter: {
     timerMinutes: 20,
   },
@@ -98,6 +101,23 @@ export function loadManifest(root) {
   }
 
   const userTheme = raw.theme && typeof raw.theme === 'object' ? { ...raw.theme } : {};
+  const mergedChrome = { ...DEFAULT_CONFIG.chrome, ...(raw.chrome || {}) };
+  mergedChrome.headerStyle =
+    typeof mergedChrome.headerStyle === 'string' && VALID_HEADER_STYLES.has(mergedChrome.headerStyle)
+      ? mergedChrome.headerStyle
+      : 'band';
+  let artDirection = null;
+  if (typeof raw.artDirection === 'string' && raw.artDirection.trim()) {
+    artDirection = raw.artDirection.trim();
+  } else if (raw.artDirection && typeof raw.artDirection === 'object' && !Array.isArray(raw.artDirection)) {
+    const clean = {};
+    for (const key of ['persona', 'visualMetaphor', 'motionTempo', 'avoid']) {
+      if (typeof raw.artDirection[key] === 'string' && raw.artDirection[key].trim()) {
+        clean[key] = raw.artDirection[key].trim();
+      }
+    }
+    if (Object.keys(clean).length > 0) artDirection = clean;
+  }
   const config = {
     title: typeof raw.title === 'string' && raw.title.trim() ? raw.title : DEFAULT_CONFIG.title,
     lang: typeof raw.lang === 'string' && raw.lang.trim() ? raw.lang : DEFAULT_CONFIG.lang,
@@ -109,7 +129,8 @@ export function loadManifest(root) {
     theme: { ...DEFAULT_CONFIG.theme, ...userTheme },
     userTheme,
     fonts: Array.isArray(raw.fonts) ? raw.fonts : [],
-    chrome: { ...DEFAULT_CONFIG.chrome, ...(raw.chrome || {}) },
+    chrome: mergedChrome,
+    artDirection,
     presenter: { ...DEFAULT_CONFIG.presenter, ...(raw.presenter || {}) },
     plugins: Array.isArray(raw.plugins) ? raw.plugins : [],
     slides: [],
