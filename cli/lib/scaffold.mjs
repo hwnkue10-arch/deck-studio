@@ -328,6 +328,14 @@ export function duplicateSlide(root, sourceId) {
   fs.mkdirSync(path.dirname(dstAbs), { recursive: true });
   fs.copyFileSync(srcAbs, dstAbs);
 
+  let hasJs = false;
+  const srcJsAbs = srcAbs.replace(/\.html$/i, '.js');
+  if (srcJsAbs !== srcAbs && fs.existsSync(srcJsAbs)) {
+    const dstJsAbs = dstAbs.replace(/\.html$/i, '.js');
+    fs.copyFileSync(srcJsAbs, dstJsAbs);
+    hasJs = true;
+  }
+
   const nextEntry = {
     id: newSlug,
     file: relFile,
@@ -336,7 +344,7 @@ export function duplicateSlide(root, sourceId) {
   };
   deck.slides.splice(idx + 1, 0, nextEntry);
   fs.writeFileSync(deckJsonPath, JSON.stringify(deck, null, 2) + '\n', 'utf8');
-  return { id: newSlug, file: relFile, no: idx + 2 };
+  return { id: newSlug, file: relFile, no: idx + 2, hasJs };
 }
 
 /**
@@ -364,10 +372,45 @@ export function deleteSlide(root, targetId) {
   const stillReferenced = deck.slides.some((s) => s.file === removed.file);
   const slidesRoot = path.resolve(root, 'slides');
   const absFile = path.resolve(root, removed.file || '');
-  if (!stillReferenced && absFile.startsWith(slidesRoot + path.sep) && fs.existsSync(absFile)) {
-    fs.rmSync(absFile, { force: true });
+  if (!stillReferenced && absFile.startsWith(slidesRoot + path.sep)) {
+    if (fs.existsSync(absFile)) {
+      fs.rmSync(absFile, { force: true });
+    }
+    const absJs = absFile.replace(/\.html$/i, '.js');
+    if (absJs !== absFile && absJs.startsWith(slidesRoot + path.sep) && fs.existsSync(absJs)) {
+      fs.rmSync(absJs, { force: true });
+    }
   }
   return { deletedId: targetId, remaining: deck.slides.length };
+}
+
+/**
+ * Update a slide's title and/or chapter in `deck.json`.
+ */
+export function updateSlideMeta(root, targetId, { title, chapter } = {}) {
+  const deckJsonPath = path.join(root, 'deck.json');
+  if (!fs.existsSync(deckJsonPath)) {
+    throw new Error(`deck.json을 찾을 수 없습니다: ${deckJsonPath}`);
+  }
+  const deck = readJson(deckJsonPath);
+  if (!Array.isArray(deck.slides)) {
+    throw new Error('deck.json의 slides가 배열이 아닙니다.');
+  }
+  const slide = deck.slides.find((s) => s.id === targetId);
+  if (!slide) {
+    throw new Error(`수정할 슬라이드 ID를 찾을 수 없습니다: ${targetId}`);
+  }
+  if (title !== undefined) {
+    if (typeof title !== 'string' || !title.trim()) {
+      throw new Error('슬라이드 제목을 입력하세요.');
+    }
+    slide.title = title.trim();
+  }
+  if (chapter !== undefined) {
+    slide.chapter = String(chapter).trim();
+  }
+  fs.writeFileSync(deckJsonPath, JSON.stringify(deck, null, 2) + '\n', 'utf8');
+  return { slide, slides: deck.slides };
 }
 
 function buildPluginPresetSource(plugName, preset) {

@@ -9,8 +9,22 @@ import { installFontPreset, listFontPresets } from './lib/fonts.mjs';
 import { formatDiag } from './lib/diagnostics.mjs';
 import { getMime } from './lib/assets.mjs';
 import { addComment, deleteComment, loadComments, updateComment, updateCommentStatus } from './lib/comments.mjs';
-import { loadManifest } from './lib/manifest.mjs';
-import { deleteSlide, duplicateSlide, newSlide, reorderSlides, scaffoldPlugin, slugifyTitle } from './lib/scaffold.mjs';
+import { loadManifest, VALID_HEADER_STYLES } from './lib/manifest.mjs';
+import {
+  deleteSlide,
+  duplicateSlide,
+  newSlide,
+  reorderSlides,
+  scaffoldPlugin,
+  slugifyTitle,
+  updateSlideMeta,
+} from './lib/scaffold.mjs';
+import {
+  listSlideSnapshots,
+  restoreSlideSnapshot,
+  snapshotAllSlides,
+  snapshotSlide,
+} from './lib/history.mjs';
 import { openFolder } from './lib/open-browser.mjs';
 import { escapeHtml, stripBom, toPosix } from './lib/util.mjs';
 import { VERSION } from './version.mjs';
@@ -106,6 +120,38 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
   const assetsDir = path.resolve(absRoot, 'assets');
   const refsDir = path.resolve(absRoot, '.deck', 'refs');
 
+  try {
+    snapshotAllSlides(absRoot, { reason: 'initial' });
+  } catch {
+    // ignore initial snapshot failures
+  }
+
+  function readDeckConfigPayload() {
+    const deckJsonPath = path.join(absRoot, 'deck.json');
+    let raw = {};
+    try {
+      raw = JSON.parse(stripBom(fs.readFileSync(deckJsonPath, 'utf8')));
+    } catch {
+      raw = {};
+    }
+    let cfg = null;
+    try {
+      const m = loadManifest(absRoot);
+      cfg = m && m.config ? m.config : null;
+    } catch {
+      cfg = null;
+    }
+    return {
+      title: cfg?.title ?? raw.title ?? 'Untitled Deck',
+      headerStyle: cfg?.chrome?.headerStyle ?? raw.chrome?.headerStyle ?? 'band',
+      artDirection: cfg?.artDirection ?? raw.artDirection ?? null,
+      timerMinutes: cfg?.presenter?.timerMinutes ?? raw.presenter?.timerMinutes ?? 20,
+      footerLeft: cfg?.chrome?.footerLeft ?? raw.chrome?.footerLeft ?? '',
+      fonts: Array.isArray(cfg?.fonts) ? cfg.fonts : Array.isArray(raw.fonts) ? raw.fonts : [],
+      fontPresets: listFontPresets(),
+    };
+  }
+
   function listRefs() {
     if (!fs.existsSync(refsDir)) return [];
     const out = [];
@@ -158,7 +204,43 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
   let lastGoodHtml = null;
   let lastBuiltAt = null;
   let suppressReloadUntil = 0;
+  let suppressSnapshotUntil = 0;
   const sseClients = new Set();
+
+  function autoSnapshotChangedFiles(files) {
+    if (Date.now() < suppressSnapshotUntil) return;
+    if (!Array.isArray(files) || files.length === 0) return;
+    const deckJsonPath = path.join(absRoot, 'deck.json');
+    let deck;
+    try {
+      deck = JSON.parse(stripBom(fs.readFileSync(deckJsonPath, 'utf8')));
+    } catch {
+      return;
+    }
+    const slides = Array.isArray(deck.slides) ? deck.slides : [];
+    const fileToSlideId = new Map();
+    for (const s of slides) {
+      if (!s || !s.id || !s.file) continue;
+      const htmlPosix = toPosix(s.file);
+      fileToSlideId.set(htmlPosix, s.id);
+      const jsPosix = htmlPosix.replace(/\.html$/i, '.js');
+      if (jsPosix !== htmlPosix) {
+        fileToSlideId.set(jsPosix, s.id);
+      }
+    }
+    const targets = new Set();
+    for (const f of files) {
+      const id = fileToSlideId.get(toPosix(f));
+      if (id) targets.add(id);
+    }
+    for (const slideId of targets) {
+      try {
+        snapshotSlide(absRoot, slideId, { reason: 'auto' });
+      } catch {
+        // ignore transient read errors while editors save
+      }
+    }
+  }
 
   async function ensureCompiled() {
     if (!dirty && lastResult) return lastResult;
@@ -200,6 +282,7 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
       dirty = true;
       const list = Array.from(changedFiles);
       changedFiles.clear();
+      autoSnapshotChangedFiles(list);
       if (Date.now() >= suppressReloadUntil) {
         broadcastReload(list);
       }
@@ -226,6 +309,7 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
         dirty = true;
         const list = Array.from(changedFiles);
         changedFiles.clear();
+        autoSnapshotChangedFiles(list);
         if (Date.now() >= suppressReloadUntil) {
           broadcastReload(list);
         }
@@ -490,6 +574,221 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
           res.end(JSON.stringify({ id: created.id, file: created.file, no }));
           return;
         }
+        if (req.method === 'PATCH') {
+          let body;
+          try {
+            body = await readJsonBody(req);
+          } catch (err) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: err.message }));
+            return;
+          }
+          const id = typeof body?.id === 'string' ? body.id.trim() : '';
+          if (!id) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: '수정할 슬라이드 id가 필요합니다.' }));
+            return;
+          }
+          try {
+            const updated = updateSlideMeta(absRoot, id, {
+              title: body.title,
+              chapter: body.chapter,
+            });
+            dirty = true;
+            broadcastReload(['deck.json']);
+            res.writeHead(200, {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'no-store',
+            });
+            res.end(JSON.stringify({ ok: true, slide: updated.slide }));
+          } catch (err) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: err.message }));
+          }
+          return;
+        }
+      }
+
+      if (pathname === '/__api/deck-config') {
+        if (req.method === 'GET') {
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify(readDeckConfigPayload()));
+          return;
+        }
+        if (req.method === 'PATCH') {
+          let body;
+          try {
+            body = await readJsonBody(req);
+          } catch (err) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: err.message }));
+            return;
+          }
+          const deckJsonPath = path.join(absRoot, 'deck.json');
+          if (!fs.existsSync(deckJsonPath)) {
+            res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: 'deck.json을 찾을 수 없습니다.' }));
+            return;
+          }
+          const deck = JSON.parse(stripBom(fs.readFileSync(deckJsonPath, 'utf8')));
+
+          if (body.title !== undefined) {
+            if (typeof body.title !== 'string' || !body.title.trim()) {
+              res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+              res.end(JSON.stringify({ error: '덱 제목을 입력하세요.' }));
+              return;
+            }
+            deck.title = body.title.trim();
+          }
+
+          if (body.headerStyle !== undefined) {
+            const hs = String(body.headerStyle || '').trim();
+            if (!VALID_HEADER_STYLES.has(hs)) {
+              res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+              res.end(JSON.stringify({ error: `유효하지 않은 headerStyle입니다: ${hs}` }));
+              return;
+            }
+            deck.chrome = deck.chrome && typeof deck.chrome === 'object' ? deck.chrome : {};
+            deck.chrome.headerStyle = hs;
+          }
+
+          if (body.artDirection !== undefined) {
+            const ad = body.artDirection === null ? '' : String(body.artDirection).trim();
+            if (!ad) {
+              delete deck.artDirection;
+            } else {
+              deck.artDirection = ad;
+            }
+          }
+
+          if (body.timerMinutes !== undefined) {
+            const mins = Number(body.timerMinutes);
+            if (!Number.isInteger(mins) || mins < 1 || mins > 240) {
+              res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+              res.end(JSON.stringify({ error: '발표 시간(분)은 1~240 사이의 정수여야 합니다.' }));
+              return;
+            }
+            deck.presenter = deck.presenter && typeof deck.presenter === 'object' ? deck.presenter : {};
+            deck.presenter.timerMinutes = mins;
+          }
+
+          if (body.footerLeft !== undefined) {
+            deck.chrome = deck.chrome && typeof deck.chrome === 'object' ? deck.chrome : {};
+            deck.chrome.footerLeft = String(body.footerLeft).trim();
+          }
+
+          fs.writeFileSync(deckJsonPath, JSON.stringify(deck, null, 2) + '\n', 'utf8');
+          dirty = true;
+          broadcastReload(['deck.json']);
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify({ ok: true, ...readDeckConfigPayload() }));
+          return;
+        }
+        res.writeHead(405);
+        res.end('Method Not Allowed');
+        return;
+      }
+
+      if (pathname === '/__api/history' && req.method === 'GET') {
+        const slideId = String(reqUrl.searchParams.get('slide') || '').trim();
+        if (!slideId) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: 'slide 쿼리 파라미터가 필요합니다.' }));
+          return;
+        }
+        try {
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify({ slideId, snapshots: listSlideSnapshots(absRoot, slideId) }));
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: err.message }));
+        }
+        return;
+      }
+
+      if (pathname === '/__api/history/snapshot' && req.method === 'POST') {
+        let body;
+        try {
+          body = await readJsonBody(req);
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: err.message }));
+          return;
+        }
+        const slideId = typeof body?.slideId === 'string' ? body.slideId.trim() : '';
+        if (!slideId) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: 'slideId가 필요합니다.' }));
+          return;
+        }
+        try {
+          const reason = typeof body.reason === 'string' && body.reason.trim() ? body.reason.trim() : 'manual';
+          const resSnap = snapshotSlide(absRoot, slideId, { reason });
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(
+            JSON.stringify({
+              ok: true,
+              skipped: resSnap.skipped,
+              snapshot: resSnap.snapshot,
+              snapshots: listSlideSnapshots(absRoot, slideId),
+            })
+          );
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: err.message }));
+        }
+        return;
+      }
+
+      if (pathname === '/__api/history/restore' && req.method === 'POST') {
+        let body;
+        try {
+          body = await readJsonBody(req);
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: err.message }));
+          return;
+        }
+        const slideId = typeof body?.slideId === 'string' ? body.slideId.trim() : '';
+        const snapshotId = typeof body?.snapshotId === 'string' ? body.snapshotId.trim() : '';
+        if (!slideId || !snapshotId) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: 'slideId와 snapshotId가 필요합니다.' }));
+          return;
+        }
+        try {
+          suppressSnapshotUntil = Date.now() + 800;
+          const restored = restoreSlideSnapshot(absRoot, slideId, snapshotId);
+          dirty = true;
+          broadcastReload([restored.file]);
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(
+            JSON.stringify({
+              ok: true,
+              ...restored,
+              snapshots: listSlideSnapshots(absRoot, slideId),
+            })
+          );
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: err.message }));
+        }
+        return;
       }
 
       if (pathname === '/__api/slides/reorder' && req.method === 'POST') {

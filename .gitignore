@@ -3,3 +3,5 @@ dist/
 .deck-cache/
 decks/
 examples/**/dist/
+**/.deck/history/
+examples/**/.deck/
