@@ -7,6 +7,11 @@
     '<path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/>' +
     '<circle cx="12" cy="11" r="2.2"/>' +
     '</svg>';
+  var SPARKLE_SVG =
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:#38BDF8;">' +
+    '<path d="M12 3l1.9 5.3L19 10.2l-5.1 1.9L12 17.4l-1.9-5.3L5 10.2l5.1-1.9z"/>' +
+    '<path d="M19 3v3M20.5 4.5h-3"/>' +
+    '</svg>';
 
   var DECK_PLANS = [
     {
@@ -2851,101 +2856,105 @@
     var style = document.createElement('style');
     style.id = 'ds-prompt-studio-css';
     style.textContent = [
-      '#ds-prompt-drawer{position:fixed;top:52px;right:12px;bottom:16px;width:460px;max-width:calc(100vw - 24px);z-index:9924;background:rgba(15,23,42,0.97);color:#F1F5F9;border:1px solid #334155;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,0.55);display:none;flex-direction:column;overflow:hidden;font-family:"Pretendard","Noto Sans KR",sans-serif;box-sizing:border-box;}',
+      '#ds-prompt-drawer{position:fixed;top:56px;right:12px;bottom:16px;width:452px;max-width:calc(100vw - 24px);z-index:9924;background:rgba(11,18,32,0.98);color:#F1F5F9;border:1px solid #24324D;border-radius:14px;box-shadow:0 24px 56px rgba(0,0,0,0.58);display:none;flex-direction:column;overflow:hidden;font-family:"Pretendard","Noto Sans KR",sans-serif;box-sizing:border-box;}',
       '#ds-prompt-drawer *,#ds-prompt-drawer *::before,#ds-prompt-drawer *::after{box-sizing:border-box;}',
-      '.ps-head{padding:9px 12px;border-bottom:1px solid #1E293B;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0F172A;}',
-      '.ps-head-l{display:flex;align-items:center;gap:8px;min-width:0;}',
-      '.ps-head strong{font-size:13px;color:#38BDF8;white-space:nowrap;}',
-      '.ps-slide-badge{font-size:11px;color:#CBD5E1;background:#1E293B;border:1px solid #334155;border-radius:999px;padding:2px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px;font-family:ui-monospace,Consolas,monospace;}',
-      '.ps-close{background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:4px 9px;font-size:11px;cursor:pointer;}',
-      '.ps-ctx{padding:6px 12px;background:#0B1325;border-bottom:1px solid #1E293B;display:flex;flex-direction:column;gap:5px;font-size:11px;color:#94A3B8;}',
-      '.ps-scope-row{display:flex;align-items:center;gap:5px;}',
-      '.ps-scope-bar{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;}',
-      '.ps-scope-btn{background:#111C33;color:#94A3B8;border:1px solid #24324D;border-radius:7px;padding:4px 5px;font-size:11px;font-weight:700;cursor:pointer;text-align:center;white-space:nowrap;}',
-      '.ps-scope-btn.active{background:#0F2942;color:#38BDF8;border-color:#38BDF8;}',
-      '.ps-page-picker{display:flex;gap:4px;flex-wrap:wrap;max-height:54px;overflow-y:auto;padding-top:2px;}',
-      '.ps-page-pill{background:#111C33;color:#CBD5E1;border:1px solid #24324D;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;max-width:165px;}',
+      '.ps-head{padding:11px 14px;border-bottom:1px solid #1E293B;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0F172A;}',
+      '.ps-head-l{display:flex;align-items:center;gap:7px;min-width:0;flex:1;}',
+      '.ps-head strong{font-size:13.5px;font-weight:700;color:#F8FAFC;white-space:nowrap;}',
+      '.ps-head-r{display:flex;align-items:center;gap:6px;flex-shrink:0;}',
+      '.ps-slide-badge{font-size:11px;color:#93C5FD;background:#11233F;border:1px solid #1E3A5F;border-radius:999px;padding:2px 9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px;font-weight:600;}',
+      '.ps-close{background:transparent;color:#94A3B8;border:1px solid #2B394F;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:600;cursor:pointer;}',
+      '.ps-close:hover{background:#1E293B;color:#F8FAFC;}',
+      '.ps-ctx{padding:8px 14px;background:#0B1325;border-bottom:1px solid #1E293B;display:flex;flex-direction:column;gap:6px;font-size:11px;color:#94A3B8;}',
+      '.ps-scope-row{display:flex;align-items:center;}',
+      '.ps-scope-bar{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#09101E;border:1px solid #1E293B;padding:3px;border-radius:9px;}',
+      '.ps-scope-btn{background:transparent;color:#94A3B8;border:none;border-radius:6px;padding:5px 6px;font-size:11.5px;font-weight:700;cursor:pointer;text-align:center;white-space:nowrap;transition:background .15s ease,color .15s ease;}',
+      '.ps-scope-btn:hover{color:#E2E8F0;}',
+      '.ps-scope-btn.active{background:#16335B;color:#E0F2FE;box-shadow:0 1px 0 rgba(56,189,248,0.35) inset;}',
+      '.ps-page-picker{display:flex;gap:4px;flex-wrap:wrap;max-height:58px;overflow-y:auto;padding-top:2px;}',
+      '.ps-page-pill{background:#111C33;color:#CBD5E1;border:1px solid #24324D;border-radius:6px;padding:3px 8px;font-size:10.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;max-width:170px;}',
       '.ps-page-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.ps-page-pill.active{background:#1D4FBF;color:#FFFFFF;border-color:#38BDF8;}',
       '.ps-page-pill.cur{box-shadow:0 0 0 1px rgba(56,189,248,0.5) inset;}',
       '.ps-ctx-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between;}',
       '.ps-ctx-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;flex:1;}',
-      '.ps-ctx-pill{display:inline-flex;align-items:center;gap:5px;background:#172554;border:1px solid #38BDF8;color:#E0F2FE;padding:2px 7px;border-radius:999px;font-size:11px;}',
+      '.ps-ctx-pill{display:inline-flex;align-items:center;gap:5px;background:#172554;border:1px solid #38BDF8;color:#E0F2FE;padding:2px 8px;border-radius:999px;font-size:11px;}',
       '.ps-ctx-pill button{background:none;border:none;color:#93C5FD;cursor:pointer;padding:0;font-size:12px;line-height:1;}',
       '.ps-ctx-chk{display:inline-flex;align-items:center;gap:5px;color:#FDE68A;cursor:pointer;font-size:11px;}',
-      '.ps-pin-btn{display:inline-flex;align-items:center;gap:4px;background:#1E293B;color:#38BDF8;border:1px solid #334155;border-radius:7px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;}',
-      '.ps-pin-btn:hover,.ps-pin-btn.on{border-color:#38BDF8;background:#0F2942;color:#E0F2FE;}',
-      '.ps-pin-banner{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(14,165,233,0.14);border:1px solid #38BDF8;border-radius:7px;padding:4px 8px;color:#E0F2FE;font-size:11px;}',
+      '.ps-pin-btn{display:inline-flex;align-items:center;gap:4px;background:#172033;color:#7DD3FC;border:1px solid #2A3B55;border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .15s ease,border-color .15s ease;}',
+      '.ps-pin-btn:hover,.ps-pin-btn.on{border-color:#38BDF8;background:#0284C7;color:#FFFFFF;}',
+      '.ps-pin-banner{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(14,165,233,0.14);border:1px solid #38BDF8;border-radius:8px;padding:5px 9px;color:#E0F2FE;font-size:11px;}',
       '.ps-pin-txt{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1;overflow:hidden;white-space:nowrap;}',
       '.ps-pin-txt strong{color:#38BDF8;font-weight:700;flex-shrink:0;}',
       '.ps-pin-txt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.ps-pin-banner button{background:#1E293B;color:#CBD5E1;border:1px solid #475569;border-radius:5px;padding:2px 7px;font-size:10px;cursor:pointer;flex-shrink:0;}',
-      '.ps-cmt-flt{background:#111C33;color:#94A3B8;border:1px solid #24324D;border-radius:5px;padding:1px 6px;font-size:10px;cursor:pointer;}',
+      '.ps-cmt-flt{background:#111C33;color:#94A3B8;border:1px solid #24324D;border-radius:5px;padding:2px 7px;font-size:10.5px;cursor:pointer;}',
       '.ps-cmt-flt.active{background:#0F2942;color:#FDE68A;border-color:#F59E0B;}',
-      '.ps-cmt-list{display:flex;flex-direction:column;gap:4px;max-height:62px;overflow-y:auto;background:#09101E;border:1px solid #1E293B;border-radius:7px;padding:4px 7px;}',
-      '.ps-cmt-row{display:flex;align-items:flex-start;gap:6px;font-size:10px;color:#E2E8F0;cursor:pointer;}',
-      '.ps-cmt-row input{margin-top:2px;flex-shrink:0;}',
-      '.ps-cmt-meta{color:#38BDF8;font-family:ui-monospace,Consolas,monospace;margin-right:4px;}',
-      '.ps-controls{padding:6px 12px;border-bottom:1px solid #1E293B;display:flex;flex-direction:column;gap:6px;}',
-      '.ps-mode-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:#09101E;padding:3px;border-radius:8px;border:1px solid #1E293B;}',
-      '.ps-mode-btn{background:transparent;color:#94A3B8;border:none;border-radius:6px;padding:5px 3px;font-size:10.5px;font-weight:700;cursor:pointer;transition:background .15s ease,color .15s ease;white-space:nowrap;}',
+      '.ps-controls{padding:9px 14px 8px;border-bottom:1px solid #1E293B;display:flex;flex-direction:column;gap:8px;}',
+      '.ps-mode-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:#09101E;padding:3px;border-radius:9px;border:1px solid #1E293B;}',
+      '.ps-mode-btn{background:transparent;color:#94A3B8;border:none;border-radius:6px;padding:6px 4px;font-size:11.5px;font-weight:700;cursor:pointer;transition:background .15s ease,color .15s ease;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;}',
+      '.ps-mode-btn:hover{color:#E2E8F0;}',
       '.ps-mode-btn.active{background:#1D4FBF;color:#FFFFFF;}',
-      '#ds-ps-search{width:100%;background:#1E293B;color:#F8FAFC;border:1px solid #334155;border-radius:7px;padding:6px 10px;font-size:12px;outline:none;}',
-      '#ds-ps-search:focus{border-color:#38BDF8;}',
-      '.ps-tabs{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-bottom:3px;scrollbar-width:thin;scrollbar-color:#334155 transparent;}',
-      '.ps-tabs::-webkit-scrollbar{height:4px;}',
+      '.ps-mode-badge{background:rgba(56,189,248,0.22);color:#7DD3FC;border-radius:999px;padding:0 5px;font-size:10px;font-weight:800;line-height:15px;}',
+      '.ps-mode-btn.active .ps-mode-badge{background:rgba(255,255,255,0.24);color:#FFFFFF;}',
+      '#ds-ps-search{width:100%;background:#131C2E;color:#F8FAFC;border:1px solid #273549;border-radius:8px;padding:7px 11px;font-size:12px;outline:none;transition:border-color .15s ease;}',
+      '#ds-ps-search:focus{border-color:#38BDF8;background:#172236;}',
+      '.ps-tabs{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;scrollbar-width:thin;scrollbar-color:#334155 transparent;}',
+      '.ps-tabs::-webkit-scrollbar{height:3px;}',
       '.ps-tabs::-webkit-scrollbar-thumb{background:#334155;border-radius:999px;}',
-      '.ps-tab{background:#1E293B;color:#94A3B8;border:1px solid #334155;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;}',
-      '.ps-tab.active{background:#1D4FBF;color:#FFFFFF;border-color:#38BDF8;}',
-      '.ps-recipes{display:none;align-items:center;gap:5px;padding:0 12px 6px;overflow-x:auto;scrollbar-width:thin;}',
-      '.ps-recipes-lbl{font-size:10px;font-weight:700;color:#7DD3FC;white-space:nowrap;flex-shrink:0;}',
-      '.ps-recipe-btn{background:#0F2942;color:#E0F2FE;border:1px solid #1E3A5F;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;}',
-      '.ps-recipe-btn:hover{border-color:#38BDF8;color:#FFFFFF;}',
-      '.ps-recipe-btn.active{background:#1D4FBF;border-color:#38BDF8;color:#FFFFFF;}',
-      '#ds-ps-grid{flex:1;overflow-y:auto;padding:8px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;}',
-      '#ds-ps-grid.ps-comments-view{grid-template-columns:1fr;gap:7px;}',
-      '.ps-cmt-manage-btn{background:#0F2942;color:#7DD3FC;border:1px solid #0284C7;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;}',
-      '.ps-cmt-manage-btn:hover{background:#163B5E;color:#E0F2FE;}',
-      '.ps-cmt-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:4px 2px 2px;}',
-      '.ps-cmt-card{background:#111C33;border:1px solid #24324D;border-radius:9px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;}',
+      '.ps-tab{background:transparent;color:#94A3B8;border:1px solid #24324D;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .15s ease,color .15s ease,border-color .15s ease;}',
+      '.ps-tab:hover{color:#E2E8F0;border-color:#3B4F6B;}',
+      '.ps-tab.active{background:#16335B;color:#E0F2FE;border-color:#38BDF8;}',
+      '.ps-recipes{display:none;align-items:center;gap:5px;padding:7px 14px 2px;overflow-x:auto;scrollbar-width:thin;}',
+      '.ps-recipes-lbl{font-size:10.5px;font-weight:700;color:#64748B;white-space:nowrap;flex-shrink:0;}',
+      '.ps-recipe-btn{background:#111C33;color:#CBD5E1;border:1px solid #24324D;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;}',
+      '.ps-recipe-btn:hover{border-color:#38BDF8;color:#F8FAFC;}',
+      '.ps-recipe-btn.active{background:#0F2942;border-color:#38BDF8;color:#7DD3FC;}',
+      '#ds-ps-grid{flex:1;overflow-y:auto;padding:10px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:start;}',
+      '#ds-ps-grid.ps-comments-view{grid-template-columns:1fr;gap:8px;}',
+      '.ps-cmt-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:2px 2px 4px;}',
+      '.ps-cmt-card{background:#111C33;border:1px solid #24324D;border-radius:10px;padding:10px 11px;display:flex;flex-direction:column;gap:6px;}',
       '.ps-cmt-card.hi{border-color:#38BDF8;box-shadow:0 0 0 1px #38BDF8 inset;}',
       '.ps-cmt-card-head{display:flex;align-items:center;gap:6px;font-size:11px;color:#94A3B8;}',
       '.ps-cmt-card-head input{margin:0;flex-shrink:0;}',
-      '.ps-cmt-card-loc{color:#38BDF8;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}',
-      '.ps-cmt-card-note{font-size:12px;color:#F8FAFC;line-height:1.4;white-space:pre-wrap;word-break:break-word;padding-left:20px;}',
+      '.ps-cmt-card-loc{color:#7DD3FC;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}',
+      '.ps-cmt-card-note{font-size:12px;color:#F8FAFC;line-height:1.45;white-space:pre-wrap;word-break:break-word;padding-left:20px;}',
       '.ps-cmt-card-acts{display:flex;gap:5px;flex-wrap:wrap;padding-left:20px;}',
-      '.ps-cmt-card-acts button{background:#1E293B;color:#E2E8F0;border:1px solid #334155;border-radius:5px;padding:3px 8px;font-size:10.5px;font-weight:600;cursor:pointer;}',
+      '.ps-cmt-card-acts button{background:#1E293B;color:#E2E8F0;border:1px solid #334155;border-radius:6px;padding:3px 8px;font-size:10.5px;font-weight:600;cursor:pointer;}',
       '.ps-cmt-card-acts button.pri{background:#0F2942;color:#38BDF8;border-color:#0284C7;}',
       '.ps-cmt-card-acts button.ok{background:#1D4FBF;color:#FFFFFF;border-color:#2563EB;}',
       '.ps-cmt-card-acts button.del{background:#7F1D1D;color:#FEE2E2;border-color:#991B1B;margin-left:auto;}',
-      '.ps-card{position:relative;background:#111C33;border:1px solid #24324D;border-radius:10px;padding:8px;text-align:left;color:#E2E8F0;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .15s ease,background .15s ease;outline:none;}',
+      '.ps-card{position:relative;background:#101A2F;border:1px solid #202E47;border-radius:11px;padding:9px;text-align:left;color:#E2E8F0;cursor:pointer;display:flex;flex-direction:column;gap:7px;transition:border-color .15s ease,background .15s ease,transform .15s ease;outline:none;}',
       '.ps-card:hover,.ps-card:focus-visible{border-color:#38BDF8;background:#152340;}',
-      '.ps-card.selected{border-color:#38BDF8;background:#172A4F;box-shadow:0 0 0 1px #38BDF8 inset;}',
-      '.ps-fav{position:absolute;top:11px;left:11px;width:22px;height:22px;border-radius:6px;background:rgba(9,16,30,0.78);border:1px solid rgba(148,163,184,0.28);color:#94A3B8;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:4;padding:0;}',
+      '.ps-card.selected{border-color:#38BDF8;background:#162A4E;box-shadow:0 0 0 1px #38BDF8 inset;}',
+      '.ps-fav{position:absolute;top:12px;left:12px;width:22px;height:22px;border-radius:6px;background:rgba(9,16,30,0.72);border:1px solid rgba(148,163,184,0.2);color:#94A3B8;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:4;padding:0;opacity:.75;transition:opacity .15s ease,color .15s ease;}',
+      '.ps-card:hover .ps-fav,.ps-fav.on{opacity:1;}',
       '.ps-fav:hover{color:#FACC15;border-color:#FACC15;}',
       '.ps-fav.on{color:#FACC15;border-color:rgba(250,204,21,0.55);background:rgba(15,23,42,0.92);}',
-      '.ps-chk{position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;background:#0EA5E9;color:#0F172A;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;z-index:3;}',
+      '.ps-chk{position:absolute;top:12px;right:12px;width:19px;height:19px;border-radius:50%;background:#0EA5E9;color:#0F172A;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;z-index:3;}',
       '.ps-card.selected .ps-chk{display:flex;}',
-      '.ps-thumb{width:100%;height:70px;background:#09101E;border:1px solid #1E293B;border-radius:7px;overflow:hidden;position:relative;}',
+      '.ps-thumb{width:100%;height:74px;background:#080F1D;border:1px solid #1B273D;border-radius:8px;overflow:hidden;position:relative;}',
       '.ps-meta{display:flex;align-items:center;justify-content:space-between;gap:4px;}',
-      '.ps-title{font-size:12px;font-weight:700;color:#F8FAFC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
-      '.ps-tag{font-size:10px;color:#7DD3FC;background:#0F2942;padding:1px 5px;border-radius:4px;font-family:ui-monospace,Consolas,monospace;flex-shrink:0;}',
-      '.ps-desc{font-size:11px;color:#94A3B8;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}',
-      '.ps-foot{border-top:1px solid #1E293B;background:#0B1325;padding:7px 12px 9px;display:flex;flex-direction:column;gap:6px;}',
-      '#ds-ps-selected{display:flex;gap:5px;flex-wrap:wrap;max-height:48px;overflow-y:auto;}',
+      '.ps-title{font-size:12.5px;font-weight:700;color:#F8FAFC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}',
+      '.ps-tag{display:none;}',
+      '.ps-desc{font-size:11px;color:#94A3B8;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}',
+      '.ps-foot{border-top:1px solid #1E293B;background:#0B1325;padding:9px 14px 12px;display:flex;flex-direction:column;gap:7px;}',
+      '#ds-ps-selected{display:flex;gap:5px;flex-wrap:wrap;max-height:50px;overflow-y:auto;}',
       '#ds-ps-selected:empty{display:none;}',
-      '.ps-sel-pill{display:inline-flex;align-items:center;gap:4px;background:#1E3A8A;color:#EFF6FF;border:1px solid #60A5FA;border-radius:999px;padding:2px 8px;font-size:11px;}',
-      '.ps-sel-pill button{background:none;border:none;color:#BFDBFE;cursor:pointer;padding:0;font-size:12px;line-height:1;}',
-      '#ds-ps-custom{width:100%;resize:vertical;min-height:34px;max-height:84px;background:#1E293B;color:#F8FAFC;border:1px solid #334155;border-radius:7px;padding:6px 9px;font-size:12px;font-family:inherit;outline:none;}',
-      '#ds-ps-custom:focus{border-color:#38BDF8;}',
+      '.ps-sel-pill{display:inline-flex;align-items:center;gap:4px;background:#16335B;color:#E0F2FE;border:1px solid #38BDF8;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:600;}',
+      '.ps-sel-pill button{background:none;border:none;color:#93C5FD;cursor:pointer;padding:0;font-size:12px;line-height:1;}',
+      '#ds-ps-custom{width:100%;resize:vertical;min-height:38px;max-height:92px;background:#131C2E;color:#F8FAFC;border:1px solid #273549;border-radius:8px;padding:7px 10px;font-size:12px;font-family:inherit;outline:none;line-height:1.4;}',
+      '#ds-ps-custom:focus{border-color:#38BDF8;background:#172236;}',
       '#ds-ps-data-wrap{display:none;}',
-      '#ds-ps-data{width:100%;resize:vertical;min-height:48px;max-height:110px;background:#0F172A;color:#E0F2FE;border:1px solid #0284C7;border-radius:7px;padding:6px 9px;font-size:11px;font-family:ui-monospace,Consolas,monospace;outline:none;box-sizing:border-box;}',
-      '#ds-ps-data-toggle{background:#1E293B;color:#7DD3FC;border:1px solid #334155;border-radius:7px;padding:7px 8px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;}',
-      '#ds-ps-data-toggle.active{background:#0F2942;border-color:#38BDF8;color:#FFFFFF;}',
-      '#ds-ps-creative-btn{display:inline-flex;align-items:center;gap:4px;background:#1E293B;color:#C4B5FD;border:1px solid #4C1D95;border-radius:7px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;}',
-      '#ds-ps-creative-btn:hover,#ds-ps-creative-btn.on{background:#3B0764;border-color:#A78BFA;color:#F5F3FF;box-shadow:0 0 10px rgba(167,139,250,0.35);}',
-      '#ds-ps-ref-btn{background:#1E293B;color:#E2E8F0;border:1px solid #334155;border-radius:7px;padding:7px 8px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;}',
-      '#ds-ps-ref-btn:hover{border-color:#38BDF8;color:#F8FAFC;}',
+      '#ds-ps-data{width:100%;resize:vertical;min-height:48px;max-height:110px;background:#0F172A;color:#E0F2FE;border:1px solid #0284C7;border-radius:8px;padding:7px 10px;font-size:11px;font-family:ui-monospace,Consolas,monospace;outline:none;box-sizing:border-box;}',
+      '.ps-opt-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}',
+      '.ps-opt-chip{display:inline-flex;align-items:center;gap:3px;background:transparent;color:#94A3B8;border:1px solid #24324D;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease,border-color .15s ease;}',
+      '.ps-opt-chip:hover{color:#E2E8F0;border-color:#3B4F6B;background:#131F35;}',
+      '#ds-ps-data-toggle.active,#ds-ps-preview-toggle.active{background:#0F2942;border-color:#38BDF8;color:#7DD3FC;}',
+      '#ds-ps-creative-btn{color:#C4B5FD;border-color:#3B2764;}',
+      '#ds-ps-creative-btn:hover,#ds-ps-creative-btn.on{background:#3B0764;border-color:#A78BFA;color:#F5F3FF;}',
+      '#ds-ps-clear{margin-left:auto;border-color:transparent;color:#64748B;}',
+      '#ds-ps-clear:hover{color:#F87171;background:rgba(127,29,29,0.22);border-color:rgba(248,113,113,0.3);}',
       '#ds-ps-refs-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}',
       '#ds-ps-refs-bar:empty{display:none;}',
       '.ps-ref-chip{position:relative;display:inline-flex;align-items:center;gap:4px;background:#0F172A;border:1px solid #334155;border-radius:6px;padding:2px 6px 2px 2px;font-size:10px;color:#CBD5E1;max-width:150px;}',
@@ -2955,14 +2964,13 @@
       '.ps-ref-chip button:hover{color:#F87171;}',
       '#ds-ps-copy-cmt-cmd{background:#0284C7;color:#FFFFFF;border:1px solid #38BDF8;border-radius:6px;padding:3px 9px;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;}',
       '#ds-ps-copy-cmt-cmd:hover{background:#0EA5E9;}',
-      '#ds-ps-preview-box{display:none;margin:0;max-height:110px;overflow-y:auto;background:#09101E;border:1px solid #334155;border-radius:7px;padding:7px 9px;font-size:11px;line-height:1.45;color:#CBD5E1;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;}',
-      '.ps-foot-btns{display:flex;gap:5px;align-items:stretch;}',
-      '#ds-ps-copy{flex:1;background:#1D4FBF;color:#FFFFFF;border:1px solid #2563EB;border-radius:7px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;}',
-      '#ds-ps-copy:hover{background:#2563EB;}',
-      '#ds-ps-save-pin{flex:1.15;background:#0284C7;color:#FFFFFF;border:1px solid #38BDF8;border-radius:7px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:center;gap:4px;white-space:nowrap;}',
-      '#ds-ps-save-pin:hover{background:#0EA5E9;}',
-      '#ds-ps-preview-toggle,#ds-ps-clear{background:#1E293B;color:#CBD5E1;border:1px solid #334155;border-radius:7px;padding:7px 9px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;}',
-      '#ds-ps-preview-toggle.active{background:#0F2942;color:#38BDF8;border-color:#38BDF8;}',
+      '#ds-ps-preview-box{display:none;margin:0;max-height:120px;overflow-y:auto;background:#080F1D;border:1px solid #24324D;border-radius:8px;padding:8px 10px;font-size:11px;line-height:1.45;color:#CBD5E1;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;}',
+      '.ps-foot-btns{display:flex;gap:6px;align-items:stretch;}',
+      '#ds-ps-copy{flex:1;background:linear-gradient(135deg,#0284C7,#1D4FBF);color:#FFFFFF;border:1px solid #38BDF8;border-radius:8px;padding:9px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 3px 12px rgba(2,132,199,0.25);}',
+      '#ds-ps-copy:hover{filter:brightness(1.08);}',
+      '#ds-ps-copy.is-secondary{flex:0 0 auto;background:#1E293B;border-color:#334155;color:#E2E8F0;box-shadow:none;padding:9px 14px;}',
+      '#ds-ps-save-pin{flex:1;background:linear-gradient(135deg,#0284C7,#1D4FBF);color:#FFFFFF;border:1px solid #38BDF8;border-radius:8px;padding:9px 12px;font-size:12.5px;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:center;gap:5px;white-space:nowrap;}',
+      '#ds-ps-save-pin:hover{filter:brightness(1.08);}',
 
       /* Shared Mini Thumbnail Primitives */
       '.ps-scn{width:100%;height:100%;position:relative;padding:8px;display:flex;align-items:center;justify-content:center;gap:5px;}',
@@ -4221,16 +4229,24 @@
 
     modesEl.innerHTML = '';
     [
-      { id: 'favorites', label: '★ 즐겨찾기 (' + favCount + ')' },
-      { id: 'intents', label: '빠른 의도 (' + intentCount + ')' },
-      { id: 'catalog', label: '세부 도감 (' + catalogCount + ')' },
-      { id: 'comments', label: '코멘트 (' + openCommentsCount + ')' },
+      { id: 'intents', label: '추천', badge: q && intentCount > 0 ? String(intentCount) : '' },
+      { id: 'catalog', label: '전체 도감', badge: q && catalogCount > 0 ? String(catalogCount) : '' },
+      { id: 'favorites', label: '★ 즐겨찾기', badge: favCount > 0 ? String(favCount) : '' },
+      { id: 'comments', label: '코멘트', badge: openCommentsCount > 0 ? String(openCommentsCount) : '' },
     ].forEach(function (m) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ps-mode-btn' + (activeMode === m.id ? ' active' : '');
       btn.dataset.mode = m.id;
-      btn.textContent = m.label;
+      var txt = document.createElement('span');
+      txt.textContent = m.label;
+      btn.appendChild(txt);
+      if (m.badge) {
+        var b = document.createElement('span');
+        b.className = 'ps-mode-badge';
+        b.textContent = m.badge;
+        btn.appendChild(b);
+      }
       btn.addEventListener('click', function () {
         if (activeMode === m.id) return;
         activeMode = m.id;
@@ -4261,7 +4277,7 @@
       var isAct = activeCategory === cat.id;
       btn.className = 'ps-tab' + (isAct ? ' active' : '');
       btn.dataset.category = cat.id;
-      btn.textContent = cat.label + ' (' + countForCategory(cat.id, ds.items) + ')';
+      btn.textContent = cat.label;
       btn.addEventListener('click', function () {
         activeCategory = cat.id;
         renderTabs();
@@ -4281,7 +4297,7 @@
     if (!drawerEl) return;
     var box = drawerEl.querySelector('#ds-ps-preview-box');
     var btn = drawerEl.querySelector('#ds-ps-preview-toggle');
-    if (btn) btn.className = previewOpen ? 'active' : '';
+    if (btn) btn.className = 'ps-opt-chip' + (previewOpen ? ' active' : '');
     if (!box) return;
     if (!previewOpen) {
       box.style.display = 'none';
@@ -4521,12 +4537,12 @@
     if (!drawerEl) return;
     var wrap = drawerEl.querySelector('#ds-ps-recipes');
     if (!wrap) return;
-    if (activeMode !== 'intents') {
+    if (activeMode !== 'intents' || activeScope === 'deck' || searchQuery.trim()) {
       wrap.style.display = 'none';
       return;
     }
     wrap.style.display = 'flex';
-    wrap.innerHTML = '<span class="ps-recipes-lbl">추천 조합:</span>';
+    wrap.innerHTML = '<span class="ps-recipes-lbl">1클릭 조합</span>';
     QUICK_RECIPES.forEach(function (rec) {
       var isOn = rec.ids.every(function (rid) { return selectedIds.indexOf(rid) !== -1; });
       var btn = document.createElement('button');
@@ -4590,6 +4606,7 @@
       var isFav = favoriteIds.indexOf(item.id) !== -1;
       card.className = 'ps-card' + (isSel ? ' selected' : '');
       card.dataset.id = item.id;
+      card.title = item.title + (item.tag ? ' (' + item.tag + ')' : '') + ' — ' + item.desc;
       card.innerHTML =
         '<button type="button" class="ps-fav' + (isFav ? ' on' : '') + '" title="즐겨찾기">' + (isFav ? '★' : '☆') + '</button>' +
         '<span class="ps-chk">✓</span>' +
@@ -4626,6 +4643,56 @@
     });
   }
 
+  function updateFooterState() {
+    if (!drawerEl) return;
+    var savePinBtn = drawerEl.querySelector('#ds-ps-save-pin');
+    var copyBtn = drawerEl.querySelector('#ds-ps-copy');
+    var clearBtn = drawerEl.querySelector('#ds-ps-clear');
+    var refBtn = drawerEl.querySelector('#ds-ps-ref-btn');
+    var creativeBtn = drawerEl.querySelector('#ds-ps-creative-btn');
+    var customEl = drawerEl.querySelector('#ds-ps-custom');
+    var dataEl = drawerEl.querySelector('#ds-ps-data');
+
+    if (refBtn) {
+      refBtn.textContent = attachedRefs.length > 0 ? '참고 이미지 (' + attachedRefs.length + ')' : '+ 참고 이미지';
+    }
+    if (creativeBtn) {
+      creativeBtn.className = 'ps-opt-chip' + (creativeMode ? ' on' : '');
+      creativeBtn.textContent = creativeMode ? '자유 창작 ON' : '자유 창작';
+    }
+
+    var n = selectedIds.length;
+    if (savePinBtn && copyBtn) {
+      if (pinTarget) {
+        savePinBtn.style.display = 'inline-flex';
+        savePinBtn.innerHTML = PIN_SVG + '<span>핀에 코멘트 저장</span>';
+        copyBtn.textContent = '바로 복사';
+        copyBtn.className = 'is-secondary';
+      } else if (editingComment) {
+        savePinBtn.style.display = 'inline-flex';
+        savePinBtn.innerHTML = PIN_SVG + '<span>코멘트에 추가</span>';
+        copyBtn.textContent = '바로 복사';
+        copyBtn.className = 'is-secondary';
+      } else {
+        savePinBtn.style.display = 'none';
+        copyBtn.className = '';
+        copyBtn.textContent = n > 0 ? 'AI 지시문 복사 (' + n + '개 선택)' : 'AI 지시문 복사';
+      }
+    }
+
+    if (clearBtn) {
+      var hasAnything =
+        n > 0 ||
+        Boolean(pickedElementSpec) ||
+        Boolean(pinTarget) ||
+        Boolean(editingComment) ||
+        creativeMode ||
+        Boolean(customEl && customEl.value.trim()) ||
+        Boolean(dataEl && dataEl.value.trim());
+      clearBtn.style.display = hasAnything ? 'inline-flex' : 'none';
+    }
+  }
+
   function renderSelectedPills() {
     if (!drawerEl) return;
     var wrap = drawerEl.querySelector('#ds-ps-selected');
@@ -4652,6 +4719,7 @@
       pill.appendChild(rm);
       wrap.appendChild(pill);
     });
+    updateFooterState();
   }
 
   function getTargetSlidesInfo() {
@@ -4730,11 +4798,12 @@
     var slideFile = info.file || 'slides/';
     var targetData = getTargetSlidesInfo();
 
-    var badgeText = '#' + slideNo + ' · ' + slideFile;
+    var curTarget = targetData.targets[0] || {};
+    var badgeText = '#' + slideNo + (curTarget.title ? ' ' + curTarget.title : '');
     if (activeScope === 'deck') {
-      badgeText = '전체 덱 (' + (targetData.allSlides.length || 0) + '장)';
+      badgeText = '전체 ' + (targetData.allSlides.length || 0) + '장';
     } else if (activeScope === 'select') {
-      badgeText = '선택 페이지 (' + targetData.targets.length + '장)';
+      badgeText = '선택 ' + targetData.targets.length + '장';
     }
     var badgeEl = drawerEl.querySelector('#ds-ps-slide-badge');
     badgeEl.textContent = badgeText;
@@ -4753,6 +4822,13 @@
       badgeEl.title = rootPath + '#' + slideNo + ' ' + slideFile + ' (step ' + (info.step || 0) + ')';
     }
 
+    var hdrPinBtn = drawerEl.querySelector('#ds-ps-pin-btn');
+    if (hdrPinBtn) {
+      var isPinOn = Boolean(optsRef.isCommentMode && optsRef.isCommentMode());
+      hdrPinBtn.className = 'ps-pin-btn' + (isPinOn ? ' on' : '');
+      hdrPinBtn.innerHTML = PIN_SVG + '<span>' + (isPinOn ? '핀 ON' : '핀') + '</span>';
+    }
+
     var ctxEl = drawerEl.querySelector('#ds-ps-context');
     ctxEl.innerHTML = '';
 
@@ -4762,9 +4838,9 @@
     scopeBar.id = 'ds-ps-scope';
     scopeBar.className = 'ps-scope-bar';
     [
-      { id: 'slide', label: '현재 페이지' },
-      { id: 'select', label: '페이지 선택' },
-      { id: 'deck', label: '전체 덱 구성' },
+      { id: 'slide', label: '이 페이지' },
+      { id: 'select', label: '여러 장' },
+      { id: 'deck', label: '전체 덱' },
     ].forEach(function (sc) {
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -4785,40 +4861,6 @@
       scopeBar.appendChild(btn);
     });
     scopeRow.appendChild(scopeBar);
-
-    var creativeBtn = document.createElement('button');
-    creativeBtn.type = 'button';
-    creativeBtn.id = 'ds-ps-creative-btn';
-    creativeBtn.className = creativeMode ? 'on' : '';
-    creativeBtn.title = '자유 창작 모드: 카드 틀에서 벗어나 헤더 스타일·slides/<slug>.js·2-Pass 시각 자가 비평 허용';
-    creativeBtn.textContent = creativeMode ? '자유 창작 ON' : '자유 창작';
-    creativeBtn.addEventListener('click', function () {
-      creativeMode = !creativeMode;
-      if (creativeMode && optsRef.showToast) {
-        optsRef.showToast('자유 창작 모드 ON — 창의적 레이아웃 + slides/*.js + 2-Pass 시각 점검 포함');
-      }
-      syncContext();
-    });
-    scopeRow.appendChild(creativeBtn);
-
-    if (optsRef.setCommentMode) {
-      var pinBtn = document.createElement('button');
-      pinBtn.type = 'button';
-      pinBtn.id = 'ds-ps-pin-btn';
-      var isCmtOn = optsRef.isCommentMode && optsRef.isCommentMode();
-      pinBtn.className = 'ps-pin-btn' + (isCmtOn ? ' on' : '');
-      pinBtn.title = '화면 위 수정할 위치 클릭해 핀 지정 (단축키 C)';
-      pinBtn.innerHTML = PIN_SVG + '<span>' + (isCmtOn ? '핀 찍기 ON' : '핀 찍기') + '</span>';
-      pinBtn.addEventListener('click', function () {
-        var nextOn = !(optsRef.isCommentMode && optsRef.isCommentMode());
-        optsRef.setCommentMode(nextOn);
-        if (nextOn && optsRef.showToast) {
-          optsRef.showToast('화면 위 수정할 요소를 클릭해 핀을 지정하세요');
-        }
-        syncContext();
-      });
-      scopeRow.appendChild(pinBtn);
-    }
     ctxEl.appendChild(scopeRow);
 
     if (activeScope === 'select') {
@@ -4895,85 +4937,32 @@
       ctxEl.appendChild(eBanner);
     }
 
-    var savePinBtn = drawerEl.querySelector('#ds-ps-save-pin');
-    var copyBtn = drawerEl.querySelector('#ds-ps-copy');
-    if (savePinBtn) {
-      if (pinTarget) {
-        savePinBtn.style.display = 'inline-flex';
-        savePinBtn.innerHTML = PIN_SVG + '<span>코멘트 저장</span>';
-        if (copyBtn) copyBtn.textContent = '복사';
-      } else if (editingComment) {
-        savePinBtn.style.display = 'inline-flex';
-        savePinBtn.innerHTML = PIN_SVG + '<span>코멘트에 추가</span>';
-        if (copyBtn) copyBtn.textContent = '복사';
-      } else {
-        savePinBtn.style.display = 'none';
-        if (copyBtn) copyBtn.textContent = '지시문 복사';
-      }
-    }
-
-    var commentData = getFilteredOpenComments();
-    if ((activeScope === 'slide' && pickedElementSpec) || (activeMode !== 'comments' && commentData.all.length > 0)) {
+    if (activeScope === 'slide' && pickedElementSpec) {
       var extraRow = document.createElement('div');
       extraRow.className = 'ps-ctx-row';
       var extraLeft = document.createElement('div');
       extraLeft.className = 'ps-ctx-left';
 
-      if (activeScope === 'slide' && pickedElementSpec) {
-        var elPill = document.createElement('span');
-        elPill.className = 'ps-ctx-pill';
-        var elTxt = document.createElement('span');
-        elTxt.textContent = '선택 위치: ' + (pickedElementSpec.label || '선택 요소');
-        var elClear = document.createElement('button');
-        elClear.type = 'button';
-        elClear.textContent = '×';
-        elClear.title = '선택 요소 지우기';
-        elClear.addEventListener('click', function () {
-          pickedElementSpec = null;
-          syncContext();
-        });
-        elPill.appendChild(elTxt);
-        elPill.appendChild(elClear);
-        extraLeft.appendChild(elPill);
-      }
-
-      if (activeMode !== 'comments' && commentData.all.length > 0) {
-        var chkLabel = document.createElement('label');
-        chkLabel.className = 'ps-ctx-chk';
-        var chk = document.createElement('input');
-        chk.type = 'checkbox';
-        chk.id = 'ds-ps-inc-comments';
-        chk.checked = includeComments;
-        chk.addEventListener('change', function () {
-          includeComments = chk.checked;
-          syncContext();
-        });
-        var chkTxt = document.createElement('span');
-        chkTxt.textContent = '미해결 코멘트 (' + commentData.matching.length + '건) 포함';
-        chkLabel.appendChild(chk);
-        chkLabel.appendChild(chkTxt);
-        extraLeft.appendChild(chkLabel);
-
-        var manageBtn = document.createElement('button');
-        manageBtn.type = 'button';
-        manageBtn.className = 'ps-cmt-manage-btn';
-        manageBtn.textContent = '목록/관리 →';
-        manageBtn.addEventListener('click', function () {
-          activeMode = 'comments';
-          renderModes();
-          renderTabs();
-          renderGrid();
-          syncContext();
-        });
-        extraRow.appendChild(extraLeft);
-        extraRow.appendChild(manageBtn);
-        ctxEl.appendChild(extraRow);
-      } else {
-        extraRow.appendChild(extraLeft);
-        ctxEl.appendChild(extraRow);
-      }
+      var elPill = document.createElement('span');
+      elPill.className = 'ps-ctx-pill';
+      var elTxt = document.createElement('span');
+      elTxt.textContent = '선택 위치: ' + (pickedElementSpec.label || '선택 요소');
+      var elClear = document.createElement('button');
+      elClear.type = 'button';
+      elClear.textContent = '×';
+      elClear.title = '선택 요소 지우기';
+      elClear.addEventListener('click', function () {
+        pickedElementSpec = null;
+        syncContext();
+      });
+      elPill.appendChild(elTxt);
+      elPill.appendChild(elClear);
+      extraLeft.appendChild(elPill);
+      extraRow.appendChild(extraLeft);
+      ctxEl.appendChild(extraRow);
     }
 
+    updateFooterState();
     renderModes();
     if (activeMode === 'comments') renderGrid();
     updatePreview();
@@ -5180,15 +5169,21 @@
     drawerEl.innerHTML =
       '<div class="ps-head">' +
       '  <div class="ps-head-l">' +
-      '    <strong>AI 수정 지시 스튜디오</strong>' +
+      SPARKLE_SVG +
+      '    <strong>AI 스튜디오</strong>' +
       '    <span id="ds-ps-slide-badge" class="ps-slide-badge"></span>' +
       '  </div>' +
-      '  <button type="button" id="ds-ps-close" class="ps-close">닫기</button>' +
+      '  <div class="ps-head-r">' +
+      '    <button type="button" id="ds-ps-pin-btn" class="ps-pin-btn" title="화면 위 수정할 위치 클릭해 핀 지정 (단축키 C)">' +
+      PIN_SVG +
+      '<span>핀</span></button>' +
+      '    <button type="button" id="ds-ps-close" class="ps-close">닫기</button>' +
+      '  </div>' +
       '</div>' +
       '<div id="ds-ps-context" class="ps-ctx"></div>' +
       '<div class="ps-controls">' +
       '  <div id="ds-ps-modes" class="ps-mode-bar"></div>' +
-      '  <input id="ds-ps-search" type="search" placeholder="표현 검색 (예: 막대차트, 인터랙션, 슬라이더, SWOT, 수식...)" />' +
+      '  <input id="ds-ps-search" type="search" placeholder="원하는 효과·차트·레이아웃 검색..." />' +
       '  <div id="ds-ps-tabs" class="ps-tabs"></div>' +
       '</div>' +
       '<div id="ds-ps-recipes" class="ps-recipes"></div>' +
@@ -5197,16 +5192,19 @@
       '  <div id="ds-ps-selected"></div>' +
       '  <div id="ds-ps-refs-bar"></div>' +
       '  <input id="ds-ps-ref-file" type="file" accept="image/png,image/jpeg,image/webp" style="display:none;" />' +
-      '  <div id="ds-ps-data-wrap"><textarea id="ds-ps-data" rows="2" placeholder="차트/표에 넣을 실제 수치나 CSV/표 데이터를 붙여넣으세요... (예: 1분기 120, 2분기 185, 3분기 240)"></textarea></div>' +
-      '  <textarea id="ds-ps-custom" rows="1" placeholder="여기에 없는 표현·내용 변경·주제/초안 요청을 자유롭게 적으세요... (이미지 Ctrl+V 붙여넣기 가능)"></textarea>' +
+      '  <div id="ds-ps-data-wrap"><textarea id="ds-ps-data" rows="2" placeholder="차트/표에 넣을 실제 수치나 CSV 데이터를 붙여넣으세요... (예: 1분기 120, 2분기 185)"></textarea></div>' +
+      '  <textarea id="ds-ps-custom" rows="1" placeholder="바꾸고 싶은 내용을 편하게 적어주세요... (이미지 Ctrl+V 가능)"></textarea>' +
       '  <pre id="ds-ps-preview-box"></pre>' +
+      '  <div class="ps-opt-row">' +
+      '    <button type="button" id="ds-ps-ref-btn" class="ps-opt-chip" title="무드보드·레퍼런스 이미지 첨부 (+Ctrl+V)">+ 참고 이미지</button>' +
+      '    <button type="button" id="ds-ps-data-toggle" class="ps-opt-chip" title="실제 차트/표 수치 붙여넣기">+ 수치</button>' +
+      '    <button type="button" id="ds-ps-creative-btn" class="ps-opt-chip" title="자유 창작 모드: 카드 틀에서 벗어나 헤더 스타일·slides/*.js·2-Pass 시각 점검 허용">자유 창작</button>' +
+      '    <button type="button" id="ds-ps-preview-toggle" class="ps-opt-chip" title="복사될 지시문 전문 확인">전문 보기</button>' +
+      '    <button type="button" id="ds-ps-clear" class="ps-opt-chip" style="display:none;">비우기</button>' +
+      '  </div>' +
       '  <div class="ps-foot-btns">' +
       '    <button type="button" id="ds-ps-save-pin" style="display:none;"></button>' +
-      '    <button type="button" id="ds-ps-copy">지시문 복사</button>' +
-      '    <button type="button" id="ds-ps-ref-btn" title="무드보드·레퍼런스 이미지 첨부 (+Ctrl+V)">+ 참고</button>' +
-      '    <button type="button" id="ds-ps-data-toggle" title="실제 차트/표 수치 붙여넣기">+ 수치</button>' +
-      '    <button type="button" id="ds-ps-preview-toggle">미리보기</button>' +
-      '    <button type="button" id="ds-ps-clear">초기화</button>' +
+      '    <button type="button" id="ds-ps-copy">AI 지시문 복사</button>' +
       '  </div>' +
       '</div>';
 
@@ -5214,6 +5212,34 @@
     opts.rootUi.appendChild(drawerEl);
 
     drawerEl.querySelector('#ds-ps-close').addEventListener('click', close);
+
+    var hdrPinBtnEl = drawerEl.querySelector('#ds-ps-pin-btn');
+    if (hdrPinBtnEl) {
+      if (!opts.setCommentMode) {
+        hdrPinBtnEl.style.display = 'none';
+      } else {
+        hdrPinBtnEl.addEventListener('click', function () {
+          var nextOn = !(optsRef.isCommentMode && optsRef.isCommentMode());
+          optsRef.setCommentMode(nextOn);
+          if (nextOn && optsRef.showToast) {
+            optsRef.showToast('화면 위 수정할 요소를 클릭해 핀을 지정하세요');
+          }
+          syncContext();
+        });
+      }
+    }
+
+    var creativeBtnEl = drawerEl.querySelector('#ds-ps-creative-btn');
+    if (creativeBtnEl) {
+      creativeBtnEl.addEventListener('click', function () {
+        creativeMode = !creativeMode;
+        if (creativeMode && optsRef && optsRef.showToast) {
+          optsRef.showToast('자유 창작 모드 ON — 창의적 레이아웃 + slides/*.js + 2-Pass 시각 점검 포함');
+        }
+        updateFooterState();
+        updatePreview();
+      });
+    }
 
     var tabsEl = drawerEl.querySelector('#ds-ps-tabs');
     if (tabsEl) {
@@ -5233,7 +5259,10 @@
     });
 
     var customInputEl = drawerEl.querySelector('#ds-ps-custom');
-    customInputEl.addEventListener('input', updatePreview);
+    customInputEl.addEventListener('input', function () {
+      updateFooterState();
+      updatePreview();
+    });
 
     function renderRefsBar() {
       var bar = drawerEl.querySelector('#ds-ps-refs-bar');
@@ -5271,6 +5300,7 @@
         chip.appendChild(del);
         bar.appendChild(chip);
       });
+      updateFooterState();
     }
 
     function fetchRefs() {
@@ -5347,13 +5377,16 @@
     var dataWrapEl = drawerEl.querySelector('#ds-ps-data-wrap');
     var dataInputEl = drawerEl.querySelector('#ds-ps-data');
     if (dataInputEl) {
-      dataInputEl.addEventListener('input', updatePreview);
+      dataInputEl.addEventListener('input', function () {
+        updateFooterState();
+        updatePreview();
+      });
     }
     if (dataToggleBtn && dataWrapEl) {
       dataToggleBtn.addEventListener('click', function () {
         dataOpen = !dataOpen;
         dataWrapEl.style.display = dataOpen ? 'block' : 'none';
-        dataToggleBtn.className = dataOpen ? 'active' : '';
+        dataToggleBtn.className = 'ps-opt-chip' + (dataOpen ? ' active' : '');
         if (dataOpen && dataInputEl) dataInputEl.focus();
       });
     }
