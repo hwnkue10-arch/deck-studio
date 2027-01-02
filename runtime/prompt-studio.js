@@ -2856,22 +2856,24 @@
     var style = document.createElement('style');
     style.id = 'ds-prompt-studio-css';
     style.textContent = [
-      '#ds-prompt-drawer{position:fixed;top:56px;right:12px;bottom:16px;width:452px;max-width:calc(100vw - 24px);z-index:9924;background:rgba(11,18,32,0.98);color:#F1F5F9;border:1px solid #24324D;border-radius:14px;box-shadow:0 24px 56px rgba(0,0,0,0.58);display:none;flex-direction:column;overflow:hidden;font-family:"Pretendard","Noto Sans KR",sans-serif;box-sizing:border-box;}',
-      '#ds-prompt-drawer *,#ds-prompt-drawer *::before,#ds-prompt-drawer *::after{box-sizing:border-box;}',
-      '.ps-head{padding:11px 14px;border-bottom:1px solid #1E293B;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0F172A;}',
-      '.ps-head-l{display:flex;align-items:center;gap:7px;min-width:0;flex:1;}',
+      '#ds-prompt-drawer{position:fixed;top:56px;right:12px;bottom:16px;width:452px;max-width:calc(100vw - 24px);z-index:9924;background:rgba(11,18,32,0.98);color:#F1F5F9;border:1px solid #24324D;border-radius:14px;box-shadow:0 24px 56px rgba(0,0,0,0.58);display:none;flex-direction:column;overflow:hidden;font-family:"Pretendard","Noto Sans KR",sans-serif;box-sizing:border-box;color-scheme:dark;}',
+      '#ds-prompt-drawer *,#ds-prompt-drawer *::before,#ds-prompt-drawer *::after{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#334155 transparent;}',
+      '#ds-prompt-drawer *::-webkit-scrollbar{width:6px;height:6px;}',
+      '#ds-prompt-drawer *::-webkit-scrollbar-track{background:transparent;}',
+      '#ds-prompt-drawer *::-webkit-scrollbar-thumb{background:#334155;border-radius:999px;}',
+      '#ds-prompt-drawer *::-webkit-scrollbar-thumb:hover{background:#475569;}',
+      '#ds-prompt-drawer input::placeholder,#ds-prompt-drawer textarea::placeholder{color:#7C8EA8;}',
+      '.ps-head{padding:11px 14px;border-bottom:1px solid #1E293B;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0F172A;flex-shrink:0;}',
+      '.ps-head-l{display:flex;align-items:center;gap:7px;min-width:0;}',
       '.ps-head strong{font-size:13.5px;font-weight:700;color:#F8FAFC;white-space:nowrap;}',
-      '.ps-head-r{display:flex;align-items:center;gap:6px;flex-shrink:0;}',
-      '.ps-slide-badge{font-size:11px;color:#93C5FD;background:#11233F;border:1px solid #1E3A5F;border-radius:999px;padding:2px 9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px;font-weight:600;}',
-      '.ps-close{background:transparent;color:#94A3B8;border:1px solid #2B394F;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:600;cursor:pointer;}',
+      '.ps-head-r{display:flex;align-items:center;gap:6px;flex-shrink:0;min-width:0;}',
+      '#ds-ps-scope-select{background:#11233F;color:#E0F2FE;border:1px solid #1E3A5F;border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:600;cursor:pointer;max-width:170px;outline:none;}',
+      '#ds-ps-scope-select:focus{border-color:#38BDF8;}',
+      '.ps-close{background:transparent;color:#94A3B8;border:1px solid #2B394F;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;}',
       '.ps-close:hover{background:#1E293B;color:#F8FAFC;}',
-      '.ps-ctx{padding:8px 14px;background:#0B1325;border-bottom:1px solid #1E293B;display:flex;flex-direction:column;gap:6px;font-size:11px;color:#94A3B8;}',
-      '.ps-scope-row{display:flex;align-items:center;}',
-      '.ps-scope-bar{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#09101E;border:1px solid #1E293B;padding:3px;border-radius:9px;}',
-      '.ps-scope-btn{background:transparent;color:#94A3B8;border:none;border-radius:6px;padding:5px 6px;font-size:11.5px;font-weight:700;cursor:pointer;text-align:center;white-space:nowrap;transition:background .15s ease,color .15s ease;}',
-      '.ps-scope-btn:hover{color:#E2E8F0;}',
-      '.ps-scope-btn.active{background:#16335B;color:#E0F2FE;box-shadow:0 1px 0 rgba(56,189,248,0.35) inset;}',
-      '.ps-page-picker{display:flex;gap:4px;flex-wrap:wrap;max-height:58px;overflow-y:auto;padding-top:2px;}',
+      '.ps-ctx{padding:7px 14px;background:#0B1325;border-bottom:1px solid #1E293B;display:flex;flex-direction:column;gap:6px;font-size:11px;color:#94A3B8;flex-shrink:0;}',
+      '.ps-ctx:empty{display:none;padding:0;border-bottom:none;}',
+      '.ps-page-picker{display:flex;gap:4px;flex-wrap:wrap;max-height:60px;overflow-y:auto;}',
       '.ps-page-pill{background:#111C33;color:#CBD5E1;border:1px solid #24324D;border-radius:6px;padding:3px 8px;font-size:10.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;max-width:170px;}',
       '.ps-page-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.ps-page-pill.active{background:#1D4FBF;color:#FFFFFF;border-color:#38BDF8;}',
@@ -2880,18 +2882,13 @@
       '.ps-ctx-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;flex:1;}',
       '.ps-ctx-pill{display:inline-flex;align-items:center;gap:5px;background:#172554;border:1px solid #38BDF8;color:#E0F2FE;padding:2px 8px;border-radius:999px;font-size:11px;}',
       '.ps-ctx-pill button{background:none;border:none;color:#93C5FD;cursor:pointer;padding:0;font-size:12px;line-height:1;}',
-      '.ps-ctx-chk{display:inline-flex;align-items:center;gap:5px;color:#FDE68A;cursor:pointer;font-size:11px;}',
-      '.ps-pin-btn{display:inline-flex;align-items:center;gap:4px;background:#172033;color:#7DD3FC;border:1px solid #2A3B55;border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .15s ease,border-color .15s ease;}',
-      '.ps-pin-btn:hover,.ps-pin-btn.on{border-color:#38BDF8;background:#0284C7;color:#FFFFFF;}',
       '.ps-pin-banner{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(14,165,233,0.14);border:1px solid #38BDF8;border-radius:8px;padding:5px 9px;color:#E0F2FE;font-size:11px;}',
       '.ps-pin-txt{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1;overflow:hidden;white-space:nowrap;}',
       '.ps-pin-txt strong{color:#38BDF8;font-weight:700;flex-shrink:0;}',
       '.ps-pin-txt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.ps-pin-banner button{background:#1E293B;color:#CBD5E1;border:1px solid #475569;border-radius:5px;padding:2px 7px;font-size:10px;cursor:pointer;flex-shrink:0;}',
-      '.ps-cmt-flt{background:#111C33;color:#94A3B8;border:1px solid #24324D;border-radius:5px;padding:2px 7px;font-size:10.5px;cursor:pointer;}',
-      '.ps-cmt-flt.active{background:#0F2942;color:#FDE68A;border-color:#F59E0B;}',
-      '.ps-controls{padding:9px 14px 8px;border-bottom:1px solid #1E293B;display:flex;flex-direction:column;gap:8px;}',
-      '.ps-mode-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:#09101E;padding:3px;border-radius:9px;border:1px solid #1E293B;}',
+      '.ps-controls{padding:9px 14px 8px;border-bottom:1px solid #1E293B;display:flex;flex-direction:column;gap:8px;flex-shrink:0;}',
+      '.ps-mode-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#09101E;padding:3px;border-radius:9px;border:1px solid #1E293B;}',
       '.ps-mode-btn{background:transparent;color:#94A3B8;border:none;border-radius:6px;padding:6px 4px;font-size:11.5px;font-weight:700;cursor:pointer;transition:background .15s ease,color .15s ease;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;}',
       '.ps-mode-btn:hover{color:#E2E8F0;}',
       '.ps-mode-btn.active{background:#1D4FBF;color:#FFFFFF;}',
@@ -2899,32 +2896,23 @@
       '.ps-mode-btn.active .ps-mode-badge{background:rgba(255,255,255,0.24);color:#FFFFFF;}',
       '#ds-ps-search{width:100%;background:#131C2E;color:#F8FAFC;border:1px solid #273549;border-radius:8px;padding:7px 11px;font-size:12px;outline:none;transition:border-color .15s ease;}',
       '#ds-ps-search:focus{border-color:#38BDF8;background:#172236;}',
-      '.ps-tabs{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;scrollbar-width:thin;scrollbar-color:#334155 transparent;}',
-      '.ps-tabs::-webkit-scrollbar{height:3px;}',
-      '.ps-tabs::-webkit-scrollbar-thumb{background:#334155;border-radius:999px;}',
+      '.ps-tabs{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-bottom:3px;}',
       '.ps-tab{background:transparent;color:#94A3B8;border:1px solid #24324D;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .15s ease,color .15s ease,border-color .15s ease;}',
       '.ps-tab:hover{color:#E2E8F0;border-color:#3B4F6B;}',
       '.ps-tab.active{background:#16335B;color:#E0F2FE;border-color:#38BDF8;}',
-      '.ps-recipes{display:none;align-items:center;gap:5px;padding:7px 14px 2px;overflow-x:auto;scrollbar-width:thin;}',
-      '.ps-recipes-lbl{font-size:10.5px;font-weight:700;color:#64748B;white-space:nowrap;flex-shrink:0;}',
-      '.ps-recipe-btn{background:#111C33;color:#CBD5E1;border:1px solid #24324D;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;}',
+      '.ps-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;}',
+      '.ps-recipes{grid-column:span 2;display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:2px 0 4px;}',
+      '.ps-recipes-lbl{font-size:10.5px;font-weight:700;color:#7C8EA8;white-space:nowrap;margin-right:2px;}',
+      '.ps-recipe-btn{background:#111C33;color:#CBD5E1;border:1px solid #24324D;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;}',
       '.ps-recipe-btn:hover{border-color:#38BDF8;color:#F8FAFC;}',
       '.ps-recipe-btn.active{background:#0F2942;border-color:#38BDF8;color:#7DD3FC;}',
-      '#ds-ps-grid{flex:1;overflow-y:auto;padding:10px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:start;}',
-      '#ds-ps-grid.ps-comments-view{grid-template-columns:1fr;gap:8px;}',
-      '.ps-cmt-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:2px 2px 4px;}',
-      '.ps-cmt-card{background:#111C33;border:1px solid #24324D;border-radius:10px;padding:10px 11px;display:flex;flex-direction:column;gap:6px;}',
-      '.ps-cmt-card.hi{border-color:#38BDF8;box-shadow:0 0 0 1px #38BDF8 inset;}',
-      '.ps-cmt-card-head{display:flex;align-items:center;gap:6px;font-size:11px;color:#94A3B8;}',
-      '.ps-cmt-card-head input{margin:0;flex-shrink:0;}',
-      '.ps-cmt-card-loc{color:#7DD3FC;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}',
-      '.ps-cmt-card-note{font-size:12px;color:#F8FAFC;line-height:1.45;white-space:pre-wrap;word-break:break-word;padding-left:20px;}',
-      '.ps-cmt-card-acts{display:flex;gap:5px;flex-wrap:wrap;padding-left:20px;}',
-      '.ps-cmt-card-acts button{background:#1E293B;color:#E2E8F0;border:1px solid #334155;border-radius:6px;padding:3px 8px;font-size:10.5px;font-weight:600;cursor:pointer;}',
-      '.ps-cmt-card-acts button.pri{background:#0F2942;color:#38BDF8;border-color:#0284C7;}',
-      '.ps-cmt-card-acts button.ok{background:#1D4FBF;color:#FFFFFF;border-color:#2563EB;}',
-      '.ps-cmt-card-acts button.del{background:#7F1D1D;color:#FEE2E2;border-color:#991B1B;margin-left:auto;}',
-      '.ps-card{position:relative;background:#101A2F;border:1px solid #202E47;border-radius:11px;padding:9px;text-align:left;color:#E2E8F0;cursor:pointer;display:flex;flex-direction:column;gap:7px;transition:border-color .15s ease,background .15s ease,transform .15s ease;outline:none;}',
+      '#ds-ps-grid{flex:1;min-height:0;overflow-y:auto;padding:10px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:start;}',
+      '#ds-ps-preview-overlay{position:absolute;inset:0;z-index:20;background:rgba(9,16,30,0.98);display:none;flex-direction:column;border-top:1px solid #1E293B;}',
+      '.ps-pv-head{padding:9px 14px;border-bottom:1px solid #1E293B;display:flex;align-items:center;justify-content:space-between;background:#0F172A;font-size:12px;color:#E2E8F0;font-weight:700;}',
+      '.ps-pv-head button{background:transparent;color:#94A3B8;border:1px solid #2B394F;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;}',
+      '.ps-pv-head button:hover{background:#1E293B;color:#F8FAFC;}',
+      '#ds-ps-preview-box{flex:1;margin:0;overflow:auto;background:#080F1D;padding:12px 14px;font-size:11.5px;line-height:1.5;color:#CBD5E1;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;}',
+      '.ps-card{position:relative;background:#101A2F;border:1px solid #202E47;border-radius:11px;padding:9px;text-align:left;color:#E2E8F0;cursor:pointer;display:flex;flex-direction:column;gap:7px;transition:border-color .15s ease,background .15s ease;outline:none;}',
       '.ps-card:hover,.ps-card:focus-visible{border-color:#38BDF8;background:#152340;}',
       '.ps-card.selected{border-color:#38BDF8;background:#162A4E;box-shadow:0 0 0 1px #38BDF8 inset;}',
       '.ps-fav{position:absolute;top:12px;left:12px;width:22px;height:22px;border-radius:6px;background:rgba(9,16,30,0.72);border:1px solid rgba(148,163,184,0.2);color:#94A3B8;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:4;padding:0;opacity:.75;transition:opacity .15s ease,color .15s ease;}',
@@ -2938,23 +2926,24 @@
       '.ps-title{font-size:12.5px;font-weight:700;color:#F8FAFC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}',
       '.ps-tag{display:none;}',
       '.ps-desc{font-size:11px;color:#94A3B8;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}',
-      '.ps-foot{border-top:1px solid #1E293B;background:#0B1325;padding:9px 14px 12px;display:flex;flex-direction:column;gap:7px;}',
+      '.ps-foot{border-top:1px solid #1E293B;background:#0B1325;padding:9px 14px 12px;display:flex;flex-direction:column;gap:7px;flex-shrink:0;}',
       '#ds-ps-selected{display:flex;gap:5px;flex-wrap:wrap;max-height:50px;overflow-y:auto;}',
       '#ds-ps-selected:empty{display:none;}',
       '.ps-sel-pill{display:inline-flex;align-items:center;gap:4px;background:#16335B;color:#E0F2FE;border:1px solid #38BDF8;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:600;}',
       '.ps-sel-pill button{background:none;border:none;color:#93C5FD;cursor:pointer;padding:0;font-size:12px;line-height:1;}',
-      '#ds-ps-custom{width:100%;resize:vertical;min-height:38px;max-height:92px;background:#131C2E;color:#F8FAFC;border:1px solid #273549;border-radius:8px;padding:7px 10px;font-size:12px;font-family:inherit;outline:none;line-height:1.4;}',
+      '#ds-ps-cmt-note{display:none;font-size:11px;color:#FDE68A;padding:1px 2px;}',
+      '#ds-ps-custom{width:100%;resize:vertical;min-height:36px;max-height:84px;background:#131C2E;color:#F8FAFC;border:1px solid #273549;border-radius:8px;padding:7px 10px;font-size:12px;font-family:inherit;outline:none;line-height:1.4;}',
       '#ds-ps-custom:focus{border-color:#38BDF8;background:#172236;}',
       '#ds-ps-data-wrap{display:none;}',
-      '#ds-ps-data{width:100%;resize:vertical;min-height:48px;max-height:110px;background:#0F172A;color:#E0F2FE;border:1px solid #0284C7;border-radius:8px;padding:7px 10px;font-size:11px;font-family:ui-monospace,Consolas,monospace;outline:none;box-sizing:border-box;}',
+      '#ds-ps-data{width:100%;resize:vertical;min-height:44px;max-height:82px;background:#0F172A;color:#E0F2FE;border:1px solid #0284C7;border-radius:8px;padding:6px 10px;font-size:11px;font-family:ui-monospace,Consolas,monospace;outline:none;box-sizing:border-box;}',
       '.ps-opt-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}',
       '.ps-opt-chip{display:inline-flex;align-items:center;gap:3px;background:transparent;color:#94A3B8;border:1px solid #24324D;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease,border-color .15s ease;}',
       '.ps-opt-chip:hover{color:#E2E8F0;border-color:#3B4F6B;background:#131F35;}',
       '#ds-ps-data-toggle.active,#ds-ps-preview-toggle.active{background:#0F2942;border-color:#38BDF8;color:#7DD3FC;}',
       '#ds-ps-creative-btn{color:#C4B5FD;border-color:#3B2764;}',
       '#ds-ps-creative-btn:hover,#ds-ps-creative-btn.on{background:#3B0764;border-color:#A78BFA;color:#F5F3FF;}',
-      '#ds-ps-clear{margin-left:auto;border-color:transparent;color:#64748B;}',
-      '#ds-ps-clear:hover{color:#F87171;background:rgba(127,29,29,0.22);border-color:rgba(248,113,113,0.3);}',
+      '#ds-ps-clear{margin-left:auto;border-color:rgba(148,163,184,0.22);color:#94A3B8;}',
+      '#ds-ps-clear:hover{color:#F87171;background:rgba(127,29,29,0.22);border-color:rgba(248,113,113,0.35);}',
       '#ds-ps-refs-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}',
       '#ds-ps-refs-bar:empty{display:none;}',
       '.ps-ref-chip{position:relative;display:inline-flex;align-items:center;gap:4px;background:#0F172A;border:1px solid #334155;border-radius:6px;padding:2px 6px 2px 2px;font-size:10px;color:#CBD5E1;max-width:150px;}',
@@ -2962,9 +2951,6 @@
       '.ps-ref-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.ps-ref-chip button{background:none;border:none;color:#94A3B8;cursor:pointer;padding:0 2px;font-size:12px;line-height:1;}',
       '.ps-ref-chip button:hover{color:#F87171;}',
-      '#ds-ps-copy-cmt-cmd{background:#0284C7;color:#FFFFFF;border:1px solid #38BDF8;border-radius:6px;padding:3px 9px;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;}',
-      '#ds-ps-copy-cmt-cmd:hover{background:#0EA5E9;}',
-      '#ds-ps-preview-box{display:none;margin:0;max-height:120px;overflow-y:auto;background:#080F1D;border:1px solid #24324D;border-radius:8px;padding:8px 10px;font-size:11px;line-height:1.45;color:#CBD5E1;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;}',
       '.ps-foot-btns{display:flex;gap:6px;align-items:stretch;}',
       '#ds-ps-copy{flex:1;background:linear-gradient(135deg,#0284C7,#1D4FBF);color:#FFFFFF;border:1px solid #38BDF8;border-radius:8px;padding:9px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 3px 12px rgba(2,132,199,0.25);}',
       '#ds-ps-copy:hover{filter:brightness(1.08);}',
@@ -4232,7 +4218,6 @@
       { id: 'intents', label: '추천', badge: q && intentCount > 0 ? String(intentCount) : '' },
       { id: 'catalog', label: '전체 도감', badge: q && catalogCount > 0 ? String(catalogCount) : '' },
       { id: 'favorites', label: '★ 즐겨찾기', badge: favCount > 0 ? String(favCount) : '' },
-      { id: 'comments', label: '코멘트', badge: openCommentsCount > 0 ? String(openCommentsCount) : '' },
     ].forEach(function (m) {
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -4265,7 +4250,7 @@
     var tabsEl = drawerEl.querySelector('#ds-ps-tabs');
     tabsEl.innerHTML = '';
     var ds = getCurrentDataset();
-    if (activeMode === 'favorites' || activeMode === 'comments') {
+    if (activeMode === 'favorites' || (activeMode === 'intents' && activeScope === 'deck')) {
       tabsEl.style.display = 'none';
       return;
     }
@@ -4295,15 +4280,12 @@
 
   function updatePreview() {
     if (!drawerEl) return;
+    var overlay = drawerEl.querySelector('#ds-ps-preview-overlay');
     var box = drawerEl.querySelector('#ds-ps-preview-box');
     var btn = drawerEl.querySelector('#ds-ps-preview-toggle');
     if (btn) btn.className = 'ps-opt-chip' + (previewOpen ? ' active' : '');
-    if (!box) return;
-    if (!previewOpen) {
-      box.style.display = 'none';
-      return;
-    }
-    box.style.display = 'block';
+    if (overlay) overlay.style.display = previewOpen ? 'flex' : 'none';
+    if (!previewOpen || !box) return;
     box.textContent = buildPromptText().text;
   }
 
@@ -4569,14 +4551,8 @@
 
   function renderGrid() {
     if (!drawerEl) return;
-    renderRecipes();
     var gridEl = drawerEl.querySelector('#ds-ps-grid');
     gridEl.innerHTML = '';
-    if (activeMode === 'comments') {
-      gridEl.className = 'ps-comments-view';
-      renderCommentsView(gridEl);
-      return;
-    }
     gridEl.className = '';
     var ds = getCurrentDataset();
     var q = searchQuery.trim().toLowerCase();
@@ -4586,6 +4562,38 @@
       if (activeCategory !== 'all' && item.category !== activeCategory) return false;
       return matchesQuery(item, q, catLabelMap);
     });
+
+    if (activeMode === 'intents' && activeScope !== 'deck' && !q) {
+      var recWrap = document.createElement('div');
+      recWrap.id = 'ds-ps-recipes';
+      recWrap.className = 'ps-recipes';
+      var recLbl = document.createElement('span');
+      recLbl.className = 'ps-recipes-lbl';
+      recLbl.textContent = '1클릭 조합';
+      recWrap.appendChild(recLbl);
+      QUICK_RECIPES.forEach(function (rec) {
+        var isOn = rec.ids.every(function (rid) { return selectedIds.indexOf(rid) !== -1; });
+        var rBtn = document.createElement('button');
+        rBtn.type = 'button';
+        rBtn.className = 'ps-recipe-btn' + (isOn ? ' active' : '');
+        rBtn.dataset.recipeId = rec.id;
+        rBtn.textContent = rec.label;
+        rBtn.addEventListener('click', function () {
+          if (isOn) {
+            selectedIds = selectedIds.filter(function (id) { return rec.ids.indexOf(id) === -1; });
+          } else {
+            rec.ids.forEach(function (rid) {
+              if (selectedIds.indexOf(rid) === -1) selectedIds.push(rid);
+            });
+          }
+          renderGrid();
+          renderSelectedPills();
+          updatePreview();
+        });
+        recWrap.appendChild(rBtn);
+      });
+      gridEl.appendChild(recWrap);
+    }
 
     if (filtered.length === 0) {
       var empty = document.createElement('div');
@@ -4658,7 +4666,21 @@
     }
     if (creativeBtn) {
       creativeBtn.className = 'ps-opt-chip' + (creativeMode ? ' on' : '');
-      creativeBtn.textContent = creativeMode ? '자유 창작 ON' : '자유 창작';
+      creativeBtn.textContent = creativeMode ? '고퀄 자유 연출 ON' : '고퀄 자유 연출';
+    }
+
+    var cmtNote = drawerEl.querySelector('#ds-ps-cmt-note');
+    if (cmtNote) {
+      var cData = getFilteredOpenComments();
+      var activeCmtCount = includeComments
+        ? cData.matching.filter(function (c) { return excludedCommentIds.indexOf(c.id) === -1; }).length
+        : 0;
+      if (activeCmtCount > 0) {
+        cmtNote.textContent = '미해결 코멘트 ' + activeCmtCount + '건이 지시문에 자동 포함됩니다';
+        cmtNote.style.display = 'block';
+      } else {
+        cmtNote.style.display = 'none';
+      }
     }
 
     var n = selectedIds.length;
@@ -4799,69 +4821,26 @@
     var targetData = getTargetSlidesInfo();
 
     var curTarget = targetData.targets[0] || {};
-    var badgeText = '#' + slideNo + (curTarget.title ? ' ' + curTarget.title : '');
-    if (activeScope === 'deck') {
-      badgeText = '전체 ' + (targetData.allSlides.length || 0) + '장';
-    } else if (activeScope === 'select') {
-      badgeText = '선택 ' + targetData.targets.length + '장';
-    }
-    var badgeEl = drawerEl.querySelector('#ds-ps-slide-badge');
-    badgeEl.textContent = badgeText;
     var rootPath = optsRef.studioCtx && optsRef.studioCtx.root ? optsRef.studioCtx.root + ' · ' : '';
-    if (activeScope === 'deck') {
-      badgeEl.title = rootPath + '전체 덱 (' + (targetData.allSlides.length || 0) + '장 · deck.json + slides/*.html)';
-    } else if (activeScope === 'select') {
-      badgeEl.title =
-        rootPath +
-        targetData.targets
-          .map(function (t) {
-            return '#' + t.no + ' ' + t.file;
-          })
-          .join(', ');
-    } else {
-      badgeEl.title = rootPath + '#' + slideNo + ' ' + slideFile + ' (step ' + (info.step || 0) + ')';
-    }
-
-    var hdrPinBtn = drawerEl.querySelector('#ds-ps-pin-btn');
-    if (hdrPinBtn) {
-      var isPinOn = Boolean(optsRef.isCommentMode && optsRef.isCommentMode());
-      hdrPinBtn.className = 'ps-pin-btn' + (isPinOn ? ' on' : '');
-      hdrPinBtn.innerHTML = PIN_SVG + '<span>' + (isPinOn ? '핀 ON' : '핀') + '</span>';
+    var scopeSel = drawerEl.querySelector('#ds-ps-scope-select');
+    if (scopeSel) {
+      var optSlide = scopeSel.querySelector('option[value="slide"]');
+      var optSelect = scopeSel.querySelector('option[value="select"]');
+      var optDeck = scopeSel.querySelector('option[value="deck"]');
+      if (optSlide) optSlide.textContent = '#' + slideNo + ' 이 페이지';
+      if (optSelect) optSelect.textContent = activeScope === 'select' ? '여러 장 (' + targetData.targets.length + '장)' : '여러 장 선택';
+      if (optDeck) optDeck.textContent = '전체 덱 (' + (targetData.allSlides.length || 0) + '장)';
+      scopeSel.value = activeScope;
+      scopeSel.title =
+        activeScope === 'deck'
+          ? rootPath + '전체 덱 (' + (targetData.allSlides.length || 0) + '장 · deck.json + slides/*.html)'
+          : activeScope === 'select'
+          ? rootPath + targetData.targets.map(function (t) { return '#' + t.no + ' ' + t.file; }).join(', ')
+          : rootPath + '#' + slideNo + ' ' + slideFile + ' (step ' + (info.step || 0) + ')';
     }
 
     var ctxEl = drawerEl.querySelector('#ds-ps-context');
     ctxEl.innerHTML = '';
-
-    var scopeRow = document.createElement('div');
-    scopeRow.className = 'ps-scope-row';
-    var scopeBar = document.createElement('div');
-    scopeBar.id = 'ds-ps-scope';
-    scopeBar.className = 'ps-scope-bar';
-    [
-      { id: 'slide', label: '이 페이지' },
-      { id: 'select', label: '여러 장' },
-      { id: 'deck', label: '전체 덱' },
-    ].forEach(function (sc) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ps-scope-btn' + (activeScope === sc.id ? ' active' : '');
-      btn.dataset.scope = sc.id;
-      btn.textContent = sc.label;
-      btn.addEventListener('click', function () {
-        if (activeScope === sc.id) return;
-        activeScope = sc.id;
-        if (activeScope === 'select' && selectedSlideIds.length === 0 && info.slideId) {
-          selectedSlideIds = [info.slideId];
-        }
-        syncContext();
-        renderModes();
-        renderTabs();
-        renderGrid();
-      });
-      scopeBar.appendChild(btn);
-    });
-    scopeRow.appendChild(scopeBar);
-    ctxEl.appendChild(scopeRow);
 
     if (activeScope === 'select') {
       var pickerEl = document.createElement('div');
@@ -5171,12 +5150,13 @@
       '  <div class="ps-head-l">' +
       SPARKLE_SVG +
       '    <strong>AI 스튜디오</strong>' +
-      '    <span id="ds-ps-slide-badge" class="ps-slide-badge"></span>' +
       '  </div>' +
       '  <div class="ps-head-r">' +
-      '    <button type="button" id="ds-ps-pin-btn" class="ps-pin-btn" title="화면 위 수정할 위치 클릭해 핀 지정 (단축키 C)">' +
-      PIN_SVG +
-      '<span>핀</span></button>' +
+      '    <select id="ds-ps-scope-select" aria-label="수정 대상 범위">' +
+      '      <option value="slide">이 페이지</option>' +
+      '      <option value="select">여러 장 선택</option>' +
+      '      <option value="deck">전체 덱</option>' +
+      '    </select>' +
       '    <button type="button" id="ds-ps-close" class="ps-close">닫기</button>' +
       '  </div>' +
       '</div>' +
@@ -5186,19 +5166,27 @@
       '  <input id="ds-ps-search" type="search" placeholder="원하는 효과·차트·레이아웃 검색..." />' +
       '  <div id="ds-ps-tabs" class="ps-tabs"></div>' +
       '</div>' +
-      '<div id="ds-ps-recipes" class="ps-recipes"></div>' +
-      '<div id="ds-ps-grid"></div>' +
+      '<div class="ps-body">' +
+      '  <div id="ds-ps-grid"></div>' +
+      '  <div id="ds-ps-preview-overlay">' +
+      '    <div class="ps-pv-head">' +
+      '      <span>복사될 AI 지시문 전문</span>' +
+      '      <button type="button" id="ds-ps-pv-close">닫기</button>' +
+      '    </div>' +
+      '    <pre id="ds-ps-preview-box"></pre>' +
+      '  </div>' +
+      '</div>' +
       '<div class="ps-foot">' +
       '  <div id="ds-ps-selected"></div>' +
       '  <div id="ds-ps-refs-bar"></div>' +
+      '  <div id="ds-ps-cmt-note"></div>' +
       '  <input id="ds-ps-ref-file" type="file" accept="image/png,image/jpeg,image/webp" style="display:none;" />' +
       '  <div id="ds-ps-data-wrap"><textarea id="ds-ps-data" rows="2" placeholder="차트/표에 넣을 실제 수치나 CSV 데이터를 붙여넣으세요... (예: 1분기 120, 2분기 185)"></textarea></div>' +
       '  <textarea id="ds-ps-custom" rows="1" placeholder="바꾸고 싶은 내용을 편하게 적어주세요... (이미지 Ctrl+V 가능)"></textarea>' +
-      '  <pre id="ds-ps-preview-box"></pre>' +
       '  <div class="ps-opt-row">' +
       '    <button type="button" id="ds-ps-ref-btn" class="ps-opt-chip" title="무드보드·레퍼런스 이미지 첨부 (+Ctrl+V)">+ 참고 이미지</button>' +
       '    <button type="button" id="ds-ps-data-toggle" class="ps-opt-chip" title="실제 차트/표 수치 붙여넣기">+ 수치</button>' +
-      '    <button type="button" id="ds-ps-creative-btn" class="ps-opt-chip" title="자유 창작 모드: 카드 틀에서 벗어나 헤더 스타일·slides/*.js·2-Pass 시각 점검 허용">자유 창작</button>' +
+      '    <button type="button" id="ds-ps-creative-btn" class="ps-opt-chip" title="고퀄 자유 연출: 템플릿 틀을 깨고 자유 헤더·slides/*.js·2-Pass 시각 점검 허용">고퀄 자유 연출</button>' +
       '    <button type="button" id="ds-ps-preview-toggle" class="ps-opt-chip" title="복사될 지시문 전문 확인">전문 보기</button>' +
       '    <button type="button" id="ds-ps-clear" class="ps-opt-chip" style="display:none;">비우기</button>' +
       '  </div>' +
@@ -5213,20 +5201,29 @@
 
     drawerEl.querySelector('#ds-ps-close').addEventListener('click', close);
 
-    var hdrPinBtnEl = drawerEl.querySelector('#ds-ps-pin-btn');
-    if (hdrPinBtnEl) {
-      if (!opts.setCommentMode) {
-        hdrPinBtnEl.style.display = 'none';
-      } else {
-        hdrPinBtnEl.addEventListener('click', function () {
-          var nextOn = !(optsRef.isCommentMode && optsRef.isCommentMode());
-          optsRef.setCommentMode(nextOn);
-          if (nextOn && optsRef.showToast) {
-            optsRef.showToast('화면 위 수정할 요소를 클릭해 핀을 지정하세요');
-          }
-          syncContext();
-        });
-      }
+    var pvCloseBtn = drawerEl.querySelector('#ds-ps-pv-close');
+    if (pvCloseBtn) {
+      pvCloseBtn.addEventListener('click', function () {
+        previewOpen = false;
+        updatePreview();
+      });
+    }
+
+    var scopeSelEl = drawerEl.querySelector('#ds-ps-scope-select');
+    if (scopeSelEl) {
+      scopeSelEl.addEventListener('change', function () {
+        var nextScope = scopeSelEl.value;
+        if (activeScope === nextScope) return;
+        activeScope = nextScope;
+        var curInfo = optsRef && optsRef.getActiveSlideInfo ? optsRef.getActiveSlideInfo() : {};
+        if (activeScope === 'select' && selectedSlideIds.length === 0 && curInfo.slideId) {
+          selectedSlideIds = [curInfo.slideId];
+        }
+        syncContext();
+        renderModes();
+        renderTabs();
+        renderGrid();
+      });
     }
 
     var creativeBtnEl = drawerEl.querySelector('#ds-ps-creative-btn');
@@ -5234,7 +5231,7 @@
       creativeBtnEl.addEventListener('click', function () {
         creativeMode = !creativeMode;
         if (creativeMode && optsRef && optsRef.showToast) {
-          optsRef.showToast('자유 창작 모드 ON — 창의적 레이아웃 + slides/*.js + 2-Pass 시각 점검 포함');
+          optsRef.showToast('고퀄 자유 연출 ON — 자유 헤더 + slides/*.js + 2-Pass 점검 포함');
         }
         updateFooterState();
         updatePreview();
@@ -5385,6 +5382,10 @@
     if (dataToggleBtn && dataWrapEl) {
       dataToggleBtn.addEventListener('click', function () {
         dataOpen = !dataOpen;
+        if (dataOpen && previewOpen) {
+          previewOpen = false;
+          updatePreview();
+        }
         dataWrapEl.style.display = dataOpen ? 'block' : 'none';
         dataToggleBtn.className = 'ps-opt-chip' + (dataOpen ? ' active' : '');
         if (dataOpen && dataInputEl) dataInputEl.focus();
@@ -5393,6 +5394,11 @@
 
     drawerEl.querySelector('#ds-ps-preview-toggle').addEventListener('click', function () {
       previewOpen = !previewOpen;
+      if (previewOpen && dataOpen) {
+        dataOpen = false;
+        if (dataWrapEl) dataWrapEl.style.display = 'none';
+        if (dataToggleBtn) dataToggleBtn.className = 'ps-opt-chip';
+      }
       updatePreview();
     });
 
@@ -5497,6 +5503,10 @@
       pinTarget = null;
       editingComment = null;
       excludedCommentIds = [];
+      dataOpen = false;
+      previewOpen = false;
+      if (dataWrapEl) dataWrapEl.style.display = 'none';
+      if (dataToggleBtn) dataToggleBtn.className = 'ps-opt-chip';
       if (optsRef && optsRef.setPreviewPin) optsRef.setPreviewPin(null);
       drawerEl.querySelector('#ds-ps-custom').value = '';
       if (dataInputEl) dataInputEl.value = '';
@@ -5504,6 +5514,7 @@
       renderGrid();
       renderSelectedPills();
       syncContext();
+      updatePreview();
     });
 
     renderModes();

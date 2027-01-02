@@ -48,6 +48,19 @@
   rootUi.setAttribute('data-deck-ui', '1');
   document.body.appendChild(rootUi);
 
+  var inspStyle = document.createElement('style');
+  inspStyle.id = 'ds-inspector-ui-css';
+  inspStyle.textContent =
+    '#deck-inspector-root{color-scheme:dark;}' +
+    '#deck-inspector-root *{scrollbar-width:thin;scrollbar-color:#334155 transparent;}' +
+    '#deck-inspector-root *::-webkit-scrollbar{width:6px;height:6px;}' +
+    '#deck-inspector-root *::-webkit-scrollbar-track{background:transparent;}' +
+    '#deck-inspector-root *::-webkit-scrollbar-thumb{background:#334155;border-radius:999px;}' +
+    '#deck-inspector-root *::-webkit-scrollbar-thumb:hover{background:#475569;}' +
+    '#deck-inspector-root input::placeholder,#deck-inspector-root textarea::placeholder{color:#7C8EA8;}' +
+    '.ds-checker-bg{background-color:#CBD5E1;background-image:linear-gradient(45deg,#94A3B8 25%,transparent 25%),linear-gradient(-45deg,#94A3B8 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#94A3B8 75%),linear-gradient(-45deg,transparent 75%,#94A3B8 75%);background-size:10px 10px;background-position:0 0,0 5px,5px -5px,-5px 0;}';
+  document.head.appendChild(inspStyle);
+
   var stageOverlay = document.createElement('div');
   stageOverlay.id = 'deck-inspector-stage-overlay';
   stageOverlay.style.cssText =
@@ -57,10 +70,11 @@
   var toastEl = document.createElement('div');
   toastEl.id = 'deck-inspector-toast';
   toastEl.style.cssText =
-    'position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:9950;' +
-    'background:rgba(15,23,42,0.95);color:#F8FAFC;border:1px solid #38BDF8;' +
-    'border-radius:999px;padding:7px 16px;font-family:ui-monospace,Consolas,monospace;' +
-    'font-size:13px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease;';
+    'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9955;' +
+    'background:rgba(15,23,42,0.96);color:#F8FAFC;border:1px solid #38BDF8;' +
+    'border-radius:999px;padding:8px 18px;font-family:"Pretendard","Noto Sans KR",sans-serif;' +
+    'font-size:12.5px;font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,0.45);' +
+    'opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease;white-space:nowrap;';
   rootUi.appendChild(toastEl);
 
   var modeBadge = document.createElement('div');
@@ -160,15 +174,15 @@
   slideFilePill.type = 'button';
   slideFilePill.title = '클릭하여 슬라이드 파일 경로 복사';
   slideFilePill.style.cssText =
-    'background:rgba(30,41,59,0.65);color:#94A3B8;border:1px solid #1E293B;border-radius:999px;' +
+    'background:rgba(30,41,59,0.75);color:#A8B8CE;border:1px solid #24324D;border-radius:999px;' +
     'padding:3px 10px;font-size:11.5px;font-family:ui-monospace,Consolas,monospace;cursor:pointer;white-space:nowrap;transition:color .15s ease,border-color .15s ease;';
   slideFilePill.addEventListener('mouseenter', function () {
     slideFilePill.style.color = '#38BDF8';
-    slideFilePill.style.borderColor = '#334155';
+    slideFilePill.style.borderColor = '#38BDF8';
   });
   slideFilePill.addEventListener('mouseleave', function () {
-    slideFilePill.style.color = '#94A3B8';
-    slideFilePill.style.borderColor = '#1E293B';
+    slideFilePill.style.color = '#A8B8CE';
+    slideFilePill.style.borderColor = '#24324D';
   });
   slideFilePill.addEventListener('click', function () {
     var info = getActiveSlideInfo();
@@ -522,7 +536,7 @@
       card.dataset.slideIndex = String(idx);
       card.draggable = true;
       card.style.cssText =
-        'position:relative;width:100%;box-sizing:border-box;overflow:hidden;background:' +
+        'position:relative;width:100%;flex-shrink:0;box-sizing:border-box;overflow:hidden;background:' +
         (isCurrent ? '#172554' : '#111827') +
         ';border:2px solid ' +
         (isCurrent ? '#38BDF8' : '#1E293B') +
@@ -571,15 +585,17 @@
       // Small reorder arrows shown on hover
       var moveBox = document.createElement('div');
       moveBox.style.cssText =
-        'position:absolute;top:8px;right:8px;display:none;gap:3px;z-index:2;';
+        'position:absolute;top:8px;right:8px;display:none;gap:2px;z-index:3;' +
+        'background:rgba(9,16,30,0.92);border:1px solid #334155;border-radius:6px;padding:2px;' +
+        'box-shadow:0 4px 12px rgba(0,0,0,0.5);';
       function mkMove(txt, dir, disabled) {
         var b = document.createElement('button');
         b.type = 'button';
         b.textContent = txt;
         b.disabled = disabled;
         b.style.cssText =
-          'background:rgba(15,23,42,0.88);color:#F8FAFC;border:1px solid #475569;' +
-          'border-radius:4px;padding:1px 5px;font-size:11px;cursor:pointer;opacity:' +
+          'background:transparent;color:#F8FAFC;border:none;' +
+          'border-radius:4px;padding:2px 5px;font-size:11px;font-weight:700;cursor:pointer;opacity:' +
           (disabled ? '0.35' : '1') +
           ';';
         b.addEventListener('click', function (e) {
@@ -780,7 +796,14 @@
       setMoreOpen(false);
     }
     if (window.Deck && window.Deck.setInsets) {
-      var rightInset = !on && window.DeckPromptStudio && window.DeckPromptStudio.isOpen && window.DeckPromptStudio.isOpen() ? 468 : 0;
+      var rightInset = 0;
+      if (!on) {
+        if (window.DeckPromptStudio && window.DeckPromptStudio.isOpen && window.DeckPromptStudio.isOpen()) {
+          rightInset = 468;
+        } else if (commentsPanelOpen || settingsPanelOpen || assetsPanelOpen || historyPanelOpen || validatePanel.style.display === 'flex') {
+          rightInset = 414;
+        }
+      }
       window.Deck.setInsets(on ? { left: 0, top: 0, right: 0, bottom: 0 } : { left: RAIL_WIDTH, top: BAR_HEIGHT, right: rightInset, bottom: 0 });
     }
     modeBadge.style.left = on ? '16px' : RAIL_WIDTH + 16 + 'px';
@@ -789,20 +812,28 @@
   btnPresent.addEventListener('click', function () { setPresentPreview(true); });
   btnEditMode.addEventListener('click', function () { setPresentPreview(false); });
 
+  var RIGHT_DRAWER_CSS =
+    'position:fixed;top:56px;right:12px;bottom:16px;width:396px;max-width:calc(100vw - 24px);z-index:9924;' +
+    'background:rgba(11,18,32,0.98);color:#F1F5F9;border:1px solid #24324D;' +
+    'border-radius:14px;padding:14px;display:none;flex-direction:column;gap:10px;' +
+    'box-shadow:0 22px 52px rgba(0,0,0,0.55);font-size:13px;box-sizing:border-box;';
+
+  function syncDrawerInset(widthPx) {
+    if (!presentMode && window.Deck && window.Deck.setInsets) {
+      window.Deck.setInsets({ left: RAIL_WIDTH, top: BAR_HEIGHT, right: widthPx || 0, bottom: 0 });
+    }
+  }
+
   // Right Drawers (only one open at a time)
   var validatePanel = document.createElement('aside');
   validatePanel.id = 'deck-validate-panel';
-  validatePanel.style.cssText =
-    'position:fixed;top:56px;right:16px;bottom:44px;width:390px;z-index:9922;' +
-    'background:rgba(15,23,42,0.96);color:#F1F5F9;border:1px solid #334155;' +
-    'border-radius:12px;padding:14px;display:none;flex-direction:column;gap:10px;' +
-    'box-shadow:0 18px 42px rgba(0,0,0,0.45);font-size:13px;';
+  validatePanel.style.cssText = RIGHT_DRAWER_CSS;
   validatePanel.innerHTML =
-    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:8px;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1E293B;padding-bottom:8px;">' +
     '  <strong id="ds-val-summary" style="color:#38BDF8;">검사 결과</strong>' +
     '  <div style="display:flex;gap:6px;">' +
-    '    <button type="button" id="ds-val-copy" style="background:#1D4FBF;color:#FFF;border:none;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:12px;">수정 지시 복사</button>' +
-    '    <button type="button" id="ds-val-close" style="background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px;">닫기</button>' +
+    '    <button type="button" id="ds-val-copy" style="background:#1D4FBF;color:#FFF;border:none;border-radius:6px;padding:4px 9px;cursor:pointer;font-size:12px;font-weight:700;">수정 지시 복사</button>' +
+    '    <button type="button" id="ds-val-close" style="background:transparent;color:#94A3B8;border:1px solid #2B394F;border-radius:6px;padding:4px 9px;cursor:pointer;font-size:12px;">닫기</button>' +
     '  </div>' +
     '</div>' +
     '<div id="ds-val-list" style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;"></div>';
@@ -810,24 +841,29 @@
 
   var commentsPanel = document.createElement('aside');
   commentsPanel.id = 'deck-comments-panel';
-  commentsPanel.style.cssText =
-    'position:fixed;top:56px;right:16px;bottom:44px;width:390px;z-index:9920;' +
-    'background:rgba(15,23,42,0.96);color:#F1F5F9;border:1px solid #334155;' +
-    'border-radius:12px;padding:16px;display:none;flex-direction:column;gap:12px;' +
-    'box-shadow:0 18px 42px rgba(0,0,0,0.45);font-size:14px;';
+  commentsPanel.style.cssText = RIGHT_DRAWER_CSS;
   commentsPanel.innerHTML =
-    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:8px;gap:6px;">' +
-    '  <strong style="color:#38BDF8;font-size:13px;">브라우저 코멘트</strong>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1E293B;padding-bottom:8px;gap:6px;">' +
+    '  <strong style="color:#F8FAFC;font-size:13.5px;">코멘트</strong>' +
     '  <div style="display:flex;gap:6px;">' +
-    '    <button type="button" id="deck-cp-add" style="background:#0F2942;color:#38BDF8;border:1px solid #0284C7;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px;font-weight:700;">+ 핀 찍기</button>' +
-    '    <button type="button" id="deck-cp-prompt" style="background:#1D4FBF;color:#FFF;border:none;border-radius:6px;padding:4px 9px;cursor:pointer;font-size:12px;font-weight:700;">지시 복사</button>' +
-    '    <button type="button" id="deck-cp-close" style="background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:12px;">닫기</button>' +
+    '    <button type="button" id="deck-cp-add" style="background:#0F2942;color:#7DD3FC;border:1px solid #0284C7;border-radius:6px;padding:4px 9px;cursor:pointer;font-size:12px;font-weight:700;">+ 핀 찍기</button>' +
+    '    <button type="button" id="deck-cp-close" style="background:transparent;color:#94A3B8;border:1px solid #2B394F;border-radius:6px;padding:4px 9px;cursor:pointer;font-size:12px;">닫기</button>' +
     '  </div>' +
     '</div>' +
-    '<div id="deck-cp-list" style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;"></div>';
+    '<div style="display:flex;gap:4px;background:#09101E;border:1px solid #1E293B;padding:3px;border-radius:8px;">' +
+    '  <button type="button" id="ds-cp-flt-slide" style="flex:1;background:#16335B;color:#E0F2FE;border:none;border-radius:6px;padding:5px 8px;font-size:11.5px;font-weight:700;cursor:pointer;">현재 페이지</button>' +
+    '  <button type="button" id="ds-cp-flt-all" style="flex:1;background:transparent;color:#94A3B8;border:none;border-radius:6px;padding:5px 8px;font-size:11.5px;font-weight:700;cursor:pointer;">전체 덱</button>' +
+    '</div>' +
+    '<div id="deck-cp-list" style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;"></div>' +
+    '<div style="border-top:1px solid #1E293B;padding-top:10px;">' +
+    '  <button type="button" id="ds-cp-apply-cmd" style="width:100%;background:linear-gradient(135deg,#0284C7,#1D4FBF);color:#FFF;border:1px solid #38BDF8;border-radius:8px;padding:9px 12px;cursor:pointer;font-size:12.5px;font-weight:700;">AI에게 코멘트 일괄 반영 복사</button>' +
+    '</div>';
   rootUi.appendChild(commentsPanel);
 
   var cpList = document.getElementById('deck-cp-list');
+  var cpFilterSlideBtn = document.getElementById('ds-cp-flt-slide');
+  var cpFilterAllBtn = document.getElementById('ds-cp-flt-all');
+  var commentsScopeFilter = 'slide';
   var lastValidation = { errors: [], warnings: [] };
   var commentsPanelOpen = false;
   var settingsPanelOpen = false;
@@ -835,14 +871,28 @@
   var historyPanelOpen = false;
   var currentThemeMode = 'light';
 
+  function updateCommentsFilterButtons() {
+    if (!cpFilterSlideBtn || !cpFilterAllBtn) return;
+    cpFilterSlideBtn.style.background = commentsScopeFilter === 'slide' ? '#16335B' : 'transparent';
+    cpFilterSlideBtn.style.color = commentsScopeFilter === 'slide' ? '#E0F2FE' : '#94A3B8';
+    cpFilterAllBtn.style.background = commentsScopeFilter === 'all' ? '#16335B' : 'transparent';
+    cpFilterAllBtn.style.color = commentsScopeFilter === 'all' ? '#E0F2FE' : '#94A3B8';
+  }
+  cpFilterSlideBtn.addEventListener('click', function () {
+    commentsScopeFilter = 'slide';
+    updateCommentsFilterButtons();
+    renderCommentPinsAndList();
+  });
+  cpFilterAllBtn.addEventListener('click', function () {
+    commentsScopeFilter = 'all';
+    updateCommentsFilterButtons();
+    renderCommentPinsAndList();
+  });
+
   // In-viewer Deck Settings drawer
   var settingsPanel = document.createElement('aside');
   settingsPanel.id = 'deck-settings-panel';
-  settingsPanel.style.cssText =
-    'position:fixed;top:56px;right:16px;bottom:44px;width:390px;z-index:9924;' +
-    'background:rgba(15,23,42,0.96);color:#F1F5F9;border:1px solid #334155;' +
-    'border-radius:12px;padding:14px;display:none;flex-direction:column;gap:12px;' +
-    'box-shadow:0 18px 42px rgba(0,0,0,0.45);font-size:13px;';
+  settingsPanel.style.cssText = RIGHT_DRAWER_CSS;
   settingsPanel.innerHTML =
     '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:8px;">' +
     '  <strong style="color:#38BDF8;font-size:13px;">덱 설정</strong>' +
@@ -919,18 +969,14 @@
   // In-viewer Image Asset Uploader drawer
   var assetsPanel = document.createElement('aside');
   assetsPanel.id = 'deck-assets-panel';
-  assetsPanel.style.cssText =
-    'position:fixed;top:56px;right:16px;bottom:44px;width:390px;z-index:9925;' +
-    'background:rgba(15,23,42,0.96);color:#F1F5F9;border:1px solid #334155;' +
-    'border-radius:12px;padding:14px;display:none;flex-direction:column;gap:10px;' +
-    'box-shadow:0 18px 42px rgba(0,0,0,0.45);font-size:13px;';
+  assetsPanel.style.cssText = RIGHT_DRAWER_CSS;
   assetsPanel.innerHTML =
-    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:8px;">' +
-    '  <strong style="color:#38BDF8;font-size:13px;">이미지 에셋 (assets/images)</strong>' +
-    '  <button type="button" id="ds-assets-close" style="background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:12px;">닫기</button>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1E293B;padding-bottom:8px;">' +
+    '  <strong style="color:#F8FAFC;font-size:13.5px;">이미지 에셋 (assets/images)</strong>' +
+    '  <button type="button" id="ds-assets-close" style="background:transparent;color:#94A3B8;border:1px solid #2B394F;border-radius:6px;padding:4px 9px;cursor:pointer;font-size:12px;">닫기</button>' +
     '</div>' +
-    '<div id="ds-asset-drop" style="border:1px dashed #475569;border-radius:8px;padding:14px 10px;text-align:center;color:#CBD5E1;font-size:12px;background:#0B1222;cursor:pointer;">' +
-    '  클릭·드래그·Ctrl+V 로 이미지 업로드 (PNG/JPG/WebP/GIF/SVG, 최대 8MB)' +
+    '<div id="ds-asset-drop" style="border:1px dashed #3B4F6B;border-radius:8px;padding:14px 12px;text-align:center;color:#CBD5E1;font-size:12px;background:#09101E;cursor:pointer;word-break:keep-all;line-height:1.45;">' +
+    '  클릭·드래그·Ctrl+V로 이미지 업로드<br/><span style="color:#7C8EA8;font-size:11px;">PNG · JPG · WebP · GIF · SVG (최대 8MB)</span>' +
     '</div>' +
     '<input id="ds-asset-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" multiple style="display:none;" />' +
     '<div id="ds-asset-list" style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;"></div>';
@@ -939,11 +985,7 @@
   // Slide Version History drawer
   var historyPanel = document.createElement('aside');
   historyPanel.id = 'deck-history-panel';
-  historyPanel.style.cssText =
-    'position:fixed;top:56px;right:16px;bottom:44px;width:390px;z-index:9923;' +
-    'background:rgba(15,23,42,0.96);color:#F1F5F9;border:1px solid #334155;' +
-    'border-radius:12px;padding:14px;display:none;flex-direction:column;gap:10px;' +
-    'box-shadow:0 18px 42px rgba(0,0,0,0.45);font-size:13px;';
+  historyPanel.style.cssText = RIGHT_DRAWER_CSS;
   historyPanel.innerHTML =
     '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:8px;gap:6px;">' +
     '  <div style="display:flex;align-items:center;gap:6px;min-width:0;">' +
@@ -1053,14 +1095,18 @@
     validatePanel.style.display = 'none';
     commentsPanelOpen = false;
     commentsPanel.style.display = 'none';
+    setBtnActive(btnCommentsList, false);
     settingsPanelOpen = false;
     settingsPanel.style.display = 'none';
     assetsPanelOpen = false;
     assetsPanel.style.display = 'none';
     historyPanelOpen = false;
     historyPanel.style.display = 'none';
-    if (!keepPromptStudio && window.DeckPromptStudio && window.DeckPromptStudio.close) {
-      window.DeckPromptStudio.close();
+    if (!keepPromptStudio) {
+      if (window.DeckPromptStudio && window.DeckPromptStudio.close) {
+        window.DeckPromptStudio.close();
+      }
+      syncDrawerInset(0);
     }
   }
 
@@ -1156,11 +1202,13 @@
     if (!next) {
       settingsPanelOpen = false;
       settingsPanel.style.display = 'none';
+      syncDrawerInset(0);
       return;
     }
     closeSidePanels();
     settingsPanelOpen = true;
     settingsPanel.style.display = 'flex';
+    syncDrawerInset(414);
     loadDeckSettings();
   }
 
@@ -1273,9 +1321,10 @@
       var thumb = document.createElement('img');
       thumb.src = a.url;
       thumb.alt = a.name;
+      thumb.className = 'ds-checker-bg';
       thumb.style.cssText =
-        'width:48px;height:32px;object-fit:contain;background:#0B1222;border:1px solid #334155;' +
-        'border-radius:4px;flex-shrink:0;';
+        'width:52px;height:36px;object-fit:contain;padding:2px;box-sizing:border-box;border:1px solid #475569;' +
+        'border-radius:5px;flex-shrink:0;';
 
       var meta = document.createElement('div');
       meta.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;';
@@ -1413,11 +1462,13 @@
     if (!next) {
       assetsPanelOpen = false;
       assetsPanel.style.display = 'none';
+      syncDrawerInset(0);
       return;
     }
     closeSidePanels();
     assetsPanelOpen = true;
     assetsPanel.style.display = 'flex';
+    syncDrawerInset(414);
     loadAssetsList();
   }
 
@@ -1609,11 +1660,13 @@
     if (!next) {
       historyPanelOpen = false;
       historyPanel.style.display = 'none';
+      syncDrawerInset(0);
       return;
     }
     closeSidePanels();
     historyPanelOpen = true;
     historyPanel.style.display = 'flex';
+    syncDrawerInset(414);
     loadHistoryForActiveSlide();
   }
 
@@ -1645,6 +1698,7 @@
 
   document.getElementById('ds-val-close').addEventListener('click', function () {
     validatePanel.style.display = 'none';
+    syncDrawerInset(0);
   });
   document.getElementById('deck-cp-close').addEventListener('click', function () {
     toggleCommentsPanel(false);
@@ -1720,6 +1774,7 @@
       });
     }
     validatePanel.style.display = 'flex';
+    syncDrawerInset(414);
   }
 
   function runValidate() {
@@ -1754,15 +1809,6 @@
   }
 
   btnCommentsList.addEventListener('click', function () {
-    if (
-      window.DeckPromptStudio &&
-      window.DeckPromptStudio.isOpen &&
-      window.DeckPromptStudio.isOpen() &&
-      window.DeckPromptStudio.openCommentTab
-    ) {
-      window.DeckPromptStudio.openCommentTab();
-      return;
-    }
     toggleCommentsPanel();
   });
   btnCopyPrompt.addEventListener('click', function () {
@@ -1772,12 +1818,13 @@
     }
     copyAgentPrompt();
   });
-  document.getElementById('deck-cp-prompt').addEventListener('click', function () {
-    if (window.DeckPromptStudio && window.DeckPromptStudio.openWithComment) {
-      window.DeckPromptStudio.openWithComment(null);
-      return;
-    }
-    copyAgentPrompt();
+  document.getElementById('ds-cp-apply-cmd').addEventListener('click', function () {
+    var rootDir = studioCtx && studioCtx.root ? studioCtx.root : '';
+    var cmdText =
+      (rootDir ? '발표자료 폴더(' + rootDir + ')의 ' : '') +
+      '미해결 코멘트(node cli/deck.mjs comments)를 조회해 지정된 슬라이드만 수정하고, node cli/deck.mjs validate 오류 0건 확인 후 resolve 처리해 주세요.';
+    copyText(cmdText);
+    showToast('AI 코멘트 일괄 반영 명령 복사됨');
   });
 
   btnBuild.addEventListener('click', function () {
@@ -2472,15 +2519,6 @@
           'transform:translate(-50%,-50%);box-shadow:0 4px 10px rgba(0,0,0,0.4);';
         pin.addEventListener('click', function (e) {
           e.stopPropagation();
-          if (
-            window.DeckPromptStudio &&
-            window.DeckPromptStudio.isOpen &&
-            window.DeckPromptStudio.isOpen() &&
-            window.DeckPromptStudio.openCommentTab
-          ) {
-            window.DeckPromptStudio.openCommentTab(c.id);
-            return;
-          }
           toggleCommentsPanel(true, c.id);
         });
         pinsLayer.appendChild(pin);
@@ -2489,11 +2527,21 @@
 
     if (commentsPanelOpen) {
       cpList.innerHTML = '';
-      if (commentsData.length === 0) {
-        cpList.textContent = '등록된 코멘트가 없습니다.';
+      var filteredComments =
+        commentsScopeFilter === 'all'
+          ? commentsData
+          : commentsData.filter(function (c) { return c.slideId === info.slideId; });
+      if (filteredComments.length === 0) {
+        var emptyCmt = document.createElement('div');
+        emptyCmt.style.cssText = 'color:#94A3B8;font-size:12px;padding:18px 12px;text-align:center;border:1px dashed #24324D;border-radius:9px;line-height:1.5;word-break:keep-all;';
+        emptyCmt.textContent =
+          commentsScopeFilter === 'slide'
+            ? '이 페이지에 코멘트가 없습니다. [+ 핀 찍기]로 위치별 수정 요청을 남기세요.'
+            : '등록된 코멘트가 없습니다. [+ 핀 찍기]로 위치별 수정 요청을 남기세요.';
+        cpList.appendChild(emptyCmt);
         return;
       }
-      for (var j = 0; j < commentsData.length; j++) {
+      for (var j = 0; j < filteredComments.length; j++) {
         (function (c) {
           var item = document.createElement('div');
           item.dataset.commentId = c.id;
@@ -2589,7 +2637,7 @@
           item.appendChild(body);
           item.appendChild(actions);
           cpList.appendChild(item);
-        })(commentsData[j]);
+        })(filteredComments[j]);
       }
     }
   }
@@ -2609,22 +2657,36 @@
 
   function toggleCommentsPanel(force, highlightId) {
     var nextOpen = typeof force === 'boolean' ? force : !commentsPanelOpen;
+    if (!nextOpen) {
+      commentsPanelOpen = false;
+      commentsPanel.style.display = 'none';
+      setBtnActive(btnCommentsList, false);
+      syncDrawerInset(0);
+      return;
+    }
     closeSidePanels();
-    commentsPanelOpen = nextOpen;
-    commentsPanel.style.display = commentsPanelOpen ? 'flex' : 'none';
-    setBtnActive(btnCommentsList, commentsPanelOpen);
-    if (commentsPanelOpen) {
-      renderCommentPinsAndList();
-      if (highlightId) {
-        var el = cpList.querySelector('[data-comment-id="' + highlightId + '"]');
-        if (el) el.scrollIntoView({ block: 'nearest' });
-      }
+    commentsPanelOpen = true;
+    if (highlightId) {
+      commentsScopeFilter = 'all';
+    } else {
+      var curInfo = getActiveSlideInfo();
+      var hasOnCur = commentsData.some(function (c) { return c.slideId === curInfo.slideId; });
+      commentsScopeFilter = hasOnCur || commentsData.length === 0 ? 'slide' : 'all';
+    }
+    updateCommentsFilterButtons();
+    commentsPanel.style.display = 'flex';
+    setBtnActive(btnCommentsList, true);
+    syncDrawerInset(414);
+    renderCommentPinsAndList();
+    if (highlightId) {
+      var el = cpList.querySelector('[data-comment-id="' + highlightId + '"]');
+      if (el) el.scrollIntoView({ block: 'nearest' });
     }
   }
 
   function updateModeBadge() {
     var labels = [];
-    if (commentMode) labels.push('코멘트 모드 · 요소를 클릭해 메모 남기기 (C 종료)');
+    if (commentMode) labels.push('핀 찍기 모드 · 수정할 요소를 클릭하세요 (C 종료)');
     if (pickerActive) labels.push('SVG 피커 (Enter 복사, Esc 취소)');
     if (overflowActive) labels.push('오버플로 표시 중 (O 종료)');
     if (labels.length > 0) {

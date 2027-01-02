@@ -78,8 +78,9 @@ test('Studio Hub creates deck with 열기.bat, starts pooled dev server, and shu
     assert.ok(deckHtml.includes('swimlane-flow'));
     assert.ok(deckHtml.includes('deck-full-draft'));
     assert.ok(deckHtml.includes('ds-ps-preview-toggle'));
+    assert.ok(deckHtml.includes('ds-ps-preview-overlay'));
     assert.ok(deckHtml.includes('ds-ps-page-picker'));
-    assert.ok(deckHtml.includes('ds-ps-pin-btn'));
+    assert.ok(deckHtml.includes('ds-ps-scope-select'));
     assert.ok(deckHtml.includes('[수정 대상 페이지'));
     assert.ok(deckHtml.includes('openWithComment'));
     assert.ok(deckHtml.includes('intent-html-motion'));
@@ -123,6 +124,8 @@ test('Studio Hub creates deck with 열기.bat, starts pooled dev server, and shu
     assert.ok(deckHtml.includes('openCommentTab'));
     assert.ok(deckHtml.includes('onSlideChange'));
     assert.ok(deckHtml.includes('ds-btn-comments-list'));
+    assert.ok(deckHtml.includes('ds-cp-apply-cmd'));
+    assert.ok(deckHtml.includes('ds-checker-bg'));
     assert.ok(deckHtml.includes('deleteComment'));
     assert.ok(deckHtml.includes('describeElement'));
     assert.ok(deckHtml.includes('PIN_SVG'));
@@ -130,7 +133,7 @@ test('Studio Hub creates deck with 열기.bat, starts pooled dev server, and shu
     assert.ok(deckHtml.includes('ps-flp'));
     assert.ok(deckHtml.includes('ps-ty-rotate'));
     assert.ok(deckHtml.includes('ps-ez-vrail'));
-    assert.ok(deckHtml.includes('ps-scope-row'));
+    assert.ok(deckHtml.includes('고퀄 자유 연출'));
     assert.ok(deckHtml.includes('trans-wipe'));
     assert.ok(deckHtml.includes('initSvgLabels'));
     assert.ok(deckHtml.includes('data-transition'));
@@ -420,7 +423,7 @@ test('Engine native declarative widgets and Studio UX helpers are wired', () => 
   }
   assert.ok(studioSrc.includes('ds-ps-recipes'));
   assert.ok(studioSrc.includes('ds-ps-data'));
-  assert.ok(studioSrc.includes('ds-ps-copy-cmt-cmd'));
+  assert.ok(studioSrc.includes('ds-ps-preview-overlay'));
   assert.ok(studioSrc.includes('ds-ps-creative-btn'));
   assert.ok(studioSrc.includes('ds-ps-ref-btn'));
   assert.ok(engineSrc.includes('DeckSlideScripts'));

@@ -86,76 +86,91 @@ function renderHubHtml(initialDecks) {
 <title>deck-studio v${escapeHtml(VERSION)}</title>
 <style>
   :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+  *::-webkit-scrollbar { width: 7px; height: 7px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  *::-webkit-scrollbar-thumb:hover { background: #475569; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
     min-height: 100vh;
     background: #0B1222;
     color: #F8FAFC;
     font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    word-break: keep-all;
   }
   header {
-    padding: 20px 36px;
+    padding: 16px 36px;
     background: #0F172A;
     border-bottom: 1px solid #1E293B;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 16px;
   }
-  header h1 { margin: 0; font-size: 22px; display: flex; align-items: center; gap: 10px; }
-  .ver { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #1D4FBF; color: #FFF; }
-  main { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; display: grid; gap: 28px; }
+  .hdr-left { display: flex; align-items: center; gap: 14px; }
+  header h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 9px; }
+  .hdr-sub { font-size: 13px; color: #94A3B8; }
+  .ver { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #1D4FBF; color: #FFF; font-weight: 700; }
+  main { max-width: 1120px; margin: 0 auto; padding: 28px 24px 72px; display: grid; gap: 24px; }
   .card {
     background: #0F172A;
     border: 1px solid #1E293B;
     border-radius: 14px;
-    padding: 24px;
+    padding: 22px 24px;
   }
-  h2 { margin: 0 0 16px; font-size: 18px; color: #38BDF8; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  h2 { margin: 0; font-size: 17px; color: #E2E8F0; letter-spacing: -0.01em; }
+  .sec-count { font-size: 12px; color: #94A3B8; }
   .create-grid {
     display: grid;
-    grid-template-columns: 1.5fr 1fr 1.2fr auto;
+    grid-template-columns: 1.6fr 1fr 1fr;
     gap: 12px;
     align-items: end;
   }
-  label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #94A3B8; }
+  label { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #94A3B8; font-weight: 600; }
   input, select {
-    background: #1E293B;
+    background: #131C2E;
     color: #F8FAFC;
-    border: 1px solid #334155;
+    border: 1px solid #2B394F;
     border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 14px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    outline: none;
   }
+  input::placeholder { color: #7C8EA8; }
+  input:focus, select:focus { border-color: #38BDF8; }
   button {
     background: #1D4FBF;
     color: #FFFFFF;
-    border: none;
+    border: 1px solid transparent;
     border-radius: 8px;
-    padding: 10px 16px;
-    font-size: 14px;
+    padding: 9px 15px;
+    font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
+    white-space: nowrap;
   }
   button:hover { background: #2563EB; }
   button.secondary { background: #1E293B; color: #E2E8F0; border: 1px solid #334155; }
-  button.secondary:hover { background: #334155; }
+  button.secondary:hover { background: #283548; }
   button.danger { background: #7F1D1D; color: #FEE2E2; border: 1px solid #991B1B; }
   button.danger:hover { background: #991B1B; }
   .theme-studio {
-    margin-top: 18px;
-    padding: 18px;
+    margin-top: 16px;
+    padding: 16px;
     border: 1px solid #1E293B;
     border-radius: 12px;
     background: #0B1325;
     display: grid;
-    grid-template-columns: 1.25fr 1fr;
+    grid-template-columns: 1.2fr 1fr;
     gap: 18px;
     align-items: stretch;
   }
   .theme-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .theme-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .theme-head strong { font-size: 14px; color: #E2E8F0; }
+  .theme-head strong { font-size: 13px; color: #E2E8F0; }
   .ext-links { display: flex; gap: 10px; font-size: 12px; }
   .ext-links a { color: #38BDF8; text-decoration: none; }
   .ext-links a:hover { text-decoration: underline; }
@@ -163,7 +178,7 @@ function renderHubHtml(initialDecks) {
     border: 1px dashed #334155;
     border-radius: 8px;
     padding: 10px 12px;
-    font-size: 13px;
+    font-size: 12.5px;
     color: #94A3B8;
     text-align: center;
     cursor: pointer;
@@ -172,7 +187,7 @@ function renderHubHtml(initialDecks) {
   }
   .dropzone.dragover, .dropzone:hover { border-color: #38BDF8; color: #E2E8F0; }
   .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .btn-row button { padding: 8px 12px; font-size: 13px; }
+  .btn-row button { padding: 7px 12px; font-size: 12.5px; }
   .swatches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 24px; }
   .swatch {
     display: inline-flex;
@@ -185,10 +200,49 @@ function renderHubHtml(initialDecks) {
     font-size: 11px;
     color: #CBD5E1;
   }
-  .swatch-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); flex-shrink: 0; }
-  .apply-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid #1E293B; }
-  .apply-row select { flex: 1; min-width: 160px; padding: 7px 10px; font-size: 13px; }
+  .swatch-dot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); flex-shrink: 0; }
+  details.adv-box {
+    margin-top: 14px;
+    background: #0B1325;
+    border: 1px solid #1E293B;
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  details.adv-box summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: #94A3B8;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.adv-box summary::-webkit-details-marker { display: none; }
+  details.adv-box summary::after { content: '펼치기 ▾'; font-size: 11.5px; color: #64748B; }
+  details.adv-box[open] summary::after { content: '접기 ▴'; }
+  details.adv-box[open] summary { color: #E2E8F0; margin-bottom: 12px; }
+  .adv-grid { display: grid; grid-template-columns: 1fr 1.8fr; gap: 12px; }
+  .apply-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid #1E293B; }
+  .apply-row select { flex: 1; min-width: 180px; padding: 7px 10px; font-size: 13px; }
   .apply-row button { padding: 7px 12px; font-size: 13px; }
+  .create-foot {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .create-submit {
+    padding: 11px 22px;
+    font-size: 14px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #0284C7, #1D4FBF);
+    border: 1px solid #38BDF8;
+    box-shadow: 0 4px 16px rgba(2, 132, 199, 0.3);
+  }
+  .create-submit:hover { filter: brightness(1.08); background: linear-gradient(135deg, #0284C7, #1D4FBF); }
   .preview-wrap { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .preview-label { font-size: 12px; color: #94A3B8; display: flex; justify-content: space-between; }
   .preview-box {
@@ -240,92 +294,156 @@ function renderHubHtml(initialDecks) {
   }
   .deck-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
     gap: 16px;
   }
   .deck-item {
     background: #111C33;
     border: 1px solid #1E293B;
     border-radius: 12px;
-    padding: 18px;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    transition: border-color 0.15s ease, transform 0.15s ease;
   }
-  .deck-title { font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #1E293B; color: #38BDF8; }
-  .meta { font-size: 13px; color: #94A3B8; line-height: 1.5; word-break: break-all; }
-  .card-swatches { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; margin-left: 6px; }
+  .deck-item:hover { border-color: #38BDF8; transform: translateY(-1px); }
+  .deck-banner {
+    height: 68px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid #1E293B;
+    cursor: pointer;
+  }
+  .deck-banner-bar { height: 20px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 9px; font-weight: 700; letter-spacing: 0.04em; }
+  .deck-banner-body { flex: 1; padding: 8px 12px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
+  .deck-banner-tile { border-radius: 4px; opacity: 0.92; display: flex; align-items: center; padding: 0 8px; }
+  .deck-banner-line { height: 4px; border-radius: 99px; width: 65%; }
+  .deck-item-inner { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .deck-title { font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .deck-title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #1E293B; color: #38BDF8; white-space: nowrap; flex-shrink: 0; font-weight: 700; }
+  .meta { font-size: 12.5px; color: #94A3B8; line-height: 1.4; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .card-swatches { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
   .card-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); display: inline-block; }
-  .actions { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
-  .status-msg { font-size: 13px; color: #F87171; min-height: 18px; margin-top: 8px; }
+  .actions { display: flex; gap: 6px; margin-top: auto; flex-wrap: nowrap; }
+  .actions button { padding: 7px 11px; font-size: 12.5px; }
+  .actions .btn-open { flex: 1; }
+  .status-msg { font-size: 13px; color: #F87171; min-height: 18px; }
   @media (max-width: 900px) {
-    .create-grid { grid-template-columns: 1fr; }
-    .theme-studio { grid-template-columns: 1fr; }
+    .create-grid, .adv-grid, .theme-studio { grid-template-columns: 1fr; }
+    .hdr-sub { display: none; }
   }
 </style>
 </head>
 <body>
 <header>
-  <h1>deck-studio <span class="ver">v${escapeHtml(VERSION)}</span></h1>
-  <span style="font-size:13px;color:#94A3B8;">터미널 명령 없이 브라우저에서 발표자료 관리</span>
+  <div class="hdr-left">
+    <h1>deck-studio <span class="ver">v${escapeHtml(VERSION)}</span></h1>
+    <span class="hdr-sub">브라우저로 만들고 HTML 한 파일로 발표</span>
+  </div>
+  <a href="#create-section" style="text-decoration:none;"><button type="button">+ 새 발표자료</button></a>
 </header>
 <main>
   <section class="card">
-    <h2>새 발표자료 만들기</h2>
-    <form id="create-form" class="create-grid">
-      <label>발표 제목
-        <input id="new-title" type="text" placeholder="예: Q3 제품 전략 보고" required />
-      </label>
-      <label>폴더명 (선택, 영문 소문자/숫자/-)
-        <input id="new-slug" type="text" placeholder="미입력 시 자동 생성" />
-      </label>
-      <label>비주얼 스타일
-        <select id="new-visual">
-          <option value="executive-cool-corporate">Executive Cool Corporate (기본)</option>
-          <option value="swiss-editorial">Swiss Editorial</option>
-          <option value="technical-blueprint">Technical Blueprint</option>
-          <option value="warm-consulting">Warm Consulting</option>
-          <option value="product-keynote">Product Keynote</option>
-          <option value="data-first-minimal">Data-First Minimal</option>
-          <option value="industrial-hmi">Industrial HMI</option>
-          <option value="custom">직접 만든 팔레트 (Custom)</option>
-        </select>
-      </label>
-      <button type="submit">만들기 및 열기</button>
-    </form>
-    <div style="display:grid;grid-template-columns:1fr 1.8fr;gap:12px;margin-top:12px;">
-      <label>헤더 스타일
-        <select id="new-header-style">
-          <option value="band">기본 네이비 바 (Band)</option>
-          <option value="minimal">미니멀 잡지형 (Minimal)</option>
-          <option value="floating">플로팅 유리 캡슐 (Floating)</option>
-          <option value="canvas">자유 캔버스 (Canvas · 바 없음)</option>
-        </select>
-      </label>
-      <label>아트 디렉션 한 줄 (선택 · AI가 전 장표에 반영)
-        <input id="new-art-dir" type="text" placeholder="예: 애플 키노트 다크 톤, 광학 렌즈 메타포, 뻔한 3열 카드 금지" />
-      </label>
+    <div class="sec-head">
+      <h2>내 발표자료</h2>
+      <span id="deck-count-label" class="sec-count"></span>
     </div>
+    <div id="deck-list" class="deck-grid"></div>
+  </section>
 
-    <div class="theme-studio">
-      <div class="theme-col">
-        <div class="theme-head">
-          <strong>외부 팔레트 · 이미지 테마 어댑터</strong>
-          <div class="ext-links">
-            <a href="https://colorhunt.co/" target="_blank" rel="noopener noreferrer">Color Hunt ↗</a>
-            <a href="https://coolors.co/palettes/trending" target="_blank" rel="noopener noreferrer">Coolors ↗</a>
+  <section id="create-section" class="card">
+    <div class="sec-head">
+      <h2>새 발표자료 만들기</h2>
+      <span class="sec-count">색을 고르거나 이미지를 떨어뜨리면 바로 테마가 맞춰집니다</span>
+    </div>
+    <form id="create-form">
+      <div class="create-grid">
+        <label>발표 제목
+          <input id="new-title" type="text" placeholder="예: Q3 제품 전략 보고" required />
+        </label>
+        <label>비주얼 스타일
+          <select id="new-visual">
+            <option value="executive-cool-corporate">Executive Cool (기본)</option>
+            <option value="swiss-editorial">Swiss Editorial</option>
+            <option value="technical-blueprint">Technical Blueprint</option>
+            <option value="warm-consulting">Warm Consulting</option>
+            <option value="product-keynote">Product Keynote</option>
+            <option value="data-first-minimal">Data-First Minimal</option>
+            <option value="industrial-hmi">Industrial HMI</option>
+            <option value="custom">직접 만든 팔레트 (Custom)</option>
+          </select>
+        </label>
+        <label>헤더 스타일
+          <select id="new-header-style">
+            <option value="band">기본 네이비 바 (Band)</option>
+            <option value="minimal">미니멀 잡지형 (Minimal)</option>
+            <option value="floating">플로팅 캡슐 (Floating)</option>
+            <option value="canvas">자유 캔버스 (바 없음)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="theme-studio">
+        <div class="theme-col">
+          <div class="theme-head">
+            <strong>외부 팔레트 · 이미지 테마 어댑터</strong>
+            <div class="ext-links">
+              <a href="https://colorhunt.co/" target="_blank" rel="noopener noreferrer">Color Hunt ↗</a>
+              <a href="https://coolors.co/palettes/trending" target="_blank" rel="noopener noreferrer">Coolors ↗</a>
+            </div>
+          </div>
+          <input id="palette-input" type="text" placeholder="Color Hunt / Coolors URL, HEX(#...), CSS 변수 붙여넣기" />
+          <div id="image-drop" class="dropzone" tabindex="0">스크린샷·레퍼런스 이미지 드롭 또는 클릭 (로컬 색상 추출)</div>
+          <input id="image-file" type="file" accept="image/*" style="display:none" />
+          <div class="btn-row">
+            <button type="button" id="btn-random-palette" class="secondary">무한 새 팔레트 뽑기</button>
+            <button type="button" id="btn-toggle-mode" class="secondary">라이트 ↔ 다크</button>
+            <button type="button" id="btn-shuffle-roles" class="secondary">역할 섞기</button>
+          </div>
+          <div id="palette-swatches" class="swatches"></div>
+        </div>
+
+        <div class="preview-wrap">
+          <div class="preview-label">
+            <span>슬라이드 실시간 테마 미리보기</span>
+            <span id="preview-mode-text"></span>
+          </div>
+          <div id="theme-preview" class="preview-box">
+            <div id="pv-header" class="pv-header">
+              <span id="pv-header-title">핵심 결론 헤드라인</span>
+              <span id="pv-accent-tag" class="pv-accent-tag">KEY POINT</span>
+            </div>
+            <div id="pv-body" class="pv-body">
+              <div id="pv-card-1" class="pv-card">
+                <div>
+                  <div id="pv-c1-title" class="pv-card-title">시각 증거 영역</div>
+                  <div id="pv-c1-sub" class="pv-card-sub">차트·캡처·구조도 배치</div>
+                </div>
+                <span id="pv-pill" class="pv-pill">핵심 수치 24.5%</span>
+              </div>
+              <div id="pv-card-2" class="pv-card">
+                <div>
+                  <div id="pv-c2-title" class="pv-card-title">인사이트 요약</div>
+                  <div id="pv-c2-sub" class="pv-card-sub">배경 대비 4.5:1 이상 자동 보정</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        <input id="palette-input" type="text" placeholder="Color Hunt / Coolors URL, HEX(#...), CSS 변수 붙여넣기" />
-        <div id="image-drop" class="dropzone" tabindex="0">스크린샷·레퍼런스 이미지 드롭 또는 클릭 (로컬 색상 추출)</div>
-        <input id="image-file" type="file" accept="image/*" style="display:none" />
-        <div class="btn-row">
-          <button type="button" id="btn-random-palette" class="secondary">무한 새 팔레트 뽑기</button>
-          <button type="button" id="btn-toggle-mode" class="secondary">라이트 ↔ 다크</button>
-          <button type="button" id="btn-shuffle-roles" class="secondary">역할 섞기</button>
+      </div>
+
+      <details class="adv-box">
+        <summary>고급 옵션 (폴더명 · 아트 디렉션 · 기존 덱 적용 · 폰트 설치)</summary>
+        <div class="adv-grid">
+          <label>폴더명 (선택, 영문 소문자/숫자/-)
+            <input id="new-slug" type="text" placeholder="미입력 시 자동 생성" />
+          </label>
+          <label>아트 디렉션 한 줄 (선택 · AI가 전 장표에 반영)
+            <input id="new-art-dir" type="text" placeholder="예: 애플 키노트 다크 톤, 광학 렌즈 메타포, 뻔한 3열 카드 금지" />
+          </label>
         </div>
-        <div id="palette-swatches" class="swatches"></div>
         <div id="apply-deck-wrap" class="apply-row" style="display:none">
           <select id="apply-deck-select"></select>
           <button type="button" id="btn-apply-theme" class="secondary">기존 덱에 적용</button>
@@ -338,43 +456,13 @@ function renderHubHtml(initialDecks) {
           </select>
           <button type="button" id="btn-install-font" class="secondary">폰트 번들 설치</button>
         </div>
+      </details>
+
+      <div class="create-foot">
+        <div id="create-err" class="status-msg"></div>
+        <button type="submit" class="create-submit">만들기 및 열기</button>
       </div>
-
-      <div class="preview-wrap">
-        <div class="preview-label">
-          <span>슬라이드 실시간 테마 미리보기</span>
-          <span id="preview-mode-text"></span>
-        </div>
-        <div id="theme-preview" class="preview-box">
-          <div id="pv-header" class="pv-header">
-            <span id="pv-header-title">핵심 결론 헤드라인</span>
-            <span id="pv-accent-tag" class="pv-accent-tag">KEY POINT</span>
-          </div>
-          <div id="pv-body" class="pv-body">
-            <div id="pv-card-1" class="pv-card">
-              <div>
-                <div id="pv-c1-title" class="pv-card-title">시각 증거 영역</div>
-                <div id="pv-c1-sub" class="pv-card-sub">차트·캡처·구조도 배치</div>
-              </div>
-              <span id="pv-pill" class="pv-pill">핵심 수치 24.5%</span>
-            </div>
-            <div id="pv-card-2" class="pv-card">
-              <div>
-                <div id="pv-c2-title" class="pv-card-title">인사이트 요약</div>
-                <div id="pv-c2-sub" class="pv-card-sub">배경 대비 4.5:1 이상 자동 보정</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="create-err" class="status-msg"></div>
-  </section>
-
-  <section class="card">
-    <h2>내 발표자료 목록</h2>
-    <div id="deck-list" class="deck-grid"></div>
+    </form>
   </section>
 </main>
 <script type="module">
@@ -518,58 +606,27 @@ function renderHubHtml(initialDecks) {
   function renderDecks(decks) {
     currentDecks = decks || [];
     refreshDeckSelectors(currentDecks);
+    var countEl = document.getElementById('deck-count-label');
+    if (countEl) countEl.textContent = currentDecks.length + '개';
     listEl.innerHTML = '';
     if (!currentDecks || currentDecks.length === 0) {
-      listEl.textContent = '아직 발표자료가 없습니다. 위에서 새 발표자료를 만들어 보세요.';
+      listEl.textContent = '아직 발표자료가 없습니다. 아래에서 새 발표자료를 만들어 보세요.';
       return;
     }
     currentDecks.forEach(function (d) {
+      var tp = d.themePreview || {
+        headerBg: '#0B1D4A',
+        canvasBg: '#EDF1F6',
+        surface: '#FFFFFF',
+        ink: '#0F1B33',
+        accent: '#1D4FBF',
+        accentBright: '#38BDF8',
+      };
       var card = document.createElement('div');
       card.className = 'deck-item';
+      card.title = d.dir;
 
-      var head = document.createElement('div');
-      head.className = 'deck-title';
-      var t = document.createElement('span');
-      t.textContent = d.title;
-      var b = document.createElement('span');
-      b.className = 'badge';
-      b.textContent = d.isDemo ? '데모 · ' + d.slideCount + '장' : d.slideCount + '장';
-      head.appendChild(t);
-      head.appendChild(b);
-
-      var meta = document.createElement('div');
-      meta.className = 'meta';
-      var themeLine = document.createElement('div');
-      themeLine.textContent = '테마: ' + d.visualLanguage;
-      if (d.themePreview) {
-        var dotWrap = document.createElement('span');
-        dotWrap.className = 'card-swatches';
-        [
-          d.themePreview.headerBg,
-          d.themePreview.canvasBg,
-          d.themePreview.accent,
-          d.themePreview.accentBright
-        ].forEach(function (hex) {
-          if (!hex) return;
-          var dot = document.createElement('span');
-          dot.className = 'card-dot';
-          dot.style.background = hex;
-          dot.title = hex;
-          dotWrap.appendChild(dot);
-        });
-        themeLine.appendChild(dotWrap);
-      }
-      var dirLine = document.createElement('div');
-      dirLine.textContent = '경로: ' + d.dir;
-      meta.appendChild(themeLine);
-      meta.appendChild(dirLine);
-
-      var actions = document.createElement('div');
-      actions.className = 'actions';
-
-      var openBtn = document.createElement('button');
-      openBtn.textContent = '열기';
-      openBtn.addEventListener('click', function () {
+      function openThisDeck() {
         fetch('/__hub/open', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -580,11 +637,79 @@ function renderHubHtml(initialDecks) {
             if (res.url) window.location.href = res.url;
             else errEl.textContent = res.error || '열기 실패';
           });
+      }
+
+      var banner = document.createElement('div');
+      banner.className = 'deck-banner';
+      banner.style.background = tp.canvasBg;
+      banner.addEventListener('click', openThisDeck);
+      var bBar = document.createElement('div');
+      bBar.className = 'deck-banner-bar';
+      bBar.style.background = tp.headerBg;
+      bBar.style.borderBottom = '2px solid ' + tp.accent;
+      bBar.innerHTML =
+        '<span style="color:' + (tp.accentBright || '#38BDF8') + ';">SLIDE</span>' +
+        '<span style="width:28px;height:4px;border-radius:99px;background:' + tp.accent + ';opacity:0.9;"></span>';
+      var bBody = document.createElement('div');
+      bBody.className = 'deck-banner-body';
+      var t1 = document.createElement('div');
+      t1.className = 'deck-banner-tile';
+      t1.style.background = tp.surface;
+      t1.innerHTML = '<span class="deck-banner-line" style="background:' + tp.accent + ';"></span>';
+      var t2 = document.createElement('div');
+      t2.className = 'deck-banner-tile';
+      t2.style.background = tp.surface;
+      t2.innerHTML = '<span class="deck-banner-line" style="width:48%;background:' + (tp.ink || '#64748B') + ';opacity:0.35;"></span>';
+      bBody.appendChild(t1);
+      bBody.appendChild(t2);
+      banner.appendChild(bBar);
+      banner.appendChild(bBody);
+
+      var inner = document.createElement('div');
+      inner.className = 'deck-item-inner';
+
+      var head = document.createElement('div');
+      head.className = 'deck-title';
+      var t = document.createElement('span');
+      t.className = 'deck-title-text';
+      t.textContent = d.title;
+      t.title = d.title;
+      var b = document.createElement('span');
+      b.className = 'badge';
+      b.textContent = d.isDemo ? '데모 · ' + d.slideCount + '장' : d.slideCount + '장';
+      head.appendChild(t);
+      head.appendChild(b);
+
+      var meta = document.createElement('div');
+      meta.className = 'meta';
+      var themeTxt = document.createElement('span');
+      themeTxt.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+      themeTxt.textContent = d.visualLanguage;
+      var dotWrap = document.createElement('span');
+      dotWrap.className = 'card-swatches';
+      [tp.headerBg, tp.canvasBg, tp.accent, tp.accentBright].forEach(function (hex) {
+        if (!hex) return;
+        var dot = document.createElement('span');
+        dot.className = 'card-dot';
+        dot.style.background = hex;
+        dot.title = hex;
+        dotWrap.appendChild(dot);
       });
+      meta.appendChild(themeTxt);
+      meta.appendChild(dotWrap);
+
+      var actions = document.createElement('div');
+      actions.className = 'actions';
+
+      var openBtn = document.createElement('button');
+      openBtn.className = 'btn-open';
+      openBtn.textContent = '열기';
+      openBtn.addEventListener('click', openThisDeck);
 
       var folderBtn = document.createElement('button');
       folderBtn.className = 'secondary';
-      folderBtn.textContent = '폴더 열기';
+      folderBtn.textContent = '폴더';
+      folderBtn.title = d.dir;
       folderBtn.addEventListener('click', function () {
         fetch('/__hub/open-folder', {
           method: 'POST',
@@ -596,6 +721,7 @@ function renderHubHtml(initialDecks) {
       var copyBtn = document.createElement('button');
       copyBtn.className = 'secondary';
       copyBtn.textContent = '경로 복사';
+      copyBtn.title = d.dir;
       copyBtn.addEventListener('click', function () {
         copyText(d.dir).then(function () {
           copyBtn.textContent = '복사됨';
@@ -634,9 +760,11 @@ function renderHubHtml(initialDecks) {
         actions.appendChild(delBtn);
       }
 
-      card.appendChild(head);
-      card.appendChild(meta);
-      card.appendChild(actions);
+      inner.appendChild(head);
+      inner.appendChild(meta);
+      inner.appendChild(actions);
+      card.appendChild(banner);
+      card.appendChild(inner);
       listEl.appendChild(card);
     });
   }
