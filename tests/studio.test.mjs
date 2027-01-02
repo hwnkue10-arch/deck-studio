@@ -121,7 +121,6 @@ test('Studio Hub creates deck with 열기.bat, starts pooled dev server, and shu
     assert.ok(deckHtml.includes('.glass-card'));
     assert.ok(deckHtml.includes('--ease-spring'));
     assert.ok(deckHtml.includes('openForPin'));
-    assert.ok(deckHtml.includes('openCommentTab'));
     assert.ok(deckHtml.includes('onSlideChange'));
     assert.ok(deckHtml.includes('ds-btn-comments-list'));
     assert.ok(deckHtml.includes('ds-cp-apply-cmd'));
@@ -355,6 +354,10 @@ test('Prompt Studio catalog has zero duplicate card IDs and removes redundant du
     'deck-audience-adapt',
     'intent-boost-legibility',
     'intent-normalize-metrics',
+    'canvas-generative-art',
+    'bar-chart-race',
+    'vs-battle-card',
+    'interactive-node-explorer',
   ]) {
     assert.ok(seen.has(required), `Expected curated card should exist: ${required}`);
   }
@@ -454,5 +457,20 @@ test('Engine native declarative widgets and Studio UX helpers are wired', () => 
   for (const r of refs) {
     assert.ok(defs.has(r), `Missing @keyframes definition for ${r} in prompt-studio.js`);
   }
+  // Regression guards for audited card animation fixes & dead code removal
+  assert.ok(studioSrc.includes('.ps-ty-marquee'));
+  assert.ok(studioSrc.includes('.ps-mq-track'));
+  assert.ok(studioSrc.includes('dsPsMarquee'));
+  assert.ok(studioSrc.includes('.ps-cm-beam'));
+  assert.ok(studioSrc.includes('dsPsCometRun'));
+  assert.ok(studioSrc.includes('.ps-l-dot{fill:#FACC15;transform-box:fill-box;transform-origin:center;}'));
+  assert.ok(studioSrc.includes('.ps-dr-tip{fill:#FACC15;transform-box:fill-box;transform-origin:center;}'));
+  assert.ok(studioSrc.includes('.ps-hm-pulse{fill:#FACC15;transform-box:fill-box;transform-origin:center;}'));
+  assert.ok(studioSrc.includes('.ps-nt-p{fill:#FACC15;transform-box:fill-box;transform-origin:center;}'));
+  assert.ok(studioSrc.includes('.ps-card:hover .ps-pl-3'));
+  assert.ok(studioSrc.includes('.ps-anim-chsw'));
+  assert.equal(studioSrc.includes('function renderCommentsView'), false);
+  assert.equal(studioSrc.includes('function renderRecipes'), false);
+  assert.equal(studioSrc.includes('function openCommentTab'), false);
   assert.equal(studioSrc.includes('Chart.js·기본차트'), false);
 });

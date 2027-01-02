@@ -1337,6 +1337,20 @@
         '</div>',
       prompt: '일간/주간 가동 빈도, 점검 이력, 커밋·활동 추이를 캘린더 잔디 히트맵 격자로 시각화해 밀도를 보여줘.',
     },
+    {
+      id: 'bar-chart-race',
+      category: 'advdata',
+      title: '시계열 레이싱 막대 차트',
+      tag: 'slides/*.js',
+      desc: '연도·분기별로 순위가 실시간 뒤집히는 역동적 랭킹 막대 애니메이션',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-race">' +
+        '  <div class="ps-rc-row r1"><b>A</b><i></i></div>' +
+        '  <div class="ps-rc-row r2"><b>B</b><i></i></div>' +
+        '  <div class="ps-rc-row r3"><b>C</b><i></i></div>' +
+        '</div>',
+      prompt: '연도/분기별 순위 변화를 동적으로 보여주는 바 차트 레이스(Bar Chart Race)를 HTML 옆 slides/<slug>.js(return { mount(sec, api) {}, unmount(sec) {} })로 구현해줘. 재생/일시정지 버튼과 시점 슬라이더를 제공하고, 모든 타이머/RAF는 api.onCleanup(fn)에 등록하며 api.isStill 시 최종 시점 순위를 정적으로 깔끔히 그려줘(수치는 .num 고정폭 사용).',
+    },
 
     // 4. diagram (18)
     {
@@ -1440,10 +1454,12 @@
       desc: '조건 판단(Yes/No)에 따라 결과가 갈라지는 트리 다이어그램',
       thumbHtml:
         '<svg class="ps-scn ps-svg-tree" viewBox="0 0 120 64">' +
-        '  <path class="ps-tr-l" d="M26 32 L54 18 M26 32 L54 46 M70 18 L98 12 M70 18 L98 26"/>' +
+        '  <path class="ps-tr-l" d="M26 32 L54 18 M26 32 L54 46 M70 18 L96 12 M70 18 L96 26"/>' +
         '  <rect class="ps-tr-n hi" x="10" y="25" width="18" height="14" rx="3"/>' +
         '  <rect class="ps-tr-n" x="54" y="11" width="18" height="14" rx="3"/>' +
         '  <rect class="ps-tr-n" x="54" y="39" width="18" height="14" rx="3"/>' +
+        '  <rect class="ps-tr-n hi" x="96" y="6" width="16" height="12" rx="3"/>' +
+        '  <rect class="ps-tr-n" x="96" y="20" width="16" height="12" rx="3"/>' +
         '</svg>',
       prompt: '조건 기준(Yes/No 또는 임계값)에 따라 처리 경로가 나뉘는 의사결정 분기 트리(Decision Tree)를 SVG로 명확히 그려줘.',
     },
@@ -1855,7 +1871,7 @@
       thumbHtml:
         '<svg class="ps-scn ps-svg-draw" viewBox="0 0 120 64">' +
         '  <path class="ps-dr-bg" d="M14 44 L54 20 L106 20"/>' +
-        '  <path class="ps-dr-fg" pathLength="1" d="M14 44 L54 20 L106 20"/>' +
+        '  <path class="ps-cm-beam" pathLength="1" d="M14 44 L54 20 L106 20"/>' +
         '</svg>',
       prompt: '핵심 경로(<path class="dr" id="route-1" pathLength="1">) 위에 <path class="cm-loop" pathLength="1" data-for-dr="route-1" ...>를 겹쳐 신호가 경로를 따라 주기적으로 순환하도록 연출해줘.',
     },
@@ -2068,8 +2084,9 @@
       tag: 'Multi-Chart',
       desc: '지표 버튼 전환 시 동일 SVG 차트 막대·추세선이 부드럽게 리스케일',
       thumbHtml:
-        '<div class="ps-scn ps-anim-bar">' +
-        '  <div class="ps-bar b1"></div><div class="ps-bar b2"></div><div class="ps-bar b3"></div><div class="ps-bar b4"></div>' +
+        '<div class="ps-scn ps-anim-chsw">' +
+        '  <div class="ps-chsw-tabs"><i class="t1"></i><i class="t2"></i></div>' +
+        '  <div class="ps-chsw-bars"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>' +
         '</div>',
       prompt: '매출/비용/처리량 등 지표 선택 버튼(data-interactive)을 누르면 SVG 막대 높이와 추세선 path·라벨이 CSS transition으로 부드럽게 바뀌는 플러그인을 구현해줘.',
     },
@@ -2224,6 +2241,20 @@
         '</div>',
       prompt: '발표의 마지막을 장식할 "오늘의 핵심 결론 3가지(Key Takeaways)"와 바로 이어질 후속 액션(Next Steps) 배너를 설득력 있게 배치해줘.',
     },
+    {
+      id: 'vs-battle-card',
+      category: 'visual',
+      title: '1:1 스펙 배틀 · VS 대결 카드',
+      tag: 'VS Battle',
+      desc: '자사 vs 경쟁사, 구형 vs 신형을 강렬한 중앙 VS 배지와 승패 지표로 대조',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-vs">' +
+        '  <div class="ps-bx ps-vs-l"><i></i><i class="sm"></i></div>' +
+        '  <span class="ps-vs-badge">VS</span>' +
+        '  <div class="ps-bx ps-vs-r"><i></i><i class="ok"></i></div>' +
+        '</div>',
+      prompt: '두 대안(자사 vs 경쟁사, AS-IS vs TO-BE, 구형 vs 신형)을 정면 대결시키는 1:1 VS 스펙 배틀 카드를 구성해줘. 중앙에 임팩트 있는 VS 배지, 승리 측 다크/액센트 강조 카드(--accent, --ok), 핵심 우위 지표 3~4개와 하단 한 줄 결론으로 설득력을 극대화해줘.',
+    },
 
     // 9. backdrop (9)
     {
@@ -2333,6 +2364,20 @@
         '  <i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i><i class="s6"></i><i class="s7"></i><i class="s8"></i>' +
         '</div>',
       prompt: '다크 표지나 미래 비전 장표 배경에 runtime/base.css의 <div class="bg-starfield"></div>를 배치해 ?still/인쇄 시에도 깔끔한 별빛 스타필드를 연출해줘.',
+    },
+    {
+      id: 'canvas-generative-art',
+      category: 'backdrop',
+      title: 'Canvas 인터랙티브 그래픽 · 파형',
+      tag: 'slides/*.js',
+      desc: '마우스에 반응하는 Canvas 2D 파형·네트워크·파티클 그래픽 (slides/<slug>.js)',
+      thumbHtml:
+        '<svg class="ps-scn ps-anim-cgen" viewBox="0 0 120 64">' +
+        '  <path class="ps-cg-w1" d="M0 36 Q30 14, 60 36 T120 36"/>' +
+        '  <path class="ps-cg-w2" d="M0 40 Q30 56, 60 40 T120 40"/>' +
+        '  <circle class="ps-cg-d" cx="30" cy="25" r="3"/><circle class="ps-cg-d hi" cx="90" cy="25" r="3.5"/>' +
+        '</svg>',
+      prompt: '정적 배경 대신 마우스 위치와 시간에 부드럽게 반응하는 Canvas 2D 제너레이티브 그래픽(파형·네트워크 입자·자기장 라인 등)을 HTML 옆 slides/<slug>.js(return { mount(sec, api) {}, unmount(sec) {} })로 구현해줘. deck.json 테마 토큰(--accent, --accent-2) 색상을 읽고, 본문 가독성(4.5:1+)을 유지하며, RAF/이벤트는 api.onCleanup(fn)에 등록하고 api.isStill 시 완성된 정적 1프레임을 그려줘.',
     },
 
     // 10. typography (14)
@@ -2782,6 +2827,23 @@
         '</div>',
       prompt: '발표 피날레 또는 완료 CTA 버튼에 runtime/engine.js 내장 속성인 data-confetti data-ripple을 붙여 클릭 시 별도 JS 없이 경쾌한 축하 컨페티가 터지게 해줘.',
     },
+    {
+      id: 'interactive-node-explorer',
+      category: 'interactive',
+      title: '클릭 탐색형 노드 · 생태계 맵',
+      tag: 'slides/*.js',
+      desc: '아키텍처·조직도 노드를 클릭하면 연결 경로와 상세 설명이 실시간 하이라이트',
+      thumbHtml:
+        '<div class="ps-scn ps-anim-nexp">' +
+        '  <svg class="ps-ne-svg" viewBox="0 0 72 52">' +
+        '    <path class="ps-ne-e" d="M18 26 L44 13 M18 26 L44 39 M44 13 L60 26"/>' +
+        '    <circle class="ps-ne-n a" cx="18" cy="26" r="5"/><circle class="ps-ne-n b" cx="44" cy="13" r="5"/>' +
+        '    <circle class="ps-ne-n" cx="44" cy="39" r="4.5"/><circle class="ps-ne-n c" cx="60" cy="26" r="4.5"/>' +
+        '  </svg>' +
+        '  <div class="ps-bx ps-ne-card"><i></i><i class="sm"></i></div>' +
+        '</div>',
+      prompt: '좌측 SVG 노드·생태계 그래프의 각 노드를 클릭하면 연결된 간선과 인접 노드가 하이라이트되고 우측 상세 패널이 실시간 전환되는 탐색형 인터랙션을 slides/<slug>.js(api.onCleanup 등록, api.isStill 시 기본 노드 1개 선택 상태 유지)로 구현해줘.',
+    },
   ];
 
   var QUICK_RECIPES = [
@@ -2824,7 +2886,6 @@
   var pickedElementSpec = null;
   var pinTarget = null;
   var editingComment = null;
-  var highlightCommentId = null;
   var includeComments = true;
   var optsRef = null;
   var stylesInjected = false;
@@ -3032,7 +3093,7 @@
       '.ps-svg-line,.ps-svg-donut,.ps-svg-arch,.ps-svg-cycle,.ps-svg-draw{width:100%;height:100%;padding:0;}',
       '.ps-l-grid{stroke:#1E293B;stroke-width:1;}',
       '.ps-l-path{fill:none;stroke:#38BDF8;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;}',
-      '.ps-l-dot{fill:#FACC15;}',
+      '.ps-l-dot{fill:#FACC15;transform-box:fill-box;transform-origin:center;}',
       '.ps-card:hover .ps-l-path,.ps-card.selected .ps-l-path{animation:dsPsStrokeDraw 1.6s ease infinite;}',
       '.ps-card:hover .ps-l-dot,.ps-card.selected .ps-l-dot{animation:dsPsPop 1.6s ease infinite;}',
 
@@ -3270,7 +3331,7 @@
 
       '.ps-dr-bg{fill:none;stroke:#1E293B;stroke-width:3;stroke-linecap:round;}',
       '.ps-dr-fg{fill:none;stroke:#38BDF8;stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;}',
-      '.ps-dr-tip{fill:#FACC15;}',
+      '.ps-dr-tip{fill:#FACC15;transform-box:fill-box;transform-origin:center;}',
       '.ps-card:hover .ps-dr-fg,.ps-card.selected .ps-dr-fg{animation:dsPsStrokeDraw 1.6s ease infinite;}',
       '.ps-card:hover .ps-dr-tip,.ps-card.selected .ps-dr-tip{animation:dsPsPop 1.6s ease infinite;}',
 
@@ -3412,7 +3473,9 @@
 
       '.ps-sk-1,.ps-sk-2,.ps-sk-3{fill:none;stroke:#38BDF8;stroke-linecap:round;opacity:.8;}',
       '.ps-sk-1{stroke-width:6;}.ps-sk-2{stroke-width:3;stroke:#FACC15;}.ps-sk-3{stroke-width:4;opacity:.55;}',
-      '.ps-card:hover .ps-sk-1,.ps-card.selected .ps-sk-1,.ps-card:hover .ps-sk-2,.ps-card.selected .ps-sk-2{animation:dsPsPulseBar 1.2s ease infinite alternate;}',
+      '.ps-card:hover .ps-sk-1,.ps-card.selected .ps-sk-1{animation:dsPsSankeyPulse 1.5s ease-in-out infinite;}',
+      '.ps-card:hover .ps-sk-2,.ps-card.selected .ps-sk-2{animation:dsPsOpacityPulse 1.3s ease-in-out .25s infinite alternate;}',
+      '.ps-card:hover .ps-sk-3,.ps-card.selected .ps-sk-3{animation:dsPsOpacityPulse 1.3s ease-in-out .5s infinite alternate;}',
 
       '.ps-anim-gantt{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:10px 14px;}',
       '.ps-gt{height:8px;border-radius:4px;background:#38BDF8;}',
@@ -3523,6 +3586,7 @@
       '.ps-pl-1{fill:rgba(56,189,248,0.8);transform-origin:60px 32px;}.ps-pl-2{fill:rgba(250,204,21,0.75);transform-origin:60px 32px;}.ps-pl-3{fill:rgba(37,99,235,0.8);transform-origin:60px 32px;}',
       '.ps-card:hover .ps-pl-1,.ps-card.selected .ps-pl-1{animation:dsPsPop 1.1s ease infinite alternate;}',
       '.ps-card:hover .ps-pl-2,.ps-card.selected .ps-pl-2{animation:dsPsPop 1.1s ease .2s infinite alternate;}',
+      '.ps-card:hover .ps-pl-3,.ps-card.selected .ps-pl-3{animation:dsPsPop 1.1s ease .4s infinite alternate;}',
 
       '.ps-sc-reg{stroke:#38BDF8;stroke-width:1.8;stroke-dasharray:1;stroke-dashoffset:0;}',
       '.ps-sc-pt{fill:#94A3B8;}.ps-sc-pt.hi{fill:#FACC15;}',
@@ -3598,7 +3662,7 @@
       '.ps-er-rel{font-size:9px;font-weight:700;color:#38BDF8;font-family:ui-monospace,Consolas,monospace;}',
       '.ps-card:hover .ps-er-rel,.ps-card.selected .ps-er-rel{animation:dsPsPop 1s ease infinite alternate;}',
 
-      '.ps-nt-e{stroke:#334155;stroke-width:1.5;}.ps-nt-c{fill:#38BDF8;}.ps-nt-p{fill:#FACC15;}',
+      '.ps-nt-e{stroke:#334155;stroke-width:1.5;}.ps-nt-c{fill:#38BDF8;}.ps-nt-p{fill:#FACC15;transform-box:fill-box;transform-origin:center;}',
       '.ps-card:hover .ps-nt-p,.ps-card.selected .ps-nt-p{animation:dsPsPop 1s ease infinite alternate;}',
 
       '.ps-mm-b{fill:none;stroke:#38BDF8;stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:0;}',
@@ -3723,7 +3787,7 @@
 
       '.ps-hm-flow{fill:none;stroke:#38BDF8;stroke-width:2.6;stroke-dasharray:8 6;}',
       '.ps-card:hover .ps-hm-flow,.ps-card.selected .ps-hm-flow{animation:dsPsFlowDash 1.2s linear infinite;}',
-      '.ps-hm-pulse{fill:#FACC15;}',
+      '.ps-hm-pulse{fill:#FACC15;transform-box:fill-box;transform-origin:center;}',
       '.ps-card:hover .ps-hm-pulse,.ps-card.selected .ps-hm-pulse{animation:dsPsPop 1s ease infinite alternate;}',
 
       '.ps-anim-pulsebeacon{position:relative;}',
@@ -3796,6 +3860,70 @@
       '@keyframes dsPsSheetUp{from{transform:translateY(10px)}to{transform:translateY(0)}}',
       '@keyframes dsPsSlideL{from{transform:translateX(3px)}to{transform:translateX(-3px)}}',
       '@keyframes dsPsNeedle{from{transform:rotate(-28deg)}to{transform:rotate(14deg)}}',
+      '.ps-ty-marquee{width:100%;overflow:hidden;padding:0 6px;display:flex;align-items:center;justify-content:flex-start;}',
+      '.ps-mq-track{display:inline-flex;align-items:center;gap:14px;white-space:nowrap;font-size:11px;font-weight:800;letter-spacing:.08em;color:#38BDF8;will-change:transform;}',
+      '.ps-card:hover .ps-mq-track,.ps-card.selected .ps-mq-track{animation:dsPsMarquee 3.2s linear infinite;}',
+      '@keyframes dsPsMarquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}',
+      '.ps-cm-beam{fill:none;stroke:#38BDF8;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:0.26 0.74;stroke-dashoffset:0.26;filter:drop-shadow(0 0 4px rgba(56,189,248,0.85));}',
+      '.ps-card:hover .ps-cm-beam,.ps-card.selected .ps-cm-beam{animation:dsPsCometRun 1.5s linear infinite;}',
+      '@keyframes dsPsCometRun{0%{stroke-dashoffset:0.26}100%{stroke-dashoffset:-1.0}}',
+      '@keyframes dsPsSankeyPulse{0%,100%{opacity:.48;stroke-width:4.5}50%{opacity:1;stroke-width:6.5}}',
+      '@keyframes dsPsOpacityPulse{from{opacity:.4}to{opacity:1}}',
+      '.ps-anim-chsw{flex-direction:column;gap:7px;padding:8px 14px;}',
+      '.ps-chsw-tabs{display:flex;gap:6px;}',
+      '.ps-chsw-tabs i{display:block;width:24px;height:6px;border-radius:99px;background:#334155;}',
+      '.ps-chsw-tabs .t1{background:#38BDF8;}',
+      '.ps-chsw-bars{display:flex;align-items:flex-end;gap:7px;height:32px;}',
+      '.ps-chsw-bars i{display:block;width:12px;border-radius:2px 2px 0 0;background:#38BDF8;transform-origin:bottom;}',
+      '.ps-chsw-bars .b1{height:16px}.ps-chsw-bars .b2{height:28px}.ps-chsw-bars .b3{height:20px;background:#818CF8}.ps-chsw-bars .b4{height:26px;background:#34D399}',
+      '.ps-card:hover .ps-chsw-tabs .t1,.ps-card.selected .ps-chsw-tabs .t1{animation:dsPsTabAlt1 2s steps(1) infinite;}',
+      '.ps-card:hover .ps-chsw-tabs .t2,.ps-card.selected .ps-chsw-tabs .t2{animation:dsPsTabAlt2 2s steps(1) infinite;}',
+      '.ps-card:hover .ps-chsw-bars .b1,.ps-card.selected .ps-chsw-bars .b1,.ps-card:hover .ps-chsw-bars .b3,.ps-card.selected .ps-chsw-bars .b3{animation:dsPsBarAltA 2s ease infinite;}',
+      '.ps-card:hover .ps-chsw-bars .b2,.ps-card.selected .ps-chsw-bars .b2,.ps-card:hover .ps-chsw-bars .b4,.ps-card.selected .ps-chsw-bars .b4{animation:dsPsBarAltB 2s ease infinite;}',
+      '@keyframes dsPsTabAlt1{0%,49%{background:#38BDF8}50%,100%{background:#334155}}',
+      '@keyframes dsPsTabAlt2{0%,49%{background:#334155}50%,100%{background:#38BDF8}}',
+      '@keyframes dsPsBarAltA{0%,45%{transform:scaleY(1)}55%,95%{transform:scaleY(1.45)}100%{transform:scaleY(1)}}',
+      '@keyframes dsPsBarAltB{0%,45%{transform:scaleY(1)}55%,95%{transform:scaleY(.52)}100%{transform:scaleY(1)}}',
+      '.ps-anim-cgen{width:100%;height:100%;padding:0;}',
+      '.ps-cg-w1{fill:none;stroke:#38BDF8;stroke-width:2.2;opacity:.9;}',
+      '.ps-cg-w2{fill:none;stroke:#818CF8;stroke-width:1.8;opacity:.7;}',
+      '.ps-cg-d{fill:#FACC15;transform-box:fill-box;transform-origin:center;}.ps-cg-d.hi{fill:#34D399;}',
+      '.ps-card:hover .ps-cg-w1,.ps-card.selected .ps-cg-w1{animation:dsPsWaveShift 2.4s ease-in-out infinite alternate;}',
+      '.ps-card:hover .ps-cg-w2,.ps-card.selected .ps-cg-w2{animation:dsPsWaveShift 2.4s ease-in-out infinite alternate-reverse;}',
+      '.ps-card:hover .ps-cg-d,.ps-card.selected .ps-cg-d{animation:dsPsPop 1.1s ease infinite alternate;}',
+      '@keyframes dsPsWaveShift{0%{transform:translateX(-4px) scaleY(.85)}100%{transform:translateX(4px) scaleY(1.25)}}',
+      '.ps-anim-race{flex-direction:column;align-items:stretch;gap:6px;padding:10px 14px;}',
+      '.ps-rc-row{display:flex;align-items:center;gap:6px;transition:transform .4s ease;}',
+      '.ps-rc-row b{font-size:9px;color:#94A3B8;width:10px;}',
+      '.ps-rc-row i{display:block;height:8px;border-radius:99px;}',
+      '.ps-rc-row.r1 i{width:76%;background:#38BDF8;}',
+      '.ps-rc-row.r2 i{width:54%;background:#34D399;}',
+      '.ps-rc-row.r3 i{width:38%;background:#FACC15;}',
+      '.ps-card:hover .ps-rc-row.r1,.ps-card.selected .ps-rc-row.r1{animation:dsPsRaceDown 2.2s ease-in-out infinite;}',
+      '.ps-card:hover .ps-rc-row.r2,.ps-card.selected .ps-rc-row.r2{animation:dsPsRaceUp 2.2s ease-in-out infinite;}',
+      '.ps-card:hover .ps-rc-row.r2 i,.ps-card.selected .ps-rc-row.r2 i{animation:dsPsRaceGrow 2.2s ease-in-out infinite;}',
+      '@keyframes dsPsRaceDown{0%,35%{transform:translateY(0)}55%,85%{transform:translateY(14px)}100%{transform:translateY(0)}}',
+      '@keyframes dsPsRaceUp{0%,35%{transform:translateY(0)}55%,85%{transform:translateY(-14px)}100%{transform:translateY(0)}}',
+      '@keyframes dsPsRaceGrow{0%,35%{width:54%}55%,85%{width:84%}100%{width:54%}}',
+      '.ps-anim-vs{position:relative;gap:8px;align-items:stretch;padding:10px 12px;}',
+      '.ps-vs-l,.ps-vs-r{flex:1;padding:8px 6px;display:flex;flex-direction:column;justify-content:center;gap:5px;}',
+      '.ps-vs-l{opacity:.72;}.ps-vs-r{border-color:#38BDF8;background:#162D50;}',
+      '.ps-vs-l i,.ps-vs-r i{display:block;height:4px;border-radius:2px;background:#475569;width:85%;}',
+      '.ps-vs-l i.sm{width:55%;}.ps-vs-r i{background:#38BDF8;}.ps-vs-r i.ok{width:68%;background:#34D399;}',
+      '.ps-vs-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:#F59E0B;color:#0F172A;font-size:8.5px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #09101E;}',
+      '.ps-card:hover .ps-vs-badge,.ps-card.selected .ps-vs-badge{animation:dsPsVsPulse 1.1s ease infinite alternate;}',
+      '@keyframes dsPsVsPulse{from{transform:translate(-50%,-50%) scale(.94)}to{transform:translate(-50%,-50%) scale(1.12)}}',
+      '.ps-anim-nexp{gap:6px;padding:6px 10px;align-items:center;}',
+      '.ps-ne-svg{width:74px;height:52px;flex-shrink:0;}',
+      '.ps-ne-e{fill:none;stroke:#475569;stroke-width:1.6;}',
+      '.ps-ne-n{fill:#1E293B;stroke:#64748B;stroke-width:1.6;transform-box:fill-box;transform-origin:center;}',
+      '.ps-ne-n.a{stroke:#38BDF8;fill:#0F2942;}.ps-ne-n.b{stroke:#34D399;}.ps-ne-n.c{stroke:#FACC15;}',
+      '.ps-ne-card{flex:1;height:38px;padding:7px 6px;display:flex;flex-direction:column;justify-content:center;gap:5px;border-color:#38BDF8;}',
+      '.ps-ne-card i{display:block;height:4px;border-radius:2px;background:#38BDF8;width:85%;}',
+      '.ps-ne-card i.sm{background:#64748B;width:58%;}',
+      '.ps-card:hover .ps-ne-n.a,.ps-card.selected .ps-ne-n.a{animation:dsPsPop 1s ease infinite alternate;}',
+      '.ps-card:hover .ps-ne-n.b,.ps-card.selected .ps-ne-n.b{animation:dsPsPop 1s ease .3s infinite alternate;}',
+      '.ps-card:hover .ps-ne-card,.ps-card.selected .ps-ne-card{animation:dsPsOpacityPulse 1.2s ease infinite alternate;}',
       '@keyframes dsPsWipe{from{inset:0 65% 0 0}to{inset:0 25% 0 0}}',
 
       /* Backdrop, Typography, Gallery, Easing & Micro-interaction Thumbnails */
@@ -4296,257 +4424,6 @@
     renderGrid();
     renderSelectedPills();
     updatePreview();
-  }
-
-  function renderCommentsView(gridEl) {
-    var allOpen = optsRef && optsRef.getOpenComments ? optsRef.getOpenComments() : [];
-    var info = optsRef && optsRef.getActiveSlideInfo ? optsRef.getActiveSlideInfo() : {};
-    var allSlides = optsRef && optsRef.getSlides ? optsRef.getSlides() : [];
-    var slideScopedCount = allOpen.filter(function (c) {
-      return c.slideId === info.slideId;
-    }).length;
-
-    var toolbar = document.createElement('div');
-    toolbar.className = 'ps-cmt-toolbar';
-
-    var fltGroup = document.createElement('div');
-    fltGroup.style.cssText = 'display:inline-flex;gap:4px;';
-    [
-      { id: 'scoped', label: '현재 페이지 (' + slideScopedCount + ')' },
-      { id: 'all', label: '전체 덱 (' + allOpen.length + ')' },
-    ].forEach(function (f) {
-      var fb = document.createElement('button');
-      fb.type = 'button';
-      fb.className = 'ps-cmt-flt' + (commentScopeFilter === f.id ? ' active' : '');
-      fb.textContent = f.label;
-      fb.addEventListener('click', function () {
-        commentScopeFilter = f.id;
-        renderGrid();
-        updatePreview();
-      });
-      fltGroup.appendChild(fb);
-    });
-
-    var incLbl = document.createElement('label');
-    incLbl.className = 'ps-ctx-chk';
-    var incChk = document.createElement('input');
-    incChk.type = 'checkbox';
-    incChk.checked = includeComments;
-    incChk.addEventListener('change', function () {
-      includeComments = incChk.checked;
-      updatePreview();
-    });
-    var incSpan = document.createElement('span');
-    incSpan.textContent = '지시문 복사 시 포함';
-    incLbl.appendChild(incChk);
-    incLbl.appendChild(incSpan);
-
-    toolbar.appendChild(fltGroup);
-    toolbar.appendChild(incLbl);
-
-    var applyCmdBtn = document.createElement('button');
-    applyCmdBtn.type = 'button';
-    applyCmdBtn.id = 'ds-ps-copy-cmt-cmd';
-    applyCmdBtn.textContent = 'AI 일괄 반영 명령 복사';
-    applyCmdBtn.title = '프롬프트 조립 없이 AI가 .deck/comments.json을 직접 읽어 수정·완료하게 지시합니다';
-    applyCmdBtn.addEventListener('click', function () {
-      var rootDir = optsRef && optsRef.studioCtx && optsRef.studioCtx.root ? optsRef.studioCtx.root : '';
-      var cmdText =
-        (rootDir ? '발표자료 폴더(' + rootDir + ')의 ' : '') +
-        '미해결 코멘트(node cli/deck.mjs comments)를 조회해 지정된 슬라이드만 수정하고, node cli/deck.mjs validate 오류 0건 확인 후 resolve 처리해 주세요.';
-      if (optsRef && optsRef.copyText) optsRef.copyText(cmdText);
-      if (optsRef && optsRef.showToast) optsRef.showToast('AI 코멘트 일괄 반영 명령 복사됨');
-    });
-    toolbar.appendChild(applyCmdBtn);
-    gridEl.appendChild(toolbar);
-
-    var q = searchQuery.trim().toLowerCase();
-    var list = allOpen.filter(function (c) {
-      if (commentScopeFilter !== 'all' && c.slideId !== info.slideId) return false;
-      if (!q) return true;
-      return (
-        (c.note || '').toLowerCase().indexOf(q) !== -1 ||
-        (c.label || '').toLowerCase().indexOf(q) !== -1 ||
-        (c.file || '').toLowerCase().indexOf(q) !== -1
-      );
-    });
-
-    if (list.length === 0) {
-      var emptyCmt = document.createElement('div');
-      emptyCmt.style.cssText = 'text-align:center;padding:24px 12px;color:#94A3B8;font-size:12px;line-height:1.55;';
-      emptyCmt.innerHTML =
-        '<div>남겨진 미해결 코멘트가 없습니다.</div>' +
-        '<div style="margin-top:4px;font-size:11px;color:#64748B;">핀 코멘트는 단순 필기가 아니라, 위치별 수정 요청을 모아 AI 지시문으로 한 번에 넘기는 작업 큐입니다.</div>';
-      if (optsRef && optsRef.setCommentMode) {
-        var addNow = document.createElement('button');
-        addNow.type = 'button';
-        addNow.className = 'ps-pin-btn';
-        addNow.style.marginTop = '10px';
-        addNow.innerHTML = PIN_SVG + '<span>지금 핀 찍기</span>';
-        addNow.addEventListener('click', function () {
-          optsRef.setCommentMode(true);
-          syncContext();
-          if (optsRef.showToast) optsRef.showToast('슬라이드 위 수정할 위치를 클릭하세요');
-        });
-        emptyCmt.appendChild(addNow);
-      }
-      gridEl.appendChild(emptyCmt);
-      return;
-    }
-
-    list.forEach(function (c) {
-      var card = document.createElement('div');
-      card.className = 'ps-cmt-card' + (highlightCommentId === c.id ? ' hi' : '');
-      card.dataset.commentId = c.id;
-
-      var head = document.createElement('div');
-      head.className = 'ps-cmt-card-head';
-      var cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.title = '지시문 복사 시 포함';
-      cb.checked = excludedCommentIds.indexOf(c.id) === -1;
-      cb.addEventListener('change', function () {
-        var exIdx = excludedCommentIds.indexOf(c.id);
-        if (cb.checked && exIdx !== -1) excludedCommentIds.splice(exIdx, 1);
-        else if (!cb.checked && exIdx === -1) excludedCommentIds.push(c.id);
-        updatePreview();
-      });
-      var loc = document.createElement('span');
-      loc.className = 'ps-cmt-card-loc';
-      var slideMeta = null;
-      var slideNo = -1;
-      for (var sIdx = 0; sIdx < allSlides.length; sIdx++) {
-        if (allSlides[sIdx].id === c.slideId) {
-          slideMeta = allSlides[sIdx];
-          slideNo = sIdx + 1;
-          break;
-        }
-      }
-      var prefix = slideNo > 0 ? '#' + slideNo + ' ' : '';
-      loc.textContent = prefix + (c.label || c.file || c.slideId) + ' (s' + (c.step || 0) + ')';
-      loc.title = (c.file || '') + ' · ' + (c.label || c.selector || '');
-      head.appendChild(cb);
-      head.appendChild(loc);
-
-      var noteEl = document.createElement('div');
-      noteEl.className = 'ps-cmt-card-note';
-      noteEl.textContent = c.note || '';
-
-      var acts = document.createElement('div');
-      acts.className = 'ps-cmt-card-acts';
-
-      var goBtn = document.createElement('button');
-      goBtn.type = 'button';
-      goBtn.textContent = '이동';
-      goBtn.addEventListener('click', function () {
-        if (slideNo > 0 && optsRef && optsRef.goToSlide) {
-          optsRef.goToSlide(slideNo - 1, c.step || 0);
-        }
-      });
-
-      var editBtn = document.createElement('button');
-      editBtn.type = 'button';
-      editBtn.className = 'pri';
-      editBtn.textContent = '표현 추가';
-      editBtn.addEventListener('click', function () {
-        if (slideNo > 0 && optsRef && optsRef.goToSlide) {
-          optsRef.goToSlide(slideNo - 1, c.step || 0);
-        }
-        editingComment = c;
-        pinTarget = null;
-        activeMode = 'catalog';
-        activeCategory = 'all';
-        renderModes();
-        renderTabs();
-        renderGrid();
-        syncContext();
-      });
-
-      var resolveBtn = document.createElement('button');
-      resolveBtn.type = 'button';
-      resolveBtn.className = 'ok';
-      resolveBtn.textContent = '해결';
-      resolveBtn.addEventListener('click', function () {
-        if (!optsRef || !optsRef.updateComment) return;
-        optsRef
-          .updateComment({ id: c.id, status: 'resolved' })
-          .then(function () {
-            renderModes();
-            renderGrid();
-            syncContext();
-            if (optsRef.showToast) optsRef.showToast('코멘트 해결 처리됨');
-          })
-          .catch(function () {});
-      });
-
-      var delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'del';
-      delBtn.textContent = '삭제';
-      delBtn.addEventListener('click', function () {
-        if (!optsRef || !optsRef.deleteComment) return;
-        optsRef
-          .deleteComment(c.id)
-          .then(function () {
-            if (editingComment && editingComment.id === c.id) editingComment = null;
-            renderModes();
-            renderGrid();
-            syncContext();
-            if (optsRef.showToast) optsRef.showToast('코멘트 삭제됨');
-          })
-          .catch(function () {});
-      });
-
-      acts.appendChild(goBtn);
-      acts.appendChild(editBtn);
-      acts.appendChild(resolveBtn);
-      acts.appendChild(delBtn);
-
-      card.appendChild(head);
-      card.appendChild(noteEl);
-      card.appendChild(acts);
-      gridEl.appendChild(card);
-
-      if (highlightCommentId === c.id && card.scrollIntoView) {
-        try {
-          card.scrollIntoView({ block: 'nearest' });
-        } catch (_) {}
-      }
-    });
-  }
-
-  function renderRecipes() {
-    if (!drawerEl) return;
-    var wrap = drawerEl.querySelector('#ds-ps-recipes');
-    if (!wrap) return;
-    if (activeMode !== 'intents' || activeScope === 'deck' || searchQuery.trim()) {
-      wrap.style.display = 'none';
-      return;
-    }
-    wrap.style.display = 'flex';
-    wrap.innerHTML = '<span class="ps-recipes-lbl">1클릭 조합</span>';
-    QUICK_RECIPES.forEach(function (rec) {
-      var isOn = rec.ids.every(function (rid) { return selectedIds.indexOf(rid) !== -1; });
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ps-recipe-btn' + (isOn ? ' active' : '');
-      btn.dataset.recipeId = rec.id;
-      btn.textContent = rec.label;
-      btn.addEventListener('click', function () {
-        if (isOn) {
-          selectedIds = selectedIds.filter(function (id) { return rec.ids.indexOf(id) === -1; });
-        } else {
-          rec.ids.forEach(function (rid) {
-            if (selectedIds.indexOf(rid) === -1) selectedIds.push(rid);
-          });
-        }
-        renderRecipes();
-        renderGrid();
-        renderSelectedPills();
-        updatePreview();
-      });
-      wrap.appendChild(btn);
-    });
   }
 
   function renderGrid() {
@@ -5562,16 +5439,6 @@
     }
   }
 
-  function openCommentTab(commentId) {
-    activeMode = 'comments';
-    highlightCommentId = commentId || null;
-    if (commentId) commentScopeFilter = 'all';
-    open();
-    renderModes();
-    renderTabs();
-    renderGrid();
-  }
-
   function openForPin(targetInfo, draftNote) {
     if (!targetInfo) return;
     activeScope = 'slide';
@@ -5619,7 +5486,6 @@
     open: open,
     openForPin: openForPin,
     openWithComment: openWithComment,
-    openCommentTab: openCommentTab,
     onSlideChange: onSlideChange,
     close: close,
     toggle: toggle,
