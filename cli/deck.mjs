@@ -58,7 +58,7 @@ function printHelp() {
   new <slug> [--after <id>] [--layout standard|bleed] [--chapter <name>] [--title <text>]
                                                   새 슬라이드 조각 생성 및 deck.json 등록
   dev [--port 3000] [--poll [ms]] [--open]        로컬 프리뷰 서버 + SSE + 인스펙터/코멘트 API 시작
-  validate [--json] [--strict]                    전체 정적 린트 실행 (E01~E13, W01~W15)
+  validate [--json] [--strict]                    전체 정적 린트 실행 (E01~E14, W01~W19)
   capture [--slide <id>] [--all] [--all-steps] [--offline] [--port 3000]
                                                   Playwright 1920×1080 캡처 및 DOM 감사
   build [--out <path>] [--external-assets]        validate 통과 후 오프라인 단일 HTML 번들 생성

@@ -11,6 +11,13 @@ import { getMime } from './lib/assets.mjs';
 import { addComment, deleteComment, loadComments, updateComment, updateCommentStatus } from './lib/comments.mjs';
 import { loadManifest, VALID_HEADER_STYLES } from './lib/manifest.mjs';
 import {
+  BUILTIN_VISUAL_THEMES,
+  buildThemeFromColors,
+  generateHarmoniousPalette,
+  parsePaletteInput,
+  sanitizeThemePatch,
+} from './lib/palette.mjs';
+import {
   deleteSlide,
   duplicateSlide,
   newSlide,
@@ -118,7 +125,27 @@ function collectPollSnapshot(root) {
 export async function startServer({ root, port = 3000, poll = null, hubUrl = null } = {}) {
   const absRoot = path.resolve(root);
   const assetsDir = path.resolve(absRoot, 'assets');
+  const assetsImagesDir = path.resolve(assetsDir, 'images');
   const refsDir = path.resolve(absRoot, '.deck', 'refs');
+
+  function listAssets() {
+    if (!fs.existsSync(assetsImagesDir)) return [];
+    const out = [];
+    for (const ent of fs.readdirSync(assetsImagesDir, { withFileTypes: true })) {
+      if (!ent.isFile()) continue;
+      const ext = path.extname(ent.name).toLowerCase();
+      if (!['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg'].includes(ext)) continue;
+      const st = fs.statSync(path.join(assetsImagesDir, ent.name));
+      out.push({
+        name: ent.name,
+        relPath: `assets/images/${ent.name}`,
+        url: `/assets/images/${encodeURIComponent(ent.name)}`,
+        bytes: st.size,
+      });
+    }
+    out.sort((a, b) => a.name.localeCompare(b.name));
+    return out;
+  }
 
   try {
     snapshotAllSlides(absRoot, { reason: 'initial' });
@@ -141,6 +168,10 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
     } catch {
       cfg = null;
     }
+    const rawTheme = raw.theme && typeof raw.theme === 'object' ? raw.theme : {};
+    const vl = rawTheme.visualLanguage || cfg?.theme?.visualLanguage || 'executive-cool-corporate';
+    const baseTheme = BUILTIN_VISUAL_THEMES[vl] || BUILTIN_VISUAL_THEMES['executive-cool-corporate'];
+    const mergedTheme = { ...baseTheme, ...(cfg?.theme || {}), ...rawTheme };
     return {
       title: cfg?.title ?? raw.title ?? 'Untitled Deck',
       headerStyle: cfg?.chrome?.headerStyle ?? raw.chrome?.headerStyle ?? 'band',
@@ -149,6 +180,15 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
       footerLeft: cfg?.chrome?.footerLeft ?? raw.chrome?.footerLeft ?? '',
       fonts: Array.isArray(cfg?.fonts) ? cfg.fonts : Array.isArray(raw.fonts) ? raw.fonts : [],
       fontPresets: listFontPresets(),
+      theme: {
+        visualLanguage: mergedTheme.visualLanguage || vl,
+        mode: mergedTheme.mode || baseTheme.mode || 'light',
+        headerBg: mergedTheme.headerBg,
+        canvasBg: mergedTheme.canvasBg,
+        accent: mergedTheme.accent,
+        accentBright: mergedTheme.accentBright,
+      },
+      visualThemes: Object.keys(BUILTIN_VISUAL_THEMES),
     };
   }
 
@@ -955,6 +995,206 @@ export async function startServer({ root, port = 3000, poll = null, hubUrl = nul
           'Cache-Control': 'no-store',
         });
         res.end(JSON.stringify({ ok: true, path: toPosix(targetDir) }));
+        return;
+      }
+
+      if (pathname === '/__api/assets') {
+        if (req.method === 'GET') {
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify({ assets: listAssets() }));
+          return;
+        }
+        if (req.method === 'POST') {
+          let body;
+          try {
+            body = await readJsonBody(req, 12 * 1024 * 1024);
+          } catch (err) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: err.message }));
+            return;
+          }
+          const dataUrl = String(body.dataUrl || '');
+          const match = dataUrl.match(/^data:(image\/(?:png|jpeg|webp|gif|svg\+xml));base64,([A-Za-z0-9+/=\s]+)$/);
+          if (!match) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: 'PNG/JPEG/WebP/GIF/SVG 이미지 데이터만 업로드할 수 있습니다.' }));
+            return;
+          }
+          const mime = match[1];
+          const extMap = {
+            'image/png': '.png',
+            'image/jpeg': '.jpg',
+            'image/webp': '.webp',
+            'image/gif': '.gif',
+            'image/svg+xml': '.svg',
+          };
+          const ext = extMap[mime];
+          const buf = Buffer.from(match[2].replace(/\s+/g, ''), 'base64');
+          if (buf.length === 0 || buf.length > 8 * 1024 * 1024) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: '이미지 크기는 8MB 이하이어야 합니다.' }));
+            return;
+          }
+          const rawName = String(body.name || 'image').replace(/\.[^.]+$/, '');
+          const slug =
+            rawName
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/^-+|-+$/g, '')
+              .slice(0, 36) || 'image';
+          fs.mkdirSync(assetsImagesDir, { recursive: true });
+          let filename = `${slug}${ext}`;
+          if (fs.existsSync(path.join(assetsImagesDir, filename))) {
+            filename = `${slug}-${Date.now().toString().slice(-4)}${ext}`;
+          }
+          fs.writeFileSync(path.join(assetsImagesDir, filename), buf);
+          const item = {
+            name: filename,
+            relPath: `assets/images/${filename}`,
+            url: `/assets/images/${encodeURIComponent(filename)}`,
+            bytes: buf.length,
+          };
+          res.writeHead(201, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify({ ok: true, asset: item, assets: listAssets() }));
+          return;
+        }
+        if (req.method === 'DELETE') {
+          let body;
+          try {
+            body = await readJsonBody(req);
+          } catch (err) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: err.message }));
+            return;
+          }
+          const rawName = String(body.name || '');
+          const base = path.basename(rawName);
+          if (!base || base !== rawName || rawName.includes('/') || rawName.includes('\\')) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: '유효하지 않은 파일명입니다.' }));
+            return;
+          }
+          const target = path.resolve(assetsImagesDir, base);
+          if (!target.startsWith(assetsImagesDir + path.sep) || !fs.existsSync(target)) {
+            res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: '에셋 이미지를 찾을 수 없습니다.' }));
+            return;
+          }
+          fs.unlinkSync(target);
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(JSON.stringify({ ok: true, assets: listAssets() }));
+          return;
+        }
+        res.writeHead(405);
+        res.end('Method Not Allowed');
+        return;
+      }
+
+      if (pathname === '/__api/theme' && req.method === 'POST') {
+        let body;
+        try {
+          body = await readJsonBody(req);
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: err.message }));
+          return;
+        }
+        const deckJsonPath = path.join(absRoot, 'deck.json');
+        if (!fs.existsSync(deckJsonPath)) {
+          res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: 'deck.json을 찾을 수 없습니다.' }));
+          return;
+        }
+        const deck = JSON.parse(stripBom(fs.readFileSync(deckJsonPath, 'utf8')));
+        const curTheme = deck.theme && typeof deck.theme === 'object' ? deck.theme : {};
+        let nextTheme = null;
+
+        if (body.random) {
+          const pal = generateHarmoniousPalette();
+          nextTheme = buildThemeFromColors(pal, {
+            mode: body.mode || 'auto',
+            variant: body.variant || 0,
+            visualLanguage: 'custom',
+          });
+        } else if (
+          (typeof body.paletteText === 'string' && body.paletteText.trim()) ||
+          Array.isArray(body.colors)
+        ) {
+          const parsed = Array.isArray(body.colors)
+            ? body.colors
+            : parsePaletteInput(body.paletteText).colors;
+          if (!Array.isArray(parsed) || parsed.length === 0) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: '유효한 색상 코드 또는 팔레트 링크를 찾을 수 없습니다.' }));
+            return;
+          }
+          nextTheme = buildThemeFromColors(parsed, {
+            mode: body.mode || 'auto',
+            variant: body.variant || 0,
+            visualLanguage: 'custom',
+          });
+        } else if (typeof body.visualLanguage === 'string' && BUILTIN_VISUAL_THEMES[body.visualLanguage]) {
+          const preset = BUILTIN_VISUAL_THEMES[body.visualLanguage];
+          if ((body.mode === 'light' || body.mode === 'dark') && body.mode !== preset.mode) {
+            nextTheme = buildThemeFromColors(
+              [preset.headerBg, preset.canvasBg, preset.accent, preset.accentBright, preset.ink],
+              {
+                mode: body.mode,
+                variant: body.variant || 0,
+                visualLanguage: body.visualLanguage,
+              }
+            );
+          } else {
+            nextTheme = { ...preset };
+          }
+        } else if (body.mode === 'light' || body.mode === 'dark') {
+          const basePreset =
+            BUILTIN_VISUAL_THEMES[curTheme.visualLanguage] ||
+            BUILTIN_VISUAL_THEMES['executive-cool-corporate'];
+          const seeds = [
+            curTheme.headerBg || basePreset.headerBg,
+            curTheme.canvasBg || basePreset.canvasBg,
+            curTheme.accent || basePreset.accent,
+            curTheme.accentBright || basePreset.accentBright,
+            curTheme.ink || basePreset.ink,
+          ];
+          nextTheme = buildThemeFromColors(seeds, {
+            mode: body.mode,
+            variant: body.variant || 0,
+            visualLanguage: curTheme.visualLanguage || 'custom',
+          });
+        } else if (body.theme && typeof body.theme === 'object') {
+          nextTheme = body.theme;
+        } else {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: '적용할 테마 또는 팔레트 정보가 필요합니다.' }));
+          return;
+        }
+
+        const clean = sanitizeThemePatch(nextTheme);
+        if (Object.keys(clean).length === 0) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: '유효한 테마 색상 값이 없습니다.' }));
+          return;
+        }
+        deck.theme = { ...curTheme, ...clean };
+        fs.writeFileSync(deckJsonPath, JSON.stringify(deck, null, 2) + '\n', 'utf8');
+        dirty = true;
+        broadcastReload(['deck.json']);
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+        res.end(JSON.stringify({ ok: true, theme: deck.theme }));
         return;
       }
 

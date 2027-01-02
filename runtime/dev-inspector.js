@@ -183,7 +183,8 @@
   }
 
   addMoreItem('ds-more-comments', '코멘트 목록 (Shift+C)', function () { toggleCommentsPanel(); });
-  addMoreItem('ds-more-settings', '덱 설정 (헤더 · 폰트 · 아트)', function () { toggleSettingsPanel(); });
+  addMoreItem('ds-more-settings', '덱 설정 (헤더 · 테마 · 폰트)', function () { toggleSettingsPanel(); });
+  addMoreItem('ds-more-assets', '이미지 에셋 업로드', function () { toggleAssetsPanel(); });
   addMoreItem('ds-more-history', '버전 복원 (히스토리)', function () { toggleHistoryPanel(); });
   addMoreItem('ds-more-grid', '슬라이드 그리드 (G)', function () {
     if (window.Deck && window.Deck.toggleGrid) window.Deck.toggleGrid(true);
@@ -353,11 +354,19 @@
     }
 
     railList.innerHTML = '';
+    var dragFromIdx = -1;
+    function clearDragIndicators() {
+      var allCards = railList.querySelectorAll('.ds-rail-card');
+      for (var ci = 0; ci < allCards.length; ci++) {
+        allCards[ci].style.boxShadow = 'none';
+      }
+    }
     slides.forEach(function (s, idx) {
       var isCurrent = idx === st.index;
       var card = document.createElement('div');
       card.className = 'ds-rail-card';
       card.dataset.slideIndex = String(idx);
+      card.draggable = true;
       card.style.cssText =
         'position:relative;width:100%;box-sizing:border-box;overflow:hidden;background:' +
         (isCurrent ? '#172554' : '#111827') +
@@ -516,6 +525,60 @@
 
       card.addEventListener('mouseenter', function () { moveBox.style.display = 'flex'; });
       card.addEventListener('mouseleave', function () { moveBox.style.display = 'none'; });
+      card.addEventListener('dragstart', function (e) {
+        dragFromIdx = idx;
+        card.style.opacity = '0.45';
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(idx));
+        }
+      });
+      card.addEventListener('dragend', function () {
+        card.style.opacity = '1';
+        dragFromIdx = -1;
+        clearDragIndicators();
+      });
+      card.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        clearDragIndicators();
+        if (dragFromIdx !== -1 && dragFromIdx !== idx) {
+          card.style.boxShadow = dragFromIdx > idx ? '0 -3px 0 #38BDF8' : '0 3px 0 #38BDF8';
+        }
+      });
+      card.addEventListener('dragleave', function () {
+        card.style.boxShadow = 'none';
+      });
+      card.addEventListener('drop', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        clearDragIndicators();
+        var rawIdx = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+        var fromIdx = dragFromIdx >= 0 ? dragFromIdx : parseInt(rawIdx || '-1', 10);
+        dragFromIdx = -1;
+        if (isNaN(fromIdx) || fromIdx < 0 || fromIdx === idx || fromIdx >= slides.length) return;
+        var ids = slides.map(function (x) { return x.id; });
+        var moved = ids.splice(fromIdx, 1)[0];
+        ids.splice(idx, 0, moved);
+        fetch('/__api/slides/reorder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ order: ids }),
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              showToast(res.data.error || '순서 변경 실패');
+              return;
+            }
+            window.location.hash = '#' + (idx + 1);
+            showToast('슬라이드 순서가 변경되었습니다');
+            window.location.reload();
+          })
+          .catch(function () {
+            showToast('순서 변경 요청 실패');
+          });
+      });
       card.addEventListener('click', function () {
         if (window.Deck) window.Deck.go(idx, 0, { animate: false });
       });
@@ -614,7 +677,9 @@
   var lastValidation = { errors: [], warnings: [] };
   var commentsPanelOpen = false;
   var settingsPanelOpen = false;
+  var assetsPanelOpen = false;
   var historyPanelOpen = false;
+  var currentThemeMode = 'light';
 
   // In-viewer Deck Settings drawer
   var settingsPanel = document.createElement('aside');
@@ -661,6 +726,32 @@
     '    <button type="submit" id="ds-cfg-save" style="background:#1D4FBF;color:#FFFFFF;border:none;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">설정 저장 및 적용</button>' +
     '  </form>' +
     '  <div style="border-top:1px solid #334155;padding-top:12px;display:flex;flex-direction:column;gap:8px;">' +
+    '    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+    '      <strong style="color:#E2E8F0;font-size:12px;">테마 · 배색 즉시 전환</strong>' +
+    '      <div id="ds-cfg-theme-swatches" style="display:flex;gap:4px;"></div>' +
+    '    </div>' +
+    '    <div style="display:flex;gap:6px;">' +
+    '      <select id="ds-cfg-theme-preset" style="flex:1;background:#1E293B;color:#F8FAFC;border:1px solid #334155;border-radius:6px;padding:6px 8px;font-size:12px;">' +
+    '        <option value="executive-cool-corporate">Executive Cool (라이트)</option>' +
+    '        <option value="swiss-editorial">Swiss Editorial (라이트)</option>' +
+    '        <option value="warm-consulting">Warm Consulting (라이트)</option>' +
+    '        <option value="data-first-minimal">Data-First Minimal (라이트)</option>' +
+    '        <option value="technical-blueprint">Technical Blueprint (다크)</option>' +
+    '        <option value="product-keynote">Product Keynote (다크)</option>' +
+    '        <option value="industrial-hmi">Industrial HMI (다크)</option>' +
+    '      </select>' +
+    '      <button type="button" id="ds-cfg-theme-apply" style="background:#0F2942;color:#38BDF8;border:1px solid #0284C7;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">적용</button>' +
+    '    </div>' +
+    '    <div style="display:flex;gap:6px;">' +
+    '      <input id="ds-cfg-palette-input" type="text" placeholder="Coolors / Color Hunt URL 또는 #HEX..." style="flex:1;min-width:0;background:#1E293B;color:#F8FAFC;border:1px solid #334155;border-radius:6px;padding:6px 8px;font-size:12px;" />' +
+    '      <button type="button" id="ds-cfg-palette-apply" style="background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">팔레트</button>' +
+    '    </div>' +
+    '    <div style="display:flex;gap:6px;">' +
+    '      <button type="button" id="ds-cfg-theme-toggle-mode" style="flex:1;background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:6px 8px;font-size:12px;cursor:pointer;">라이트 ↔ 다크</button>' +
+    '      <button type="button" id="ds-cfg-theme-random" style="flex:1;background:#1E293B;color:#38BDF8;border:1px solid #334155;border-radius:6px;padding:6px 8px;font-size:12px;cursor:pointer;">랜덤 팔레트</button>' +
+    '    </div>' +
+    '  </div>' +
+    '  <div style="border-top:1px solid #334155;padding-top:12px;display:flex;flex-direction:column;gap:8px;">' +
     '    <strong style="color:#E2E8F0;font-size:12px;">로컬 폰트 번들 설치</strong>' +
     '    <div id="ds-cfg-fonts-status" style="font-size:12px;color:#94A3B8;">설치 상태를 불러오는 중...</div>' +
     '    <div style="display:flex;gap:6px;">' +
@@ -670,6 +761,26 @@
     '  </div>' +
     '</div>';
   rootUi.appendChild(settingsPanel);
+
+  // In-viewer Image Asset Uploader drawer
+  var assetsPanel = document.createElement('aside');
+  assetsPanel.id = 'deck-assets-panel';
+  assetsPanel.style.cssText =
+    'position:fixed;top:56px;right:16px;bottom:44px;width:390px;z-index:9925;' +
+    'background:rgba(15,23,42,0.96);color:#F1F5F9;border:1px solid #334155;' +
+    'border-radius:12px;padding:14px;display:none;flex-direction:column;gap:10px;' +
+    'box-shadow:0 18px 42px rgba(0,0,0,0.45);font-size:13px;';
+  assetsPanel.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:8px;">' +
+    '  <strong style="color:#38BDF8;font-size:13px;">이미지 에셋 (assets/images)</strong>' +
+    '  <button type="button" id="ds-assets-close" style="background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:12px;">닫기</button>' +
+    '</div>' +
+    '<div id="ds-asset-drop" style="border:1px dashed #475569;border-radius:8px;padding:14px 10px;text-align:center;color:#CBD5E1;font-size:12px;background:#0B1222;cursor:pointer;">' +
+    '  클릭·드래그·Ctrl+V 로 이미지 업로드 (PNG/JPG/WebP/GIF/SVG, 최대 8MB)' +
+    '</div>' +
+    '<input id="ds-asset-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" multiple style="display:none;" />' +
+    '<div id="ds-asset-list" style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;"></div>';
+  rootUi.appendChild(assetsPanel);
 
   // Slide Version History drawer
   var historyPanel = document.createElement('aside');
@@ -790,11 +901,49 @@
     commentsPanel.style.display = 'none';
     settingsPanelOpen = false;
     settingsPanel.style.display = 'none';
+    assetsPanelOpen = false;
+    assetsPanel.style.display = 'none';
     historyPanelOpen = false;
     historyPanel.style.display = 'none';
     if (!keepPromptStudio && window.DeckPromptStudio && window.DeckPromptStudio.close) {
       window.DeckPromptStudio.close();
     }
+  }
+
+  function renderThemeSwatches(theme) {
+    var box = document.getElementById('ds-cfg-theme-swatches');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!theme) return;
+    ['headerBg', 'canvasBg', 'accent', 'accentBright'].forEach(function (k) {
+      if (!theme[k]) return;
+      var dot = document.createElement('span');
+      dot.title = k + ': ' + theme[k];
+      dot.style.cssText =
+        'display:inline-block;width:14px;height:14px;border-radius:50%;' +
+        'border:1px solid rgba(255,255,255,0.28);background:' + theme[k] + ';';
+      box.appendChild(dot);
+    });
+  }
+
+  function applyDeckTheme(payload) {
+    fetch('/__api/theme', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload || {}),
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (!res.ok) {
+          showToast(res.data.error || '테마 적용 실패');
+          return;
+        }
+        showToast('테마가 적용되었습니다');
+        window.location.reload();
+      })
+      .catch(function () {
+        showToast('테마 적용 요청 실패');
+      });
   }
 
   function loadDeckSettings() {
@@ -806,6 +955,22 @@
         document.getElementById('ds-cfg-art-dir').value = cfg.artDirection || '';
         document.getElementById('ds-cfg-timer').value = String(cfg.timerMinutes || 20);
         document.getElementById('ds-cfg-footer-left').value = cfg.footerLeft || '';
+
+        if (cfg.theme) {
+          currentThemeMode = cfg.theme.mode === 'dark' ? 'dark' : 'light';
+          var themeSel = document.getElementById('ds-cfg-theme-preset');
+          if (themeSel && cfg.theme.visualLanguage) {
+            var hasOpt = false;
+            for (var ti = 0; ti < themeSel.options.length; ti++) {
+              if (themeSel.options[ti].value === cfg.theme.visualLanguage) {
+                hasOpt = true;
+                break;
+              }
+            }
+            if (hasOpt) themeSel.value = cfg.theme.visualLanguage;
+          }
+          renderThemeSwatches(cfg.theme);
+        }
 
         var fonts = Array.isArray(cfg.fonts) ? cfg.fonts : [];
         var statusEl = document.getElementById('ds-cfg-fonts-status');
@@ -881,6 +1046,30 @@
       });
   });
 
+  document.getElementById('ds-cfg-theme-apply').addEventListener('click', function () {
+    var vl = document.getElementById('ds-cfg-theme-preset').value;
+    if (!vl) return;
+    applyDeckTheme({ visualLanguage: vl });
+  });
+
+  document.getElementById('ds-cfg-palette-apply').addEventListener('click', function () {
+    var txt = document.getElementById('ds-cfg-palette-input').value.trim();
+    if (!txt) {
+      showToast('팔레트 URL 또는 HEX 코드를 입력하세요');
+      return;
+    }
+    applyDeckTheme({ paletteText: txt, mode: currentThemeMode });
+  });
+
+  document.getElementById('ds-cfg-theme-toggle-mode').addEventListener('click', function () {
+    var nextMode = currentThemeMode === 'dark' ? 'light' : 'dark';
+    applyDeckTheme({ mode: nextMode });
+  });
+
+  document.getElementById('ds-cfg-theme-random').addEventListener('click', function () {
+    applyDeckTheme({ random: true, mode: currentThemeMode });
+  });
+
   document.getElementById('ds-cfg-font-install').addEventListener('click', function () {
     var preset = document.getElementById('ds-cfg-font-preset').value;
     if (!preset) return;
@@ -909,6 +1098,222 @@
         btn.textContent = origText;
         showToast('폰트 설치 요청 실패');
       });
+  });
+
+  function renderAssetsList(assets) {
+    var listEl = document.getElementById('ds-asset-list');
+    listEl.innerHTML = '';
+    if (!assets || assets.length === 0) {
+      var empty = document.createElement('div');
+      empty.style.cssText = 'color:#94A3B8;font-size:12px;padding:12px;border:1px dashed #334155;border-radius:8px;text-align:center;';
+      empty.textContent = '등록된 이미지 에셋이 없습니다.';
+      listEl.appendChild(empty);
+      return;
+    }
+    assets.forEach(function (a) {
+      var row = document.createElement('div');
+      row.style.cssText =
+        'background:#111827;border:1px solid #1E293B;border-radius:8px;padding:8px;' +
+        'display:flex;align-items:center;gap:8px;';
+
+      var thumb = document.createElement('img');
+      thumb.src = a.url;
+      thumb.alt = a.name;
+      thumb.style.cssText =
+        'width:48px;height:32px;object-fit:contain;background:#0B1222;border:1px solid #334155;' +
+        'border-radius:4px;flex-shrink:0;';
+
+      var meta = document.createElement('div');
+      meta.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;';
+      var nameEl = document.createElement('div');
+      nameEl.textContent = a.name;
+      nameEl.title = a.relPath;
+      nameEl.style.cssText = 'font-size:12px;color:#F1F5F9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+      var sizeEl = document.createElement('div');
+      sizeEl.textContent = formatBytes(a.bytes);
+      sizeEl.style.cssText = 'font-size:10px;color:#94A3B8;font-family:ui-monospace,Consolas,monospace;';
+      meta.appendChild(nameEl);
+      meta.appendChild(sizeEl);
+
+      var btns = document.createElement('div');
+      btns.style.cssText = 'display:flex;gap:4px;flex-shrink:0;';
+
+      var copyPathBtn = document.createElement('button');
+      copyPathBtn.type = 'button';
+      copyPathBtn.textContent = '경로';
+      copyPathBtn.title = '상대 경로 복사';
+      copyPathBtn.style.cssText =
+        'background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:5px;padding:3px 6px;font-size:11px;cursor:pointer;';
+      copyPathBtn.addEventListener('click', function () {
+        copyText(a.relPath);
+        showToast('경로 복사됨: ' + a.relPath);
+      });
+
+      var copyTagBtn = document.createElement('button');
+      copyTagBtn.type = 'button';
+      copyTagBtn.textContent = '<img>';
+      copyTagBtn.title = 'HTML img 태그 복사';
+      copyTagBtn.style.cssText =
+        'background:#0F2942;color:#38BDF8;border:1px solid #0284C7;border-radius:5px;padding:3px 6px;font-size:11px;cursor:pointer;';
+      copyTagBtn.addEventListener('click', function () {
+        var tag = '<img src="' + a.relPath + '" alt="' + a.name.replace(/"/g, '&quot;') + '" />';
+        copyText(tag);
+        showToast('<img> 태그 복사됨');
+      });
+
+      var delAssetBtn = document.createElement('button');
+      delAssetBtn.type = 'button';
+      delAssetBtn.textContent = '×';
+      delAssetBtn.title = '이미지 삭제';
+      delAssetBtn.style.cssText =
+        'background:#7F1D1D;color:#FEE2E2;border:1px solid #991B1B;border-radius:5px;padding:3px 7px;font-size:11px;cursor:pointer;';
+      delAssetBtn.addEventListener('click', function () {
+        if (!window.confirm('"' + a.name + '" 에셋을 삭제할까요?')) return;
+        fetch('/__api/assets', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: a.name }),
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              showToast(res.data.error || '삭제 실패');
+              return;
+            }
+            renderAssetsList(res.data.assets || []);
+            showToast('에셋이 삭제되었습니다');
+          })
+          .catch(function () {
+            showToast('삭제 요청 실패');
+          });
+      });
+
+      btns.appendChild(copyPathBtn);
+      btns.appendChild(copyTagBtn);
+      btns.appendChild(delAssetBtn);
+
+      row.appendChild(thumb);
+      row.appendChild(meta);
+      row.appendChild(btns);
+      listEl.appendChild(row);
+    });
+  }
+
+  function loadAssetsList() {
+    fetch('/__api/assets')
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        renderAssetsList(data.assets || []);
+      })
+      .catch(function () {
+        showToast('에셋 목록을 불러오지 못했습니다');
+      });
+  }
+
+  function uploadAssetFiles(fileList) {
+    if (!fileList || fileList.length === 0) return;
+    var files = [];
+    for (var i = 0; i < fileList.length; i++) {
+      var f = fileList[i];
+      if (f && /^image\/(png|jpeg|webp|gif|svg\+xml)$/i.test(f.type || '')) {
+        files.push(f);
+      }
+    }
+    if (files.length === 0) {
+      showToast('PNG/JPG/WebP/GIF/SVG 이미지 파일만 업로드 가능합니다');
+      return;
+    }
+    var single = files.length === 1;
+    files.forEach(function (file) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        fetch('/__api/assets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: file.name || 'image.png', dataUrl: String(reader.result || '') }),
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              showToast(res.data.error || '업로드 실패');
+              return;
+            }
+            renderAssetsList(res.data.assets || []);
+            if (single && res.data.asset && res.data.asset.relPath) {
+              copyText(res.data.asset.relPath);
+              showToast('이미지 업로드 완료 · 경로 복사됨');
+            } else {
+              showToast('이미지 업로드 완료');
+            }
+          })
+          .catch(function () {
+            showToast('업로드 요청 실패');
+          });
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function toggleAssetsPanel(force) {
+    var next = typeof force === 'boolean' ? force : !assetsPanelOpen;
+    if (!next) {
+      assetsPanelOpen = false;
+      assetsPanel.style.display = 'none';
+      return;
+    }
+    closeSidePanels();
+    assetsPanelOpen = true;
+    assetsPanel.style.display = 'flex';
+    loadAssetsList();
+  }
+
+  document.getElementById('ds-assets-close').addEventListener('click', function () {
+    toggleAssetsPanel(false);
+  });
+
+  var assetDrop = document.getElementById('ds-asset-drop');
+  var assetFileInput = document.getElementById('ds-asset-file');
+  assetDrop.addEventListener('click', function () {
+    assetFileInput.click();
+  });
+  assetFileInput.addEventListener('change', function () {
+    uploadAssetFiles(assetFileInput.files);
+    assetFileInput.value = '';
+  });
+  assetDrop.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    assetDrop.style.borderColor = '#38BDF8';
+    assetDrop.style.color = '#F8FAFC';
+  });
+  assetDrop.addEventListener('dragleave', function () {
+    assetDrop.style.borderColor = '#475569';
+    assetDrop.style.color = '#CBD5E1';
+  });
+  assetDrop.addEventListener('drop', function (e) {
+    e.preventDefault();
+    assetDrop.style.borderColor = '#475569';
+    assetDrop.style.color = '#CBD5E1';
+    if (e.dataTransfer && e.dataTransfer.files) {
+      uploadAssetFiles(e.dataTransfer.files);
+    }
+  });
+  window.addEventListener('paste', function (e) {
+    if (!assetsPanelOpen) return;
+    var target = e.target;
+    if (target && target.closest && target.closest('#ds-prompt-drawer')) return;
+    var items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    var imgs = [];
+    for (var pi = 0; pi < items.length; pi++) {
+      if (items[pi].kind === 'file' && /^image\//i.test(items[pi].type || '')) {
+        var f = items[pi].getAsFile();
+        if (f) imgs.push(f);
+      }
+    }
+    if (imgs.length > 0) {
+      e.preventDefault();
+      uploadAssetFiles(imgs);
+    }
   });
 
   function formatHistTime(iso) {
@@ -2236,8 +2641,9 @@
           closeSlideMetaModal();
           return;
         }
-        if (settingsPanelOpen || historyPanelOpen) {
+        if (settingsPanelOpen || assetsPanelOpen || historyPanelOpen) {
           toggleSettingsPanel(false);
+          toggleAssetsPanel(false);
           toggleHistoryPanel(false);
           return;
         }

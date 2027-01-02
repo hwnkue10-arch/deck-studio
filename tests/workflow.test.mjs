@@ -261,13 +261,149 @@ test('server history API creates initial snapshots, manual snapshots, and restor
   }
 });
 
-test('dev-inspector.js includes settings/history/meta UI and zero pictorial emojis', () => {
+test('assets API uploads, deduplicates filenames, serves, blocks traversal, and deletes', async () => {
+  const dir = makeTempDeck('deck-assets-');
+  const srv = await startServer({ root: dir, port: 0 });
+  const base = `http://127.0.0.1:${srv.port}`;
+  try {
+    const pngBase64 =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=';
+    const svgBase64 = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>').toString(
+      'base64'
+    );
+
+    const up1 = await fetch(`${base}/__api/assets`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Hero Shot.png', dataUrl: `data:image/png;base64,${pngBase64}` }),
+    });
+    assert.equal(up1.status, 201);
+    const d1 = await up1.json();
+    assert.equal(d1.ok, true);
+    assert.equal(d1.asset.name, 'hero-shot.png');
+    assert.equal(d1.asset.relPath, 'assets/images/hero-shot.png');
+
+    // Duplicate name should not overwrite
+    const up2 = await fetch(`${base}/__api/assets`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Hero Shot.png', dataUrl: `data:image/png;base64,${pngBase64}` }),
+    });
+    assert.equal(up2.status, 201);
+    const d2 = await up2.json();
+    assert.notEqual(d2.asset.name, d1.asset.name);
+
+    const upSvg = await fetch(`${base}/__api/assets`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'badge.svg', dataUrl: `data:image/svg+xml;base64,${svgBase64}` }),
+    });
+    assert.equal(upSvg.status, 201);
+    const dSvg = await upSvg.json();
+    assert.equal(dSvg.asset.name, 'badge.svg');
+
+    // Uploaded image is served statically
+    const served = await fetch(`${base}${d1.asset.url}`);
+    assert.equal(served.status, 200);
+    assert.equal(served.headers.get('content-type'), 'image/png');
+
+    // Path traversal blocked on delete
+    const badDel = await fetch(`${base}/__api/assets`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: '../deck.json' }),
+    });
+    assert.equal(badDel.status, 400);
+
+    // Valid delete works
+    const delRes = await fetch(`${base}/__api/assets`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: d1.asset.name }),
+    });
+    assert.equal(delRes.status, 200);
+    const delData = await delRes.json();
+    assert.equal(delData.ok, true);
+    assert.equal(delData.assets.some((a) => a.name === d1.asset.name), false);
+  } finally {
+    await srv.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('theme API switches presets, parses palette URLs/HEX, toggles mode, and preserves font', async () => {
+  const dir = makeTempDeck('deck-theme-');
+  const deckPath = path.join(dir, 'deck.json');
+  const deck = JSON.parse(fs.readFileSync(deckPath, 'utf8'));
+  deck.theme = { ...(deck.theme || {}), font: '"CustomFont", sans-serif' };
+  fs.writeFileSync(deckPath, JSON.stringify(deck, null, 2), 'utf8');
+
+  const srv = await startServer({ root: dir, port: 0 });
+  const base = `http://127.0.0.1:${srv.port}`;
+  try {
+    const rPreset = await fetch(`${base}/__api/theme`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ visualLanguage: 'swiss-editorial' }),
+    });
+    assert.equal(rPreset.status, 200);
+    const dPreset = await rPreset.json();
+    assert.equal(dPreset.theme.visualLanguage, 'swiss-editorial');
+    assert.equal(dPreset.theme.font, '"CustomFont", sans-serif');
+
+    const rPal = await fetch(`${base}/__api/theme`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paletteText: 'https://coolors.co/0f172a-38bdf8-f8fafc-1d4fbf', mode: 'dark' }),
+    });
+    assert.equal(rPal.status, 200);
+    const dPal = await rPal.json();
+    assert.equal(dPal.theme.mode, 'dark');
+    assert.equal(dPal.theme.font, '"CustomFont", sans-serif');
+
+    const rBad = await fetch(`${base}/__api/theme`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paletteText: 'no colors here' }),
+    });
+    assert.equal(rBad.status, 400);
+
+    const rToggle = await fetch(`${base}/__api/theme`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'light' }),
+    });
+    assert.equal(rToggle.status, 200);
+    const dToggle = await rToggle.json();
+    assert.equal(dToggle.theme.mode, 'light');
+
+    const rRand = await fetch(`${base}/__api/theme`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ random: true, mode: 'dark' }),
+    });
+    assert.equal(rRand.status, 200);
+    const dRand = await rRand.json();
+    assert.equal(dRand.theme.mode, 'dark');
+    assert.equal(dRand.theme.font, '"CustomFont", sans-serif');
+  } finally {
+    await srv.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('dev-inspector.js includes settings/history/meta/assets/theme/drag UI and zero pictorial emojis', () => {
   const src = fs.readFileSync(path.resolve('runtime/dev-inspector.js'), 'utf8');
   assert.ok(src.includes('deck-settings-panel'));
+  assert.ok(src.includes('deck-assets-panel'));
   assert.ok(src.includes('deck-history-panel'));
   assert.ok(src.includes('ds-slide-meta-modal'));
+  assert.ok(src.includes('ds-cfg-theme-preset'));
   assert.ok(src.includes('/__api/deck-config'));
+  assert.ok(src.includes('/__api/assets'));
+  assert.ok(src.includes('/__api/theme'));
   assert.ok(src.includes('/__api/history/restore'));
   assert.ok(src.includes('/__api/slides'));
+  assert.ok(src.includes('draggable = true'));
   assert.equal(/[\u{1F300}-\u{1FAFF}]/u.test(src), false, 'dev-inspector.js must not contain pictorial emojis');
 });
